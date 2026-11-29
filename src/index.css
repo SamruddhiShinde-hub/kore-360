@@ -1092,3 +1092,4 @@ a.xp-org:focus-visible { outline: 2px solid var(--kore-orange); outline-offset: 
   .cg-thanks-title { font-size: clamp(34px, 10vw, 44px); margin-bottom: 20px; }
   .cg-thanks-body { font-size: 17px; margin-bottom: 28px; }
 }
+@media (max-width: 767px) { .cc-hero-photo { object-position: 50% 15% !important; } }

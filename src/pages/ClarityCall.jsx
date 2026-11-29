@@ -7,7 +7,6 @@ import SlotPicker from '../components/SlotPicker.jsx';
 import { track, priceToNumber } from '../lib/analytics.js';
 import { trackClarityViewContent } from '../lib/metaPixel.js';
 import { useLocation } from 'react-router-dom';
-import heroCoverImg from '../assets/clarity-call-cover.png';
 import SantaSky from '../components/SantaSky.jsx';
 
 const CLARITY = SESSIONS.find((s) => s.sessionId === 'clarity');
@@ -105,11 +104,23 @@ export default function ClarityCall() {
         path="/education/clarity-call"
       />
 
-      <div style={{ position: 'relative', overflow: 'hidden', minHeight: '560px', background: '#000000', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-        <img src={heroCoverImg} alt="" aria-hidden="true" style={{ position: 'absolute', inset: '-40px', width: 'calc(100% + 80px)', height: 'calc(100% + 80px)', objectFit: 'cover', objectPosition: 'top', display: 'block', zIndex: 0 }} />
+      <div style={{ position: 'relative', overflow: 'hidden', minHeight: '560px', background: '#000000', borderBottom: '1px solid rgba(255,255,255,0.08)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+        {/* Krish planning in the stands of an empty stadium. Phones get a
+            tighter crop centred on him; desktop shows the full ground. */}
+        <picture>
+          <source media="(max-width: 767px)" srcSet="/education/clarity-hero-mobile-v3.webp" width="800" height="889" />
+          <img
+            src="/education/clarity-hero-1920.webp"
+            srcSet="/education/clarity-hero-1200.webp 1200w, /education/clarity-hero-1920.webp 1920w"
+            sizes="100vw" width="1920" height="800"
+            alt="" aria-hidden="true" fetchpriority="high" decoding="async" className="cc-hero-photo"
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '58% 40%', display: 'block', zIndex: 0 }}
+          />
+        </picture>
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.15) 35%, rgba(0,0,0,0.25) 65%, rgba(0,0,0,0.75) 100%)', zIndex: 0 }} />
         {Date.now() < Date.parse(XMAS_COUPON_ENDS) && <SantaSky />}
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: '1200px', margin: '0 auto', padding: '132px 32px 64px' }}>
+        {/* Heading sits at the bottom of the photo, over its darker lower edge */}
+        <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: '1200px', margin: '0 auto', padding: '200px 32px 48px' }}>
           <Reveal>
             <div style={{ fontSize: '13px', letterSpacing: '0.18em', fontWeight: 700, backgroundImage: 'var(--kore-gradient)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', marginBottom: '20px' }}>1:1 CALL</div>
             <h1 style={{ fontWeight: 900, textTransform: 'uppercase', letterSpacing: '-0.02em', lineHeight: 0.95, fontSize: 'clamp(30px,4.6vw,52px)', color: '#FFFFFF', margin: '0 0 18px' }}>

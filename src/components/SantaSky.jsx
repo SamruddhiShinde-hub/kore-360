@@ -187,8 +187,9 @@ export default function SantaSky() {
       const travel = w + sw * 1.2;
       const px = dir === 1 ? -sw * 0.6 + ease * travel : w + sw * 0.6 - ease * travel;
       // zig-zag: 3 swoops, amplitude scaled to the hero, plus a little flutter
-      const band = h * (small() ? 0.14 : 0.2);
-      const mid = h * (small() ? 0.69 : 0.52);
+      // Upper sky band: the heading now sits at the bottom of the photo.
+      const band = h * (small() ? 0.11 : 0.14);
+      const mid = h * (small() ? 0.38 : 0.36);
       const py = mid + Math.sin(t * Math.PI * 6) * band + Math.sin(t * Math.PI * 22) * 4;
       let angle = 0;
       if (lastX !== null && flying) {
