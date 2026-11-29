@@ -31,9 +31,16 @@ export function Contact() {
       action: <button type="button" className="hx-btn hx-btn--primary" onClick={openEnquiry} aria-haspopup="dialog">Tell us about your event</button>,
     },
     {
-      id: 'education', title: 'Education support',
-      desc: 'E-book access, paid calls, webinars, courses and billing questions. Include the email you used at checkout and your payment reference.',
+      id: 'education-presale', title: 'Questions before buying',
+      desc: 'Not sure whether the e-book or a Clarity Call fits you? Ask before you pay.',
+      action: <Link className="hx-btn hx-btn--ghost-dark" to="/education">Compare the options</Link>,
+      extra: <p className="lg-card-extra">Or message us on WhatsApp: <a href={BUSINESS.phoneTel}>{BUSINESS.phone}</a></p>,
+    },
+    {
+      id: 'education', title: 'Help with an existing order',
+      desc: 'E-book access, a missing calendar invite, rescheduling or a payment problem. Include the email you used at checkout and your payment reference.',
       action: <a className="hx-btn hx-btn--ghost-dark" href={mailto('Education support')}>Email education support</a>,
+      extra: <p className="lg-card-extra">Quick answers: <Link to="/education/faq#missing-email">reading link</Link> · <Link to="/education/faq#missing-invite">calendar invite</Link> · <Link to="/education/faq#rescheduling">rescheduling</Link> · <Link to="/education/faq#payment-problems">payments</Link></p>,
     },
     {
       id: 'talent', title: 'Talent applications',
@@ -54,6 +61,7 @@ export function Contact() {
             <h2 id={`ct-${p.id}`}>{p.title}</h2>
             <p>{p.desc}</p>
             {p.action}
+            {p.extra}
           </section>
         ))}
       </div>

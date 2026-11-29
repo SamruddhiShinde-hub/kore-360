@@ -140,7 +140,7 @@ export default function EventBudgetPlanning() {
 
         <Reveal style={{ marginTop: '32px', display: 'flex', alignItems: 'center', gap: '16px', fontSize: '14px', color: 'var(--text-muted)' }}>
           <span>Planning your next event's budget?</span>
-          <Link to="/management" style={{ fontWeight: 700, color: 'var(--kore-orange-text)', whiteSpace: 'nowrap' }}>See KORE360's event management services →</Link>
+          <Link to="/events" style={{ fontWeight: 700, color: 'var(--kore-orange-text)', whiteSpace: 'nowrap' }}>See KORE360's event management services →</Link>
         </Reveal>
       </article>
     </>

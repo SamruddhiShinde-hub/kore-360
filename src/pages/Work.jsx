@@ -84,13 +84,17 @@ export default function Work() {
       <div className="ev-shell wk-page">
         <Filters active={category?.id} />
 
+        {/* No published KORE 360 case studies yet: lead with the proof that
+            exists (Krish's own league roles), then the note. */}
+        {showFounder && !category && kore.length === 0 && <FounderExperience />}
+
         {category?.id !== 'experience' && (kore.length > 0 ? (
           <section aria-labelledby="wk-kore-title" className="wk-kore">
             <h2 id="wk-kore-title" className={category ? 'sr-only' : 'wk-h2'}>KORE 360 projects</h2>
             <CardGrid projects={kore} />
           </section>
         ) : (
-          <div className="wk-note">
+          <div className={`wk-note${!category ? ' wk-note--quiet' : ''}`}>
             <div>
               <h2 className="wk-note-title">{category ? `No published ${category.label.toLowerCase()} projects yet` : 'KORE 360 case studies are on their way'}</h2>
               <p>Tell us about your event and we&apos;ll walk you through the work closest to your brief.</p>
@@ -99,7 +103,7 @@ export default function Work() {
           </div>
         ))}
 
-        {showFounder && <FounderExperience />}
+        {showFounder && (category || kore.length > 0) && <FounderExperience />}
       </div>
 
       <section className="wk-band" aria-labelledby="wk-band-title">

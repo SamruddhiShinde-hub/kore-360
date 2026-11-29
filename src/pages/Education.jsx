@@ -6,6 +6,7 @@ import PageHero from '../components/PageHero.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import { usePrefersReducedMotion } from '../lib/motion.js';
 import WhatsAppCta from '../components/WhatsAppCta.jsx';
+import { track } from '../lib/analytics.js';
 import { XmasCompact } from '../components/Xmas.jsx';
 
 const CARD_COLORS = ['var(--kore-orange-text)', 'var(--kore-magenta-text)', 'var(--kore-orange-text)', 'var(--kore-magenta-text)'];
@@ -103,6 +104,35 @@ function OfferCarousel({ sessions }) {
   );
 }
 
+// Above the fold: two intents, each with format, current price and next step.
+function IntentChoices() {
+  const call = SESSIONS.find((s) => s.sessionId === 'clarity');
+  const book = SESSIONS.find((s) => s.sessionId === 'ebook');
+  const choices = [
+    { id: 'clarity', lead: 'I want personal guidance', format: '1:1 Clarity Call · 30 min on Google Meet with Krish', price: call.price, was: call.originalPrice, tag: call.percentOff ? `Flat ${call.percentOff}% off` : null, cta: `Choose a time · ${call.price}`, to: '/education/clarity-call#choose-time' },
+    { id: 'ebook', lead: 'I want to explore on my own', format: 'Behind the Field e-book · read online, link by email', price: book.price, was: null, tag: null, cta: `Read Behind the Field · ${book.price}`, to: '/education/ebook' },
+  ];
+  return (
+    <section className="ed-intents" aria-label="Choose how to start">
+      {choices.map((c) => (
+        <Link key={c.id} to={c.to} className="ed-intent" onClick={() => track('select_content', { content_type: 'cta', item_id: c.id, placement: 'education_intent' })}>
+          <span className="ed-intent-lead">{c.lead}</span>
+          <span className="ed-intent-format">{c.format}</span>
+          <span className="ed-intent-price">
+            <strong>{c.price}</strong>
+            {c.was && <s>{c.was}</s>}
+            {c.tag && <em>{c.tag}</em>}
+          </span>
+          <span className="ed-intent-cta">{c.cta} <span aria-hidden="true">→</span></span>
+        </Link>
+      ))}
+    </section>
+  );
+}
+
+// Available products first; the sold-out webinar last.
+const ORDERED = [...SESSIONS].sort((a, b) => Number(Boolean(a.soldOut)) - Number(Boolean(b.soldOut)));
+
 export default function Education() {
   return (
     <>
@@ -118,23 +148,26 @@ export default function Education() {
           <span className="hx-hero-line">Learn how the industry</span>
           <span className="hx-hero-line hx-hero-title-accent">actually works</span>
         </>}
-        intro="From a ₹99 read to a 1:1 game plan with Krish: three ways to get the real picture of how sports management hiring actually works, in as much or as little time as you've got."
+        intro="From a ₹99 read to a 1:1 call with Krish: get the real picture of how sports management hiring works, in as much or as little time as you've got."
         image="/education/hero-v2-desktop.webp" imageMobile="/education/hero-v2-mobile.webp" width="1600" height="900" focal="50% 30%"
         alt="Krish Lalwani with his laptop, explaining a point in a studio shoot"
-        actions={<WhatsAppCta source="education_hero" label="Ask Krish on WhatsApp" text="Hi Krish, I have a question about KORE 360 Education." />}
       />
+      <div className="ed-intents-wrap"><IntentChoices /></div>
       <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '64px 32px 96px' }}>
         <div className="ed-head">
           <div className="hx-eyebrow">CHOOSE HOW YOU LEARN</div>
-          <h2 className="league-h2" style={{ fontSize: 'clamp(28px,4vw,44px)' }}>Three ways in, at three price points</h2>
-          <p className="league-lede">Start with the e-book, join a live webinar, or book a 1:1 Clarity Call with Krish for a plan built around your background.</p>
+          <h2 className="league-h2" style={{ fontSize: 'clamp(28px,4vw,44px)' }}>Everything on offer</h2>
+          <p className="league-lede">Start with the e-book or book a 1:1 Clarity Call with Krish. The live webinar is sold out for now.</p>
         </div>
-        <OfferCarousel sessions={SESSIONS} />
+        <OfferCarousel sessions={ORDERED} />
         <XmasCompact />
 
         <Reveal style={{ marginTop: '32px', textAlign: 'center', borderTop: '1px solid rgba(var(--border-rgb),0.08)', paddingTop: '32px' }}>
           <p style={{ fontSize: '15px', color: 'var(--text-muted)', margin: '0 0 18px' }}>Not sure which one to start with? The clarity call is the most personal option, and the e-book is the cheapest way to find out if this industry is for you.</p>
-          <Link to="/education/clarity-call" className="btn-accent" style={{ display: 'inline-flex', alignItems: 'center', fontSize: '16px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', padding: '15px 26px', borderRadius: '8px' }}>Talk to Krish 1:1 →</Link>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', justifyContent: 'center' }}>
+            <WhatsAppCta source="education_footer" label="Ask Krish on WhatsApp" text="Hi Krish, I have a question about KORE 360 Education." />
+            <Link to="/education/faq" className="hx-btn hx-btn--ghost ed-faq-btn">Help with an existing order</Link>
+          </div>
         </Reveal>
       </div>
     </>

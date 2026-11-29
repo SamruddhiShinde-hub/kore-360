@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { SESSIONS, IMAGES, LINKS } from '../data.js';
 import Reveal from '../components/Reveal.jsx';
@@ -6,6 +7,8 @@ import BookingModal from '../components/BookingModal.jsx';
 import { track, priceToNumber } from '../lib/analytics.js';
 
 const WEBINAR = SESSIONS.find((s) => s.sessionId === 'webinar');
+const EBOOK_ALT = SESSIONS.find((s) => s.sessionId === 'ebook');
+const CALL_ALT = SESSIONS.find((s) => s.sessionId === 'clarity');
 const ACCENT = 'var(--kore-orange-text)';
 
 function CalendarIcon() {
@@ -164,6 +167,19 @@ export default function LiveWebinar() {
               >
                 Sold out — all seats taken
               </div>
+            ) : null}
+            {WEBINAR.soldOut ? (
+              <div className="wb-alts">
+                <p className="wb-alts-lead">Available now instead:</p>
+                <Link to="/education/ebook" className="wb-alt" onClick={() => track('select_content', { content_type: 'cta', item_id: 'ebook', placement: 'webinar_sold_out' })}>
+                  <strong>Explore on your own</strong>
+                  <span>Behind the Field e-book · {EBOOK_ALT.price}</span>
+                </Link>
+                <Link to="/education/clarity-call#choose-time" className="wb-alt" onClick={() => track('select_content', { content_type: 'cta', item_id: 'clarity_call', placement: 'webinar_sold_out' })}>
+                  <strong>Get personal guidance</strong>
+                  <span>1:1 Clarity Call with Krish · {CALL_ALT.price}</span>
+                </Link>
+              </div>
             ) : (
               <div
                 className="limited-seats-badge"
@@ -181,7 +197,7 @@ export default function LiveWebinar() {
                 Limited seats · Session 02
               </div>
             )}
-            <div className="sticky-cta-mobile" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            {!WEBINAR.soldOut && <div className="sticky-cta-mobile" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <button
                 type="button"
                 disabled={WEBINAR.soldOut}
@@ -191,7 +207,7 @@ export default function LiveWebinar() {
               >
                 {WEBINAR.soldOut ? 'Sold Out' : `${WEBINAR.cta} — ${WEBINAR.price}`}
               </button>
-            </div>
+            </div>}
           </div>
 
           <div>
