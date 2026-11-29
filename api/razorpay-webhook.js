@@ -3,6 +3,7 @@ import { findBookingByHoldId, updateBookingRow, getAllBookings } from './_lib/sh
 import { createBookingEvent, ensureWebinarRoom, createAttendeeEvent } from './_lib/calendar.js';
 import { sendNotifyEmail } from './_lib/gmail.js';
 import { deliverEbookPurchase, deliverWebinarBonusEbook } from './_lib/ebook.js';
+import { sendPurchase as sendMetaPurchase } from './_lib/metaCapi.js';
 import { AVAILABILITY, NOTIFY_EMAIL, WEBINAR_EVENT_ID } from './_lib/config.js';
 
 export const config = { api: { bodyParser: false } };
@@ -142,6 +143,18 @@ export default async function handler(req, res) {
       // ever going out. Everything below this point is independently
       // best-effort: one failure must not take another down with it.
       await updateBookingRow(booking._rowNumber, { status: 'paid', userPhone: phone, amountPaise, fulfilment: slotConflict ? 'slot_conflict' : '' });
+
+      // Meta Conversions API Purchase — verified payment, once (a retried
+      // webhook returns early above because the row is already 'paid'), same
+      // event_id as the browser Pixel. Best-effort; never blocks fulfilment.
+      if (booking.sessionId === 'clarity') {
+        try {
+          const r = await sendMetaPurchase({ holdId, amountPaise, email: booking.userEmail, phone, notes });
+          if (!r.sent) console.log(`meta capi purchase not sent: ${r.reason}`);
+        } catch (err) {
+          console.error('meta capi purchase error', err);
+        }
+      }
 
       const isWebinar = booking.sessionId === 'webinar';
       let event = null;

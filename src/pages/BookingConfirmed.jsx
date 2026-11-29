@@ -5,6 +5,8 @@ import PageMeta from '../components/PageMeta.jsx';
 import { LINKS, SESSIONS } from '../data.js';
 import { track } from '../lib/analytics.js';
 import { formatINR } from '../lib/quote.js';
+import { trackPurchase } from '../lib/metaPixel.js';
+import { hasConsent } from '../lib/consent.js';
 import '../booking.css';
 
 // The Razorpay callback lands here. What we say comes from /api/checkout?action=status
@@ -78,6 +80,11 @@ export default function BookingConfirmed() {
         value: order.totalPaise / 100,
         items: [{ item_id: order.productId, item_name: session?.name || order.productId, item_category: order.productId === 'ebook' ? 'ebook' : 'session', price: order.totalPaise / 100 }],
       }));
+    }
+    // Meta Purchase: Clarity Call only, verified payment only, amount Razorpay
+    // actually collected, once per order (eventID matches the server CAPI event).
+    if (paid && order.totalPaise && order.productId === 'clarity' && hasConsent('marketing')) {
+      once(`kore-ev-meta-purchase-${holdId}`, () => trackPurchase(holdId, order.totalPaise / 100));
     }
     if (order.state === 'paid' && order.fulfilment === 'invite_sent') {
       once(`kore-ev-booked-${holdId}`, () => track('booking_confirmed', { transaction_id: holdId, item_id: order.productId }));

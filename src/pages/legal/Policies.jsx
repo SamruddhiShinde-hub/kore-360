@@ -372,7 +372,7 @@ export function CookiePolicy() {
     ) },
     { id: 'marketing', title: '4. Marketing & advertising — optional, off by default', body: (
       <>
-        <p>Help us understand which campaigns bring visitors and enquiries. We don't currently run advertising pixels (such as Meta Pixel or Google Ads tags). If we add any, they'll be listed here and will only run with this consent.</p>
+        <p>Help us understand which campaigns bring visitors and enquiries. With this consent we use the <strong>Meta Pixel</strong> (Meta Platforms) to measure our Meta ads: page views, views of the Clarity Call page, checkout starts and completed Clarity Call payments. It sets the <code>_fbp</code> cookie (and <code>_fbc</code> when you arrive from a Meta ad). For completed payments we may also send the same purchase to Meta from our server (Meta Conversions API) with your email and phone number hashed, only if you gave this consent before checking out. Without this consent, no Meta Pixel loads and nothing is sent to Meta.</p>
         <CookieTable rows={COOKIE_ROWS.marketing} />
       </>
     ) },

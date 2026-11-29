@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { track } from '../lib/analytics.js';
 import { useQuote, formatINR, formatOfferEnd } from '../lib/quote.js';
 import CheckoutConsent from './CheckoutConsent.jsx';
+import { trackInitiateCheckout, metaClickIds } from '../lib/metaPixel.js';
+import { hasConsent } from '../lib/consent.js';
 import '../booking.css';
 
 // ============================================================
@@ -48,6 +50,13 @@ const CODE_MESSAGES = {
 };
 
 const DURATION = { clarity: '30 min', webinar: '60 min' };
+
+// What the server needs to send the same Purchase via Conversions API:
+// whether this buyer allowed marketing tracking, plus Meta's browser IDs.
+function metaContext() {
+  if (!hasConsent('marketing')) return { consent: false };
+  return { consent: true, ...metaClickIds(), url: window.location.href.split('#')[0] };
+}
 
 export default function BookingModal({ sessionId, sessionName, initialSlot, onClose, onSlotUnavailable, returnFocusSelector }) {
   const titleId = useId();
@@ -236,7 +245,7 @@ export default function BookingModal({ sessionId, sessionName, initialSlot, onCl
         }
       }
 
-      let link = await post('/api/create-payment-link', { holdId: holdRef.current.holdId, couponCode: appliedCode, expectedTotalPaise: total });
+      let link = await post('/api/create-payment-link', { holdId: holdRef.current.holdId, couponCode: appliedCode, expectedTotalPaise: total, meta: metaContext() });
       if (!link.ok && (link.data.code === 'hold_stale' || link.data.code === 'hold_expired')) {
         const h = await takeHold();
         if (!h.ok) {
@@ -244,7 +253,7 @@ export default function BookingModal({ sessionId, sessionName, initialSlot, onCl
           fail('hold_failed', h.data.error || 'We couldn\'t hold that time. Nothing was charged — please try again.');
           return;
         }
-        link = await post('/api/create-payment-link', { holdId: holdRef.current.holdId, couponCode: appliedCode, expectedTotalPaise: total });
+        link = await post('/api/create-payment-link', { holdId: holdRef.current.holdId, couponCode: appliedCode, expectedTotalPaise: total, meta: metaContext() });
       }
 
       if (!link.ok && link.data.code === 'price_changed') {
@@ -267,7 +276,16 @@ export default function BookingModal({ sessionId, sessionName, initialSlot, onCl
         items: [{ item_id: sessionId, item_name: sessionName, item_category: 'session', price: link.data.quote.totalPaise / 100 }],
       });
       navigating.current = true;
-      window.location.href = link.data.url;
+      // Checkout has begun (Razorpay link created): Meta InitiateCheckout.
+      // Give the Pixel a brief moment to send before leaving the page; a
+      // tracking failure never blocks the redirect.
+      const go = () => { window.location.href = link.data.url; };
+      if (sessionId === 'clarity' && hasConsent('marketing')) {
+        try { trackInitiateCheckout(holdRef.current.holdId, link.data.quote.totalPaise / 100); } catch { /* ignore */ }
+        setTimeout(go, 300);
+      } else {
+        go();
+      }
       return; // stay "submitting" while the browser navigates
     } catch {
       fail('network', 'Connection problem. Nothing was charged — check your connection and try again.');

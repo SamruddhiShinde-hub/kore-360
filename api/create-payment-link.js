@@ -2,6 +2,7 @@ import { getSession, HOLD_LINKABLE_SECONDS, PAYMENT_LINK_TTL_MINUTES } from './_
 import { quote } from './_lib/pricing.js';
 import { findBookingByHoldId, updateBookingRow } from './_lib/sheet.js';
 import { getRazorpayClient } from './_lib/razorpay.js';
+import { metaNotes } from './_lib/metaCapi.js';
 
 // Turns a hold into a Razorpay payment link. The price is computed here,
 // server-side, from pricing.js — never taken from the client. The client
@@ -14,7 +15,7 @@ import { getRazorpayClient } from './_lib/razorpay.js';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { holdId, couponCode, expectedTotalPaise } = req.body || {};
+  const { holdId, couponCode, expectedTotalPaise, meta } = req.body || {};
   if (!holdId || typeof holdId !== 'string') return res.status(400).json({ error: 'Missing holdId' });
 
   try {
@@ -61,7 +62,9 @@ export default async function handler(req, res) {
       description: `${session.name} — KORE 360`,
       customer: { name: booking.userName, email: booking.userEmail },
       notify: { sms: false, email: true },
-      notes: { holdId, sessionId: booking.sessionId, totalPaise: String(q.totalPaise), couponCode: q.appliedCode || '' },
+      // meta_* notes: marketing-consent flag + Meta browser IDs, read back by
+      // the webhook for the Conversions API Purchase (see _lib/metaCapi.js).
+      notes: { holdId, sessionId: booking.sessionId, totalPaise: String(q.totalPaise), couponCode: q.appliedCode || '', ...(booking.sessionId === 'clarity' ? metaNotes(meta, req) : {}) },
       callback_url: `${siteUrl}/booking-confirmed?holdId=${holdId}&type=${booking.sessionId}`,
       callback_method: 'get',
     });

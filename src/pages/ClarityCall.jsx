@@ -8,6 +8,8 @@ import ReviewWall from '../components/ReviewWall.jsx';
 import Snowfall from '../components/Snowfall.jsx';
 import { CopyCode, useXmasLive } from '../components/Xmas.jsx';
 import { track } from '../lib/analytics.js';
+import { trackClarityViewContent } from '../lib/metaPixel.js';
+import { useLocation } from 'react-router-dom';
 import { formatOfferEnd } from '../lib/quote.js';
 import heroCoverImg from '../assets/clarity-call-cover.png';
 import '../clarity.css';
@@ -51,6 +53,12 @@ export default function ClarityCall() {
   const live = useXmasLive();
   const pickerWrap = useRef(null);
   const pricing = getClarityPricing();
+
+  const location = useLocation();
+  useEffect(() => {
+    trackClarityViewContent(location.key, pricing.regularPaise / 100);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
 
   useEffect(() => {
     track('view_item', {

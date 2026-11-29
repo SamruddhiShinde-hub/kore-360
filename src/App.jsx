@@ -15,6 +15,7 @@ import FloatingActions from './components/FloatingActions.jsx';
 import ConnectPopup from './components/ConnectPopup.jsx';
 import CookieConsent from './components/CookieConsent.jsx';
 import GlobalEnquiry from './components/GlobalEnquiry.jsx';
+import { trackPageView, captureFbclid } from './lib/metaPixel.js';
 import Home from './pages/Home.jsx';
 
 const About = lazy(() => import('./pages/About.jsx'));
@@ -49,7 +50,12 @@ const SportsManagementInternshipsIndia = lazy(() => import('./pages/blog/SportsM
 const Article = lazy(() => import('./pages/blog/Article.jsx'));
 
 export default function App() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
+
+  // Meta Pixel PageView: first load and every client-side navigation
+  // (deduplicated inside trackPageView; no-op without marketing consent).
+  useEffect(() => { captureFbclid(); }, []);
+  useEffect(() => { trackPageView(pathname + search); }, [pathname, search]);
   // The protected reader is a distraction-free, full-screen surface —
   // the marketing nav/footer/popups would just sit on top of the watermark
   // overlay and controls.

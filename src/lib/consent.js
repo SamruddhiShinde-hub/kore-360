@@ -24,11 +24,11 @@ const OPEN_EVENT = 'kore-open-cookie-settings';
 // Cookie Policy says so.
 const CATEGORY_COOKIES = {
   analytics: [/^_ga($|_)/, /^_gid$/, /^_gat/, /^_clck$/, /^_clsk$/],
-  marketing: [/^_gcl_/, /^_fbp$/],
+  marketing: [/^_gcl_/, /^_fbp$/, /^_fbc$/],
   functional: [],
 };
 const CATEGORY_STORAGE = {
-  marketing: { session: ['kore-utm'], local: [] },
+  marketing: { session: ['kore-utm', 'kore-fbclid'], local: [] },
   functional: { session: ['kore-connect-popup-seen'], local: [] },
   analytics: { session: [], local: [] },
 };
@@ -102,7 +102,8 @@ export function saveConsent(choice) {
 
   // A GTM container that already ran can't be switched off — reload so the
   // page comes back up without it (index.html won't load it again).
-  if (revoked.includes('analytics') && window.__koreGtmLoaded) {
+  // Same for the Meta Pixel once fbevents.js has loaded.
+  if ((revoked.includes('analytics') && window.__koreGtmLoaded) || (revoked.includes('marketing') && window.fbq)) {
     window.location.reload();
     return rec;
   }
