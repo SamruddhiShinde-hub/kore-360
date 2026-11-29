@@ -9,7 +9,7 @@ import '../booking.css';
 //  Booking details dialog — the step between "picked a time" and Razorpay.
 //
 //  Price: one quote (src/lib/quote.js → api/_lib/pricing.js), confirmed by
-//  /api/quote before anything says "applied". create-payment-link charges
+//  /api/checkout?action=quote before anything says "applied". create-payment-link charges
 //  the same quote and refuses (price_changed) if it no longer matches what
 //  this dialog showed, in which case we show the new amount and wait for a
 //  fresh "Pay" click.

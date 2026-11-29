@@ -38,7 +38,7 @@ export const ACCENT = '#F05123';
 // All prices and offer codes come from api/_lib/pricing.js — the same module
 // the server charges with. Nothing here may hard-code a rupee amount for a
 // purchasable product. The values below are provisional (client clock); the
-// booking flow re-confirms with /api/quote before showing "applied".
+// booking flow re-confirms with /api/checkout?action=quote before showing "applied".
 import { quote as priceQuote, OFFERS, formatINR, activePublicOffer } from '../api/_lib/pricing.js';
 
 // ---- Christmas advent campaign ----

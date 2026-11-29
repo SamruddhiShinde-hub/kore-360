@@ -1,4 +1,4 @@
-import { quote, PRODUCTS } from './_lib/pricing.js';
+import { quote, PRODUCTS } from './pricing.js';
 
 // Authoritative price quote for display. Same function create-payment-link
 // charges with, so what the buyer is shown is what Razorpay asks for.

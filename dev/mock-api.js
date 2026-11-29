@@ -22,13 +22,15 @@ export default function mockApi() {
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url, 'http://x');
         if (!url.pathname.startsWith('/api/')) return next();
-        const p = url.pathname.slice(5);
+        let p = url.pathname.slice(5);
         // Source modules under /api (e.g. /api/_lib/pricing.js imported by the
         // client) are Vite's to serve, not endpoints.
         if (p.includes('/') || p.includes('.')) return next();
         const q = Object.fromEntries(url.searchParams);
 
         if (p === '__mock') { scenario = q.scenario || 'none'; failOnce = true; return json(res, 200, { scenario }); }
+
+        if (p === 'checkout') { if (q.action === 'quote') p = 'quote'; else if (q.action === 'status') p = 'order-status'; }
 
         if (p === 'quote') {
           if (!PRODUCTS[q.product]) return json(res, 400, { error: 'Invalid product' });

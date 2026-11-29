@@ -1,5 +1,5 @@
-import { findBookingByHoldId } from './_lib/sheet.js';
-import { getRazorpayClient } from './_lib/razorpay.js';
+import { findBookingByHoldId } from './sheet.js';
+import { getRazorpayClient } from './razorpay.js';
 
 // What the confirmation page needs to say, keyed by the unguessable holdId
 // from the Razorpay callback URL. Returns no personal data.

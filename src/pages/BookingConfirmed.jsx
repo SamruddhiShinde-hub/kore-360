@@ -7,7 +7,7 @@ import { track } from '../lib/analytics.js';
 import { formatINR } from '../lib/quote.js';
 import '../booking.css';
 
-// The Razorpay callback lands here. What we say comes from /api/order-status
+// The Razorpay callback lands here. What we say comes from /api/checkout?action=status
 // (our record + Razorpay), not from the callback's query string alone:
 //  - paid + invite/e-book sent  → confirmed
 //  - paid, fulfilment pending   → "payment received, confirming" (keeps polling)
@@ -47,7 +47,7 @@ export default function BookingConfirmed() {
     let cancelled = false;
     let timer;
     const poll = () => {
-      fetch(`/api/order-status?holdId=${encodeURIComponent(holdId)}`, { cache: 'no-store' })
+      fetch(`/api/checkout?action=status&holdId=${encodeURIComponent(holdId)}`, { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
         .then((o) => {
           if (cancelled) return;
