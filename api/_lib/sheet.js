@@ -7,7 +7,11 @@ import { SHEET_ID, SHEET_RANGE, CONNECT_LEADS_SHEET_ID, CONNECT_LEADS_SHEET_RANG
 // userPhone (K) was added after the original A:J layout — appended at the
 // end, not inserted in the middle, so every row written before phone
 // capture existed stays correctly aligned under this same COLUMNS order.
-const COLUMNS = ['holdId', 'sessionId', 'sessionName', 'slotStart', 'slotEnd', 'userName', 'userEmail', 'status', 'paymentLinkId', 'createdAt', 'userPhone'];
+// amountPaise | couponCode | fulfilment (L:N) were appended the same way.
+// status: hold | paid | expired | released
+// fulfilment: '' | invite_sent | invite_failed | ebook_sent | ebook_failed
+const COLUMNS = ['holdId', 'sessionId', 'sessionName', 'slotStart', 'slotEnd', 'userName', 'userEmail', 'status', 'paymentLinkId', 'createdAt', 'userPhone', 'amountPaise', 'couponCode', 'fulfilment'];
+const LAST_COL = 'N';
 
 function sheetsClient() {
   return google.sheets({ version: 'v4', auth: getGoogleAuth() });
@@ -35,7 +39,7 @@ export async function appendHold({ holdId, sessionId, sessionName, slotStart, sl
     range: SHEET_RANGE,
     valueInputOption: 'RAW',
     requestBody: {
-      values: [[holdId, sessionId, sessionName, slotStart, slotEnd, userName, userEmail, 'hold', '', new Date().toISOString(), userPhone || '']],
+      values: [[holdId, sessionId, sessionName, slotStart, slotEnd, userName, userEmail, 'hold', '', new Date().toISOString(), userPhone || '', '', '', '']],
     },
   });
 }
@@ -50,7 +54,7 @@ export async function appendPaidBooking({ sessionId, sessionName, slotStart, slo
     range: SHEET_RANGE,
     valueInputOption: 'RAW',
     requestBody: {
-      values: [[`pl-${paymentLinkId}`, sessionId, sessionName, slotStart, slotEnd, userName, userEmail, 'paid', paymentLinkId, new Date().toISOString(), userPhone || '']],
+      values: [[`pl-${paymentLinkId}`, sessionId, sessionName, slotStart, slotEnd, userName, userEmail, 'paid', paymentLinkId, new Date().toISOString(), userPhone || '', '', '', '']],
     },
   });
 }
@@ -59,14 +63,14 @@ export async function updateBookingRow(rowNumber, updates) {
   const sheets = sheetsClient();
   const current = await sheets.spreadsheets.values.get({
     spreadsheetId: SHEET_ID,
-    range: `Sheet1!A${rowNumber}:K${rowNumber}`,
+    range: `Sheet1!A${rowNumber}:${LAST_COL}${rowNumber}`,
   });
   const existing = rowToObject(current.data.values?.[0] || []);
   const merged = { ...existing, ...updates };
   const values = COLUMNS.map((col) => merged[col] ?? '');
   await sheets.spreadsheets.values.update({
     spreadsheetId: SHEET_ID,
-    range: `Sheet1!A${rowNumber}:K${rowNumber}`,
+    range: `Sheet1!A${rowNumber}:${LAST_COL}${rowNumber}`,
     valueInputOption: 'RAW',
     requestBody: { values: [values] },
   });

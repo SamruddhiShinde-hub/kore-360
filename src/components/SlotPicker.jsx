@@ -1,68 +1,75 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { LINKS } from '../data.js';
+import { track } from '../lib/analytics.js';
+import '../booking.css';
 
 const DAYS_WINDOW = 21;
 const VISIBLE_DAYS = 5;
-const todayKey = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
-function GlobeIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18 14 14 0 0 1 0-18z" />
-    </svg>
-  );
-}
 function ArrowIcon({ dir = 'right' }) {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: dir === 'left' ? 'rotate(180deg)' : 'none' }}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: dir === 'left' ? 'rotate(180deg)' : 'none' }}>
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>
   );
 }
 
-function periodOf(iso) {
-  const hourStr = new Date(iso).toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: 'Asia/Kolkata' });
-  const h = parseInt(hourStr, 10) % 24;
-  if (h < 12) return 'morning';
-  if (h < 16) return 'midday';
-  return 'evening';
-}
+const timeFmt = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
+export const slotShort = (iso) => new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
 
-// Real day/time picker (day-strip + Morning/Midday/Evening filter) shared by
-// every individually-scheduled session page (Clarity Call) — same
-// availability window, same mechanics. The Clarity Call is the one exception:
-// it only ever offers CLARITY_FIXED_HOURS (see api/_lib/config.js), so for it
-// this renders a flat list of those slots instead of the period tabs.
-export default function SlotPicker({ sessionId, heading = 'When should we connect?', confirmLabel = 'Confirm details', onConfirm }) {
+// Day strip + time grid for individually scheduled sessions (Clarity Call).
+// Controlled: the parent owns the selected slot, so it survives the details
+// dialog being closed and reopened.
+//
+// Mobile: the fixed bottom bar is always usable. Before a time is picked it
+// reads "Choose a time · ₹X" and jumps to the first open time; after, it reads
+// "Continue with <day, time>". Availability shown is real (no simulated
+// "booked" slots — see SIMULATED_BOOKED_SLOTS in api/_lib/config.js).
+export default function SlotPicker({ sessionId, value, onChange, onContinue, priceLabel, refreshKey = 0, notice, id = 'choose-time' }) {
   const [daysData, setDaysData] = useState(null);
+  const [loadError, setLoadError] = useState(false);
   const [dayWindowStart, setDayWindowStart] = useState(0);
   const [selectedDate, setSelectedDate] = useState(null);
-  const [selectedPeriod, setSelectedPeriod] = useState('morning');
-  const [selectedSlot, setSelectedSlot] = useState(null);
-  const showPeriodTabs = sessionId !== 'clarity';
+  const [retry, setRetry] = useState(0);
+  const gridRef = useRef(null);
+  const cardRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
     setDaysData(null);
-    setSelectedDate(null);
+    setLoadError(false);
+    const todayKey = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
     fetch(`/api/availability-range?sessionId=${encodeURIComponent(sessionId)}&start=${todayKey}&days=${DAYS_WINDOW}`)
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((data) => {
         if (cancelled) return;
         const days = data.days || [];
         setDaysData(days);
-        const firstIdx = days.findIndex((d) => d.slots.length > 0);
-        if (firstIdx >= 0) {
-          setSelectedDate(days[firstIdx].date);
-          setDayWindowStart(Math.max(0, Math.min(firstIdx, days.length - VISIBLE_DAYS)));
+        // Keep the chosen day if it still has times; otherwise the first open day.
+        const keep = value && days.find((d) => d.date === new Date(value).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }) && d.slots.includes(value));
+        const idx = keep ? days.indexOf(keep) : days.findIndex((d) => d.slots.length > 0);
+        if (idx >= 0) {
+          setSelectedDate(days[idx].date);
+          setDayWindowStart(Math.max(0, Math.min(idx, days.length - VISIBLE_DAYS)));
         }
+        if (value && !keep) onChange(null); // previously chosen time is gone
       })
-      .catch(() => { if (!cancelled) setDaysData([]); });
+      .catch(() => { if (!cancelled) { setDaysData([]); setLoadError(true); } });
     return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionId, refreshKey, retry]);
+
+  // Picker actually seen (not just mounted below the fold).
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { track('slot_picker_viewed', { item_id: sessionId }); io.disconnect(); }
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
   }, [sessionId]);
 
-  // Combine available + already-booked slots into one time-sorted list so
-  // booked times still show up (greyed out, unselectable) instead of just
-  // vanishing from the grid.
   const daySlots = useMemo(() => {
     const day = daysData?.find((d) => d.date === selectedDate);
     if (!day) return [];
@@ -71,164 +78,86 @@ export default function SlotPicker({ sessionId, heading = 'When should we connec
     return [...available, ...booked].sort((a, b) => new Date(a.time) - new Date(b.time));
   }, [daysData, selectedDate]);
 
-  const buckets = useMemo(() => {
-    const m = { morning: [], midday: [], evening: [] };
-    daySlots.forEach((s) => m[periodOf(s.time)].push(s));
-    return m;
-  }, [daySlots]);
-
-  useEffect(() => {
-    setSelectedSlot(null);
-    if (!showPeriodTabs) return;
-    // Prefer a period that actually has something bookable; only fall back
-    // to a booked-only period (still worth showing, just nothing to pick)
-    // if every period is fully taken.
-    const hasAvailable = (p) => buckets[p].some((s) => !s.booked);
-    if (hasAvailable('morning')) setSelectedPeriod('morning');
-    else if (hasAvailable('midday')) setSelectedPeriod('midday');
-    else if (hasAvailable('evening')) setSelectedPeriod('evening');
-    else if (buckets.morning.length) setSelectedPeriod('morning');
-    else if (buckets.midday.length) setSelectedPeriod('midday');
-    else if (buckets.evening.length) setSelectedPeriod('evening');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedDate]);
-
+  const anyOpen = daysData?.some((d) => d.slots.length > 0);
   const visibleDays = daysData ? daysData.slice(dayWindowStart, dayWindowStart + VISIBLE_DAYS) : [];
-  const visibleSlots = showPeriodTabs ? buckets[selectedPeriod] : daySlots;
+
+  const pick = (time) => {
+    onChange(time);
+    track('slot_selected', { item_id: sessionId });
+  };
+
+  // Bottom-bar/first action: no time yet → bring the times into view and
+  // focus the first open one; otherwise continue to details.
+  const primary = () => {
+    if (value) { onContinue(value); return; }
+    const target = gridRef.current?.querySelector('button:not([disabled])') || cardRef.current;
+    cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => target?.focus({ preventScroll: true }), 400);
+  };
+
+  const primaryLabel = value ? `Continue with ${slotShort(value)}` : `Choose a time${priceLabel ? ` · ${priceLabel}` : ''}`;
 
   return (
-    <div className="desktop-sticky-card" style={{ position: 'sticky', top: '24px', background: 'var(--surface)', border: '1px solid rgba(var(--border-rgb),0.14)', borderRadius: '14px', padding: '22px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+    <div ref={cardRef} id={id} className="desktop-sticky-card sp-card" style={{ position: 'sticky', top: '24px', scrollMarginTop: '16px' }}>
+      <div className="sp-head">
         <div>
-          <div style={{ fontWeight: 800, fontSize: '16px' }}>{heading}</div>
-          {sessionId === 'clarity' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', fontWeight: 700, color: '#ef4444', marginTop: '4px' }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#ef4444', display: 'inline-block' }} />
-              Limited slots remaining
-            </div>
-          )}
+          <h2 className="sp-title">Choose a time</h2>
+          <p className="sp-tz">All times in IST (India, GMT+5:30)</p>
         </div>
-        <div style={{ display: 'flex', gap: '6px' }}>
-          <button type="button" onClick={() => setDayWindowStart((v) => Math.max(0, v - VISIBLE_DAYS))} disabled={dayWindowStart === 0} aria-label="Earlier days" style={{ width: '28px', height: '28px', borderRadius: '50%', border: '1px solid rgba(var(--border-rgb),0.16)', background: 'transparent', color: 'var(--text)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: dayWindowStart === 0 ? 'default' : 'pointer', opacity: dayWindowStart === 0 ? 0.4 : 1 }}><ArrowIcon dir="left" /></button>
-          <button type="button" onClick={() => setDayWindowStart((v) => Math.min((daysData?.length || VISIBLE_DAYS) - VISIBLE_DAYS, v + VISIBLE_DAYS))} disabled={!daysData || dayWindowStart + VISIBLE_DAYS >= daysData.length} aria-label="Later days" style={{ width: '28px', height: '28px', borderRadius: '50%', border: '1px solid rgba(var(--border-rgb),0.16)', background: 'transparent', color: 'var(--text)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}><ArrowIcon /></button>
-        </div>
+        {daysData && daysData.length > VISIBLE_DAYS && (
+          <div className="sp-nav">
+            <button type="button" onClick={() => setDayWindowStart((v) => Math.max(0, v - VISIBLE_DAYS))} disabled={dayWindowStart === 0} aria-label="Earlier days"><ArrowIcon dir="left" /></button>
+            <button type="button" onClick={() => setDayWindowStart((v) => Math.min(daysData.length - VISIBLE_DAYS, v + VISIBLE_DAYS))} disabled={dayWindowStart + VISIBLE_DAYS >= daysData.length} aria-label="Later days"><ArrowIcon /></button>
+          </div>
+        )}
       </div>
 
+      {notice && <div className="bk-notice bk-notice--price" role="alert" style={{ marginBottom: '14px' }}>{notice}</div>}
+
       {!daysData ? (
-        <div style={{ fontSize: '14px', color: 'var(--text-muted)', padding: '20px 0' }}>Loading availability…</div>
+        <p className="sp-empty" aria-live="polite">Loading open times…</p>
+      ) : loadError ? (
+        <div className="sp-empty">
+          <p>We couldn't load open times. Check your connection and <button type="button" className="bk-link" onClick={() => setRetry((n) => n + 1)}>try again</button>.</p>
+        </div>
+      ) : !anyOpen ? (
+        <div className="sp-empty">
+          <p><strong>No times open in the next three weeks.</strong> Message Krish on WhatsApp and he'll suggest a time that works.</p>
+          <a className="bk-pay sp-wa" href={`${LINKS.whatsapp}?text=${encodeURIComponent('Hi Krish, I\'d like to book a Clarity Call but no times are showing. Could you suggest one?')}`} target="_blank" rel="noreferrer">Ask on WhatsApp</a>
+        </div>
       ) : (
         <>
-          <div style={{ display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '2px', marginBottom: '20px' }}>
+          <div className="sp-days" role="group" aria-label="Day">
             {visibleDays.map((d) => {
               const date = new Date(`${d.date}T00:00:00+05:30`);
               const isSelected = d.date === selectedDate;
-              const hasSlots = d.slots.length > 0;
-              const hasBookedSlots = (d.bookedSlots?.length || 0) > 0;
-              const hasAnySlots = hasSlots || hasBookedSlots;
-              const fullyBooked = !hasSlots && hasBookedSlots;
+              const open = d.slots.length;
               return (
-                <button
-                  key={d.date}
-                  type="button"
-                  disabled={!hasAnySlots}
-                  onClick={() => setSelectedDate(d.date)}
-                  style={{
-                    flex: '1 0 0', minWidth: '62px',
-                    display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px',
-                    padding: '8px 4px', borderRadius: '8px', cursor: hasAnySlots ? 'pointer' : 'default',
-                    border: isSelected ? '1px solid transparent' : '1px solid rgba(var(--border-rgb),0.16)',
-                    background: isSelected ? 'var(--kore-gradient)' : 'transparent',
-                    color: isSelected ? '#FFFFFF' : hasSlots ? 'var(--text)' : 'var(--text-faint)',
-                    opacity: hasAnySlots ? 1 : 0.5,
-                  }}
-                >
-                  <span style={{ fontSize: '10px', letterSpacing: '0.04em' }}>{date.toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'Asia/Kolkata' })}</span>
-                  <span style={{ fontSize: '14px', fontWeight: 800, whiteSpace: 'nowrap', textDecoration: fullyBooked ? 'line-through' : 'none' }}>{date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })}</span>
-                  {fullyBooked && (
-                    <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.04em', whiteSpace: 'nowrap', padding: '1px 6px', borderRadius: '999px', background: isSelected ? 'rgba(255,255,255,0.28)' : 'rgba(var(--border-rgb),0.1)', color: isSelected ? '#FFFFFF' : 'var(--text-faint)' }}>BOOKED</span>
-                  )}
-                  {hasSlots && (
-                    <span style={{ fontSize: '9px', fontWeight: 700, whiteSpace: 'nowrap', color: isSelected ? '#FFD1D1' : '#ef4444' }}>
-                      {d.slots.length} slot{d.slots.length === 1 ? '' : 's'} left
-                    </span>
-                  )}
+                <button key={d.date} type="button" disabled={!open} aria-pressed={isSelected} onClick={() => setSelectedDate(d.date)} className={`sp-day${isSelected ? ' is-on' : ''}`}>
+                  <span className="sp-day-wd">{date.toLocaleDateString('en-IN', { weekday: 'short', timeZone: 'Asia/Kolkata' })}</span>
+                  <span className="sp-day-d">{date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' })}</span>
+                  <span className="sp-day-n">{open ? `${open} open` : 'Full'}</span>
                 </button>
               );
             })}
           </div>
 
-          <div style={{ fontWeight: 700, fontSize: '14px', marginBottom: '10px' }}>Select your preferred time slot</div>
-          {showPeriodTabs && (
-            <div style={{ display: 'flex', background: 'rgba(var(--border-rgb),0.06)', borderRadius: '999px', padding: '4px', marginBottom: '16px' }}>
-              {[
-                { key: 'morning', label: 'Morning' },
-                { key: 'midday', label: 'Midday' },
-                { key: 'evening', label: 'Evening' },
-              ].map((p) => (
-                <button
-                  key={p.key}
-                  type="button"
-                  onClick={() => setSelectedPeriod(p.key)}
-                  style={{
-                    flex: 1, fontFamily: 'inherit', fontSize: '13px', fontWeight: 700, padding: '8px 10px', borderRadius: '999px', border: 'none', cursor: 'pointer',
-                    background: selectedPeriod === p.key ? 'var(--surface)' : 'transparent',
-                    boxShadow: selectedPeriod === p.key ? '0 1px 4px rgba(0,0,0,0.15)' : 'none',
-                    color: buckets[p.key].length === 0 ? 'var(--text-faint)' : 'var(--text)',
-                    opacity: buckets[p.key].length === 0 ? 0.5 : 1,
-                  }}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {visibleSlots.length === 0 ? (
-            <div style={{ fontSize: '13.5px', color: 'var(--text-muted)', padding: '10px 0', marginBottom: '18px' }}>No slots in this window — try another day or time of day.</div>
-          ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(78px,1fr))', gap: '8px', marginBottom: '18px' }}>
-              {visibleSlots.map(({ time, booked }) => {
-                const isSelected = selectedSlot === time;
-                return (
-                  <button
-                    key={time}
-                    type="button"
-                    disabled={booked}
-                    onClick={() => setSelectedSlot(time)}
-                    title={booked ? 'Already booked' : undefined}
-                    style={{
-                      display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px',
-                      padding: '9px 6px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, cursor: booked ? 'not-allowed' : 'pointer',
-                      border: isSelected ? '1px solid transparent' : '1px solid rgba(var(--border-rgb),0.16)',
-                      background: isSelected ? 'var(--kore-gradient)' : booked ? 'rgba(var(--border-rgb),0.06)' : 'transparent',
-                      color: isSelected ? '#FFFFFF' : booked ? 'var(--text-faint)' : 'var(--text)',
-                      opacity: booked ? 0.6 : 1,
-                      textDecoration: booked ? 'line-through' : 'none',
-                    }}
-                  >
-                    {new Date(time).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })}
-                    {booked && <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.04em', textDecoration: 'none' }}>BOOKED</span>}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="sticky-cta-mobile" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '14px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', color: 'var(--text-muted)', flex: '1 1 auto', minWidth: 0 }}>
-              <GlobeIcon /> <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>Asia/Calcutta (GMT+5:30)</span>
-            </div>
-            <button
-              type="button"
-              disabled={!selectedSlot}
-              onClick={() => onConfirm(selectedSlot)}
-              className="btn-accent"
-              style={{ flex: 'none', fontFamily: 'inherit', fontSize: '15px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', border: 'none', padding: '13px 22px', borderRadius: '8px', cursor: selectedSlot ? 'pointer' : 'default', opacity: selectedSlot ? 1 : 0.5, whiteSpace: 'nowrap' }}
-            >
-              {confirmLabel}
-            </button>
+          <div ref={gridRef} className="sp-times" role="group" aria-label="Time">
+            {daySlots.length === 0 && <p className="sp-empty">No open times this day. Try another day.</p>}
+            {daySlots.map(({ time, booked }) => (
+              <button key={time} type="button" disabled={booked} aria-pressed={value === time} onClick={() => pick(time)} className={`sp-time${value === time ? ' is-on' : ''}`}>
+                {timeFmt(time)}
+                {booked && <span className="sp-time-b">Taken</span>}
+              </button>
+            ))}
           </div>
         </>
+      )}
+
+      {daysData && anyOpen && (
+        <div className="sticky-cta-mobile sp-cta">
+          <button type="button" className="bk-pay sp-primary" onClick={primary}>{primaryLabel}</button>
+        </div>
       )}
     </div>
   );

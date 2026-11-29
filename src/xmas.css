@@ -101,3 +101,11 @@
   .xm-actions .hx-btn { width: 100%; }
   .xm-page-hero { padding-top: 140px; }
 }
+
+/* Copy sits on its own line, well away from the booking button (one mobile
+   pointer test hit Copy when aiming for booking). */
+.xm-copyline { margin: 22px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13.5px; color: var(--text-muted); }
+.xm-copyline .xm-code { min-height: 40px; }
+.xm-copyline .xm-code-text { font-size: 14px; padding: 0 12px; }
+.xm-copyline .xm-code-action { padding: 0 10px; }
+.xm-code, .xm-actions a { touch-action: manipulation; }

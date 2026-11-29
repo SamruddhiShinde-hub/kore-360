@@ -3,6 +3,8 @@
 //  Keys must match the `sessionId` values used by the frontend
 //  booking widget (see src/data.js SESSIONS entries).
 // ============================================================
+import { quote, PRODUCTS } from './pricing.js';
+
 export const SESSIONS = {
   // fixedStart makes this a single shared group session (see slots.js) —
   // every buyer shares the same time slot and Meet room, though each gets
@@ -11,14 +13,13 @@ export const SESSIONS = {
   // soldOut: true takes the webinar off sale entirely — computeAvailableSlots
   // and create-hold both refuse it, regardless of what the frontend shows.
   // Flip back to false (or drop the field) to reopen booking.
-  webinar: { name: 'Live Webinar', durationMinutes: 60, amountPaise: 49900, fixedStart: '2026-08-08T17:00:00+05:30', soldOut: true },
-  // ₹1,499 is the regular price everyone sees and pays by default (down
-  // from a ₹1,999 list price) — see getAmountPaise below for the deeper
-  // ₹999 coupon rate on top of this.
-  clarity: { name: 'Clarity Call', durationMinutes: 30, amountPaise: 149900 },
+  webinar: { name: 'Live Webinar', durationMinutes: 60, amountPaise: PRODUCTS.webinar.regularPaise, fixedStart: '2026-08-08T17:00:00+05:30', soldOut: true },
+  // Regular price lives in pricing.js; offers (XMAS500 etc.) are applied
+  // there too — see getAmountPaise below.
+  clarity: { name: 'Clarity Call', durationMinutes: 30, amountPaise: PRODUCTS.clarity.regularPaise },
   // No slot/Calendar component at all — a straight digital-product purchase
   // fulfilled by emailing the PDF (see razorpay-webhook.js + gmail.js).
-  ebook: { name: 'Behind the Field (E-book)', amountPaise: 9900 },
+  ebook: { name: 'Behind the Field (E-book)', amountPaise: PRODUCTS.ebook.regularPaise },
 };
 
 // Deterministic Calendar event ID for the shared webinar event — lets
@@ -66,7 +67,12 @@ function seededRandom(seed) {
 // check in slots.js). Deterministically randomized per date instead of a
 // hand-curated list, so it keeps working on future dates without upkeep.
 // 1-3 of CLARITY_FIXED_HOURS come back marked booked for any given date.
+// Off: the brief requires truthful availability. Flip to true only with the
+// owner's sign-off — it marks real, free times as "booked".
+export const SIMULATED_BOOKED_SLOTS = false;
+
 export function getFakeBookedHours(dateStr) {
+  if (!SIMULATED_BOOKED_SLOTS) return [];
   const rand = seededRandom(dateStr);
   const pool = [...CLARITY_FIXED_HOURS];
   const count = 1 + Math.floor(rand() * 3);
@@ -77,7 +83,20 @@ export function getFakeBookedHours(dateStr) {
   return picked;
 }
 
-export const HOLD_TTL_MINUTES = 15;
+// How a hold works (verified against create-hold / create-payment-link):
+//  - The hold starts when the buyer presses "Pay" in the details dialog
+//    (create-hold runs then), not when they pick a time.
+//  - The Razorpay link it leads to expires PAYMENT_LINK_TTL_MINUTES later
+//    (Razorpay's minimum is 15), so nobody can pay for a stale slot.
+//  - The slot stays blocked for HOLD_TTL_MINUTES, which is longer than the
+//    link can be paid, so an in-flight payment can't be double-booked.
+//  - A hold can only be turned into a payment link within
+//    HOLD_LINKABLE_SECONDS of creation; after that a fresh hold is taken
+//    (create-hold's replaceHoldId releases the old one).
+// Buyer-facing copy says "about 15 minutes" — the link's real window.
+export const PAYMENT_LINK_TTL_MINUTES = 16;
+export const HOLD_LINKABLE_SECONDS = 90;
+export const HOLD_TTL_MINUTES = 19;
 
 export const CALENDAR_ID = process.env.GOOGLE_CALENDAR_ID;
 export const SHEET_ID = process.env.GOOGLE_SHEET_ID;
@@ -93,7 +112,10 @@ export const EBOOK_BLOB_URL = process.env.EBOOK_BLOB_URL || '';
 // Column K holds userPhone, appended after the original A:J layout —
 // appended, not inserted, so historical rows written before phone capture
 // existed stay correctly aligned (see sheet.js COLUMNS).
-export const SHEET_RANGE = 'Sheet1!A:K';
+// L:N (amountPaise, couponCode, fulfilment) appended after K for the same
+// reason — older rows simply leave them blank. Owner: add those three
+// header labels to row 1 of the booking sheet.
+export const SHEET_RANGE = 'Sheet1!A:N';
 export const NOTIFY_EMAIL = 'work.krishlalwani@gmail.com';
 
 // "Let's connect" WhatsApp popup leads — a separate sheet from the booking
@@ -109,39 +131,11 @@ export function getSession(sessionId) {
   return session;
 }
 
-// Clarity Call coupon price: ₹999 (99900 paise) instead of the regular
-// ₹1,499 (SESSIONS.clarity.amountPaise above) — only when checkout includes
-// this exact coupon code. Must match CLARITY_COUPON_CODE/prices in
-// src/data.js — that file only controls the display price, this is what
-// Razorpay actually charges.
-const CLARITY_COUPON_CODE = 'KRISH500';
-const CLARITY_COUPON_AMOUNT_PAISE = 99900;
-
-// Christmas / advent-calendar campaign: XMAS500 takes ₹500 off the Clarity
-// Call (₹1,499 → ₹999) until the end of 31 Dec 2026 IST. After that it's
-// rejected and the buyer pays the regular price. Must match XMAS_* in
-// src/data.js (display only).
-const XMAS_COUPON_CODE = 'XMAS500';
-const XMAS_COUPON_ENDS_AT = Date.parse('2027-01-01T00:00:00+05:30');
-
-function isValidClarityCoupon(couponCode) {
-  if (typeof couponCode !== 'string') return false;
-  const code = couponCode.trim().toUpperCase();
-  if (code === CLARITY_COUPON_CODE) return true;
-  if (code === XMAS_COUPON_CODE && Date.now() < XMAS_COUPON_ENDS_AT) return true;
-  return false;
-}
-
-// Resolves the amount to actually charge for a session, accounting for the
-// Clarity Call's coupon-gated flash price. `couponCode` is whatever the
-// buyer typed into the coupon field; irrelevant (and safely ignored) for
-// other sessions, and for the Clarity Call itself unless it's a valid code.
-export function getAmountPaise(sessionId, couponCode) {
-  const session = getSession(sessionId);
-  if (sessionId === 'clarity' && isValidClarityCoupon(couponCode)) {
-    return CLARITY_COUPON_AMOUNT_PAISE;
-  }
-  return session.amountPaise;
+// What to charge for a session. Delegates to pricing.js, the single source
+// of truth shared with the frontend (offer codes, campaign window, stacking).
+export function getAmountPaise(sessionId, couponCode, now = Date.now()) {
+  getSession(sessionId);
+  return quote({ productId: sessionId, code: couponCode, now }).totalPaise;
 }
 
 export function getSlotStepMinutes(sessionId) {

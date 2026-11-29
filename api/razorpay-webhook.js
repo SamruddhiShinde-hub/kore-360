@@ -1,5 +1,5 @@
 import { verifyWebhookSignature } from './_lib/razorpay.js';
-import { findBookingByHoldId, updateBookingRow } from './_lib/sheet.js';
+import { findBookingByHoldId, updateBookingRow, getAllBookings } from './_lib/sheet.js';
 import { createBookingEvent, ensureWebinarRoom, createAttendeeEvent } from './_lib/calendar.js';
 import { sendNotifyEmail } from './_lib/gmail.js';
 import { deliverEbookPurchase, deliverWebinarBonusEbook } from './_lib/ebook.js';
@@ -103,11 +103,35 @@ export default async function handler(req, res) {
       // sheet below so the final record reflects the most reliable number.
       const phone = payment?.contact || booking.userPhone || '';
 
+      // What Razorpay actually collected — the revenue figure of record.
+      const amountPaise = String(payment?.amount ?? paymentLink?.amount_paid ?? booking.amountPaise ?? '');
+
       if (booking.sessionId === 'ebook') {
-        // No slot, no Calendar event — just deliver the PDF and stop.
-        await deliverEbookPurchase({ userName: booking.userName, userEmail: booking.userEmail, holdId });
-        await updateBookingRow(booking._rowNumber, { status: 'paid', userPhone: phone });
+        // No slot, no Calendar event — just deliver the reading link. Delivery
+        // failure keeps the row unpaid and returns 500 so Razorpay retries;
+        // the 'ebook_failed' marker lets /booking-confirmed say "delayed"
+        // instead of implying the payment failed.
+        try {
+          await deliverEbookPurchase({ userName: booking.userName, userEmail: booking.userEmail, holdId });
+        } catch (err) {
+          await updateBookingRow(booking._rowNumber, { fulfilment: 'ebook_failed', amountPaise }).catch(() => {});
+          throw err;
+        }
+        await updateBookingRow(booking._rowNumber, { status: 'paid', userPhone: phone, amountPaise, fulfilment: 'ebook_sent' });
         return res.status(200).end();
+      }
+
+      // Paid after the hold lapsed (expired/released)? Someone else may have
+      // paid for the same time since. Never double-book Krish: record the
+      // payment, skip the Calendar event, and flag it for a manual
+      // reschedule or refund.
+      let slotConflict = false;
+      if (booking.status !== 'hold' && booking.sessionId !== 'webinar') {
+        const all = await getAllBookings();
+        const s0 = new Date(booking.slotStart).getTime();
+        const e0 = new Date(booking.slotEnd).getTime();
+        slotConflict = all.some((b) => b.holdId !== holdId && b.status === 'paid' && b.sessionId !== 'ebook'
+          && new Date(b.slotStart).getTime() < e0 && s0 < new Date(b.slotEnd).getTime());
       }
 
       // Payment is the source of truth here, not our downstream Google
@@ -117,13 +141,15 @@ export default async function handler(req, res) {
       // stuck in "hold" limbo with the webhook retrying forever and no email
       // ever going out. Everything below this point is independently
       // best-effort: one failure must not take another down with it.
-      await updateBookingRow(booking._rowNumber, { status: 'paid', userPhone: phone });
+      await updateBookingRow(booking._rowNumber, { status: 'paid', userPhone: phone, amountPaise, fulfilment: slotConflict ? 'slot_conflict' : '' });
 
       const isWebinar = booking.sessionId === 'webinar';
       let event = null;
       let meetLink;
       try {
-        if (isWebinar) {
+        if (slotConflict) {
+          // handled below via the notify email
+        } else if (isWebinar) {
           // The webinar is many buyers sharing one live session/Meet room,
           // but each buyer gets their OWN Calendar event pointing at that
           // shared room (see ensureWebinarRoom/createAttendeeEvent in
@@ -162,11 +188,17 @@ export default async function handler(req, res) {
       } catch (err) {
         console.error('failed to create calendar event', err);
       }
+      if (!slotConflict) {
+        await updateBookingRow(booking._rowNumber, { fulfilment: event ? 'invite_sent' : 'invite_failed' }).catch((err) => console.error('fulfilment marker write failed', err));
+      }
 
       try {
         await sendNotifyEmail({
-          subject: `New booking: ${booking.sessionName} with ${booking.userName}`,
-          html: bookingNotifyEmailHtml(booking, event, phone, meetLink),
+          subject: slotConflict
+            ? `ACTION NEEDED — paid after hold expired, slot taken: ${booking.sessionName} with ${booking.userName}`
+            : `New booking: ${booking.sessionName} with ${booking.userName}`,
+          html: (slotConflict ? '<p style="color:#b71e60;font-family:Arial"><strong>This buyer paid after their hold lapsed and the time is now booked by someone else. No calendar invite was sent. Contact them to reschedule or refund.</strong></p>' : '')
+            + bookingNotifyEmailHtml(booking, event, phone, meetLink),
         });
       } catch (err) {
         console.error('failed to send booking notify email', err);

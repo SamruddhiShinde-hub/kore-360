@@ -40,9 +40,9 @@ function OfferCard({ s, accent }) {
         <p className="ed-card-desc">{s.desc}</p>
         <div className="ed-card-foot">
           <div className="ed-card-price">
-            {s.promoActive && <span className="ed-card-was">{s.originalPrice}</span>}
+            {s.promoActive && s.originalPrice && <span className="ed-card-was">{s.originalPrice}</span>}
             <span className="ed-card-now">{s.price}</span>
-            {s.promoActive && <span className="ed-card-off">{discountPercent(s.price, s.originalPrice)}% OFF</span>}
+            {s.promoActive && s.originalPrice && <span className="ed-card-off">{s.saving ? `Save ${s.saving}` : `${discountPercent(s.price, s.originalPrice)}% OFF`}</span>}
             {s.soldOut && <span className="ed-card-status">Sold Out</span>}
           </div>
           <span className={`ed-card-cta${s.soldOut ? ' is-muted' : ''}`}>{cta} <span aria-hidden="true">→</span></span>

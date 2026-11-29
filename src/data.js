@@ -34,46 +34,38 @@ import actorsCricketBashLogo from './assets/brand6.jpg';
 // Accent colour used across the whole site. Brand shades: '#DB117C' (pink), '#9F3D97' (purple), '#B71E60' (magenta).
 export const ACCENT = '#F05123';
 
-// ---- Clarity Call pricing ----
-// ₹1,999 is the list price, shown struck through. Regular visitors see
-// ₹1,499 by default, no coupon needed. Entering this coupon code in the
-// booking flow drops it further, to ₹999. Must match CLARITY_COUPON_CODE
-// and the amounts in api/_lib/config.js, which is what Razorpay actually
-// charges; the values here are display-only.
-export const CLARITY_COUPON_CODE = 'KRISH500';
-const CLARITY_DEFAULT_PRICE = '₹1,499';
-const CLARITY_COUPON_PRICE = '₹999';
-const CLARITY_ORIGINAL_PRICE = '₹1,999';
+// ---- Pricing ----
+// All prices and offer codes come from api/_lib/pricing.js — the same module
+// the server charges with. Nothing here may hard-code a rupee amount for a
+// purchasable product. The values below are provisional (client clock); the
+// booking flow re-confirms with /api/quote before showing "applied".
+import { quote as priceQuote, OFFERS, formatINR, activePublicOffer } from '../api/_lib/pricing.js';
 
 // ---- Christmas advent campaign ----
-// XMAS500 = ₹500 off the Clarity Call (₹1,499 → ₹999) until the end of
-// 31 Dec 2026 IST. The promo UI (ribbon, advent calendar, banners) hides
-// itself automatically once XMAS_ENDS_AT passes. Server-side twin lives in
-// api/_lib/config.js — that's what actually decides the charge.
-export const XMAS_CODE = 'XMAS500';
-export const XMAS_STARTS_AT = '2026-12-01T00:00:00+05:30'; // advent door 1
-export const XMAS_ENDS_AT = '2027-01-01T00:00:00+05:30';
+// Two separate clocks: the XMAS500 offer (OFFERS in pricing.js, live now
+// through 31 Dec IST) and the advent doors (1–24 Dec IST).
+const XMAS_OFFER = OFFERS.find((o) => o.code === 'XMAS500');
+export const XMAS_CODE = XMAS_OFFER.code;
+export const XMAS_STARTS_AT = '2026-12-01T00:00:00+05:30'; // advent door 1 (not the offer start)
+export const XMAS_DOORS_END = '2026-12-25T00:00:00+05:30'; // door 24 closes; tips stay readable
+export const XMAS_ENDS_AT = XMAS_OFFER.endsAt;
 export function isXmasLive(now = Date.now()) {
-  return now < Date.parse(XMAS_ENDS_AT);
+  return Boolean(activePublicOffer('clarity', now) && activePublicOffer('clarity', now).code === XMAS_CODE);
 }
 
-function isClarityCoupon(code) {
-  if (typeof code !== 'string') return false;
-  const c = code.trim().toUpperCase();
-  return c === CLARITY_COUPON_CODE || (c === XMAS_CODE && isXmasLive());
-}
-
-// Effective price for a Clarity Call. `promoActive` is always true (₹1,499
-// is on for everyone) — `couponValid` separately reports whether the code
-// just typed into the coupon field is an exact match, which unlocks the
-// deeper ₹999 rate. Pass whatever's currently in that field so far.
-export function getClarityPricing(couponCode) {
-  const couponValid = isClarityCoupon(couponCode);
+// Display fields for a product, derived from the shared quote. `originalPrice`
+// is only set when a discount is actually applied, and is the real regular
+// price (never an unsubstantiated "list" price).
+export function getClarityPricing(couponCode, now = Date.now()) {
+  const q = priceQuote({ productId: 'clarity', code: couponCode, now });
   return {
-    price: couponValid ? CLARITY_COUPON_PRICE : CLARITY_DEFAULT_PRICE,
-    originalPrice: CLARITY_ORIGINAL_PRICE,
-    promoActive: true,
-    couponValid,
+    price: formatINR(q.totalPaise),
+    originalPrice: q.discountPaise ? formatINR(q.regularPaise) : null,
+    promoActive: q.discountPaise > 0,
+    saving: q.discountPaise ? formatINR(q.discountPaise) : null,
+    appliedCode: q.appliedCode,
+    couponValid: q.typedStatus === 'valid',
+    quote: q,
   };
 }
 
@@ -135,7 +127,9 @@ export const MARQUEE = [
 // `details` powers the expanded breakdown on the Education page; the homepage cards only use the fields above it.
 export const SESSIONS = [
   {
-    tag: 'E-BOOK', name: 'Behind the Field', price: '₹99', originalPrice: '₹199', promoActive: true, meta: 'E-book · Read online', desc: 'My complete playbook for breaking into sports management: the roles, the routes, the real talk.', cta: 'Buy the e-book', sessionId: 'ebook',
+    // ₹199 reference price: owner to confirm it was a real, recent selling
+    // price before keeping the strikethrough (see review notes).
+    tag: 'E-BOOK', name: 'Behind the Field', price: formatINR(priceQuote({ productId: 'ebook' }).totalPaise), originalPrice: '₹199', promoActive: true, meta: 'E-book · Read online', desc: 'My complete playbook for breaking into sports management: the roles, the routes, the real talk.', cta: 'Buy the e-book', sessionId: 'ebook',
     details: {
       format: 'Read online in your browser — a personal link is emailed to you once payment is confirmed',
       whoFor: "Anyone starting from zero who wants the full map before spending on a call",
@@ -163,12 +157,12 @@ export const SESSIONS = [
     },
   },
   {
-    tag: '1:1 CALL', name: 'Clarity Call', ...getClarityPricing(), meta: '30 min · Video call', desc: 'A thirty-minute video call to map your personal route into the industry.', cta: 'Book a 1:1', sessionId: 'clarity', featured: true,
+    tag: '1:1 CALL', name: 'Clarity Call', ...getClarityPricing(), meta: '30 min · Video call', desc: 'Thirty minutes on Google Meet with Krish: your background, the roles that fit, and what to do first.', cta: 'Choose a time', sessionId: 'clarity', featured: true,
     details: {
       format: '30-minute 1:1 video call',
       whoFor: "Anyone ready to map out their personal route into the industry, with someone who's done the hiring",
-      includes: ['A personalised route into the industry based on your background', 'Honest feedback on your CV/profile if you share it beforehand', 'A short action plan for your next 90 days'],
-      outcome: 'Leave with a concrete plan, not just inspiration, for the next quarter of your job search.',
+      includes: ['Which roles fit your background, talked through 1:1', 'Honest feedback on your CV/profile if you share it beforehand', 'What to do first over the next few months'],
+      outcome: 'Talk through your background, the roles that fit, and what to do first.',
     },
   },
 ];
@@ -343,7 +337,7 @@ export const TESTIMONIALS = [
   { caption: 'Real clarity, real next steps.', poster: testimonial1Poster, video: testimonial1Video },
   { caption: 'Direct advice, not generic tips.', poster: testimonial2Poster, video: testimonial2Video },
   { caption: 'Clarity on roles I never knew existed.', poster: testimonial3Poster, video: testimonial3Video },
-  { caption: 'A concrete plan, not just inspiration.', poster: testimonial4Poster, video: testimonial4Video },
+  { caption: 'Concrete next steps, not just inspiration.', poster: testimonial4Poster, video: testimonial4Video },
   { caption: 'The confidence to start taking action.', poster: testimonial5Poster, video: testimonial5Video },
 ];
 

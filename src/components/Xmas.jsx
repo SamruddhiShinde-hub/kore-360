@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { XMAS_CODE, XMAS_STARTS_AT, XMAS_ENDS_AT, isXmasLive } from '../data.js';
 import { track } from '../lib/analytics.js';
+import { useQuote, formatINR } from '../lib/quote.js';
 import '../xmas.css';
 
 // ============================================================
@@ -180,19 +181,27 @@ export function XmasPromo({ source, headingId = 'xm-promo-title', as: Heading = 
         <div className="xm-promo-copy">
           <div className="xm-eyebrow">Advent calendar · 1–24 December</div>
           <Heading id={headingId} className="xm-title">₹500 off a Clarity Call this Christmas</Heading>
-          <p className="xm-lede">One sports-career tip a day, for 24 days. And through 31 December, code {XMAS_CODE} takes ₹500 off a 1:1 Clarity Call with Krish.</p>
-          <div className="xm-price">
-            <span className="xm-price-now">₹999</span>
-            <span className="xm-price-was">₹1,499</span>
-          </div>
+          <p className="xm-lede">One sports-career tip a day, for 24 days. And through 31 December, {XMAS_CODE} takes ₹500 off a 1:1 Clarity Call with Krish. It's applied automatically when you book.</p>
+          <XmasPrice />
           <div className="xm-actions">
-            <CopyCode source={source} />
-            <Link to="/education/clarity-call" className="hx-btn hx-btn--primary" onClick={() => track('xmas_promo_cta', { source })}>Book a Clarity Call →</Link>
+            <Link to="/education/clarity-call#choose-time" className="hx-btn hx-btn--primary" onClick={() => track('xmas_promo_cta', { source })}>Choose a time →</Link>
           </div>
+          <p className="xm-copyline">Your code, applied automatically at booking: <CopyCode source={source} /></p>
         </div>
         <AdventCalendar />
       </div>
     </section>
+  );
+}
+
+function XmasPrice() {
+  const { quote } = useQuote('clarity');
+  if (!quote.discountPaise) return null;
+  return (
+    <div className="xm-price">
+      <span className="xm-price-now">{formatINR(quote.totalPaise)}</span>
+      <span className="xm-price-was">{formatINR(quote.regularPaise)}</span>
+    </div>
   );
 }
 

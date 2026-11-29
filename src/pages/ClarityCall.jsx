@@ -1,226 +1,187 @@
-import { useEffect, useState } from 'react';
-import { SESSIONS, IMAGES, LINKS, getClarityPricing, discountPercent, TESTIMONIALS, WRITTEN_TESTIMONIALS } from '../data.js';
-import Reveal from '../components/Reveal.jsx';
+import { useEffect, useRef, useState } from 'react';
+import { SESSIONS, TESTIMONIALS, WRITTEN_TESTIMONIALS } from '../data.js';
 import PageMeta from '../components/PageMeta.jsx';
 import BookingModal from '../components/BookingModal.jsx';
 import SlotPicker from '../components/SlotPicker.jsx';
-import { track, priceToNumber } from '../lib/analytics.js';
+import FounderProof from '../components/FounderProof.jsx';
+import { track } from '../lib/analytics.js';
+import { useQuote, formatINR, formatOfferEnd } from '../lib/quote.js';
 import heroCoverImg from '../assets/clarity-call-cover.png';
-import { XmasStrip } from '../components/Xmas.jsx';
+import '../clarity.css';
 
 const CLARITY = SESSIONS.find((s) => s.sessionId === 'clarity');
-const ACCENT = 'var(--kore-orange-text)';
 
-const REVIEW_TAGS = [
-  { label: 'Value for money', count: 3 },
-  { label: 'Great guidance', count: 3 },
-  { label: 'Helpful', count: 2 },
-  { label: 'Informative', count: 1 },
+// One review in the decision area — quoted exactly as written, attributed.
+const FEATURED = WRITTEN_TESTIMONIALS.find((t) => t.name === 'Jahanvi Rathod') || WRITTEN_TESTIMONIALS[0];
+const MORE_REVIEWS = WRITTEN_TESTIMONIALS.filter((t) => t !== FEATURED);
+
+const EXAMPLE_QUESTIONS = [
+  'My degree isn\'t in sport. Which roles can I realistically go for first?',
+  'Should I do a sports management course, or look for an internship now?',
+  'Here\'s my CV: what\'s missing for an events or marketing role in sport?',
 ];
 
-function ClockIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 3" />
-    </svg>
-  );
-}
-function VideoIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="2" y="6" width="14" height="12" rx="2" /><path d="M16 10l6-3v10l-6-3" />
-    </svg>
-  );
-}
-function StarIcon() {
-  return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7-5.4-4.7 7.1-.6z" />
-    </svg>
-  );
-}
 function PlayIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-      <path d="M8 5v14l11-7z" />
-    </svg>
-  );
-}
-function ShareIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" />
-      <path d="M8.6 13.5l6.8 3.9M15.4 6.6L8.6 10.5" />
-    </svg>
-  );
+  return <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>;
 }
 
-const labelStyle = { fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--text-faint)', marginBottom: '8px' };
+// Price block shared by the decision area. "Applied" only after the server
+// has confirmed the quote; the end date sits next to the price.
+export function ClarityPrice({ compact = false }) {
+  const { quote, verified } = useQuote('clarity');
+  const discounted = quote.discountPaise > 0;
+  return (
+    <div className={`cc-price${compact ? ' is-compact' : ''}`}>
+      <div className="cc-price-row">
+        <span className="cc-price-now">{formatINR(quote.totalPaise)}</span>
+        {discounted && <span className="cc-price-was">normally {formatINR(quote.regularPaise)}</span>}
+        {discounted && <span className="cc-price-save">save {formatINR(quote.discountPaise)}</span>}
+      </div>
+      {discounted && (
+        <p className="cc-price-note" aria-live="polite">
+          {verified ? <><strong>{quote.appliedCode} applied</strong> automatically</> : 'Checking the Christmas offer…'}
+          {quote.offerEndsAt && <> · offer ends {formatOfferEnd(quote.offerEndsAt)}</>}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export default function ClarityCall() {
   const [selectedSlot, setSelectedSlot] = useState(null);
   const [showModal, setShowModal] = useState(false);
-  const [shared, setShared] = useState(false);
   const [activeVideo, setActiveVideo] = useState(null);
-
-  // The ₹999 rate is coupon-gated (see BookingModal) — this page always
-  // shows the full ₹1,999 price up top, before checkout.
-  const pricing = getClarityPricing();
+  const [slotNotice, setSlotNotice] = useState('');
+  const [refreshKey, setRefreshKey] = useState(0);
+  const { quote } = useQuote('clarity');
+  const pickerWrap = useRef(null);
 
   useEffect(() => {
     track('view_item', {
-      currency: 'INR',
-      value: priceToNumber(CLARITY.price),
-      items: [{ item_id: CLARITY.sessionId, item_name: CLARITY.name, item_category: 'session', price: priceToNumber(CLARITY.price) }],
+      currency: 'INR', value: quote.totalPaise / 100,
+      items: [{ item_id: 'clarity', item_name: CLARITY.name, item_category: 'session', price: quote.totalPaise / 100 }],
     });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleShare = async () => {
-    const shareData = { title: 'Career Clarity with Krish Lalwani', text: CLARITY.desc, url: window.location.href };
-    if (navigator.share) {
-      try { await navigator.share(shareData); } catch { /* user cancelled */ }
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      setShared(true);
-      setTimeout(() => setShared(false), 2000);
-    } catch { /* clipboard unavailable */ }
+  // Campaign links arrive as /education/clarity-call#choose-time: land on
+  // the times, after the route's scroll-to-top has run.
+  useEffect(() => {
+    if (window.location.hash !== '#choose-time') return undefined;
+    const t = setTimeout(() => pickerWrap.current?.scrollIntoView({ behavior: 'auto', block: 'start' }), 350);
+    return () => clearTimeout(t);
+  }, []);
+
+  const openDetails = (slot) => {
+    setSlotNotice('');
+    setSelectedSlot(slot);
+    setShowModal(true);
+  };
+
+  // The time was taken between picking and paying: back to the picker with
+  // fresh availability; the dialog's typed details are kept in memory.
+  const onSlotUnavailable = (msg) => {
+    setShowModal(false);
+    setSelectedSlot(null);
+    setSlotNotice(msg || 'That time was just taken. Your details are saved: pick another time to continue.');
+    setRefreshKey((k) => k + 1);
+    setTimeout(() => pickerWrap.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   };
 
   return (
     <>
       <PageMeta
-        title="Career Clarity with Krish"
-        description={CLARITY.desc}
+        title="Clarity Call with Krish Lalwani"
+        description="Find your next step in sports management: 30 minutes on Google Meet with Krish Lalwani to talk through your background, the roles that fit, and what to do first."
         path="/education/clarity-call"
       />
 
-      <div style={{ position: 'relative', overflow: 'hidden', minHeight: '560px', background: '#000000', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-        <img src={heroCoverImg} alt="" aria-hidden="true" style={{ position: 'absolute', inset: '-40px', width: 'calc(100% + 80px)', height: 'calc(100% + 80px)', objectFit: 'cover', objectPosition: 'top', display: 'block', zIndex: 0 }} />
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.15) 35%, rgba(0,0,0,0.25) 65%, rgba(0,0,0,0.75) 100%)', zIndex: 0 }} />
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: '1200px', margin: '0 auto', padding: '132px 32px 64px' }}>
-          <Reveal>
-            <div style={{ fontSize: '13px', letterSpacing: '0.18em', fontWeight: 700, backgroundImage: 'var(--kore-gradient)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', marginBottom: '20px' }}>1:1 CALL</div>
-            <h1 style={{ fontWeight: 900, textTransform: 'uppercase', letterSpacing: '-0.02em', lineHeight: 0.95, fontSize: 'clamp(30px,4.6vw,52px)', color: '#FFFFFF', margin: '0 0 18px' }}>
-              Career Clarity with Krish
-            </h1>
-            <p style={{ fontSize: '17px', lineHeight: 1.6, color: 'rgba(255,255,255,0.75)', maxWidth: '620px', margin: 0, textAlign: 'justify' }}>{CLARITY.desc}</p>
-          </Reveal>
+      <section className="cc-hero" aria-labelledby="cc-title">
+        <img src={heroCoverImg} alt="Krish Lalwani on a video call at his laptop" className="cc-hero-img" width="1600" height="900" fetchpriority="high" />
+        <div className="cc-hero-shade" aria-hidden="true" />
+        <div className="cc-hero-inner">
+          <p className="cc-eyebrow">1:1 Clarity Call</p>
+          <h1 id="cc-title" className="cc-title">Find your next step in sports management</h1>
+          <p className="cc-sub">30 minutes on Google Meet with Krish Lalwani</p>
+        </div>
+      </section>
+
+      <div className="cc-layout">
+        <div className="cc-decision">
+          <p className="cc-outcome">Talk through your background, the roles that fit, and what to do first.</p>
+          <ClarityPrice />
+        </div>
+
+        <div className="cc-picker" ref={pickerWrap}>
+          <SlotPicker
+            sessionId="clarity"
+            value={selectedSlot}
+            onChange={setSelectedSlot}
+            onContinue={openDetails}
+            priceLabel={formatINR(quote.totalPaise)}
+            refreshKey={refreshKey}
+            notice={slotNotice}
+          />
+        </div>
+
+        <div className="cc-body">
+          <figure className="cc-review">
+            <blockquote>&ldquo;{FEATURED.quote}&rdquo;</blockquote>
+            <figcaption><strong>{FEATURED.name}</strong><span>{FEATURED.role}</span></figcaption>
+          </figure>
+
+          <h2 className="cc-h2">Bring questions like</h2>
+          <ul className="cc-questions">
+            {EXAMPLE_QUESTIONS.map((q) => <li key={q}>{q}</li>)}
+          </ul>
+          <p className="cc-small">Share your CV or LinkedIn before the call if you'd like feedback on it. The Google Meet invite arrives by email once payment is confirmed.</p>
+
+          <FounderProof variant="compact" />
+
+          <details className="cc-more">
+            <summary>Read {MORE_REVIEWS.length} more reviews and watch video reviews</summary>
+            <div className="cc-more-body">
+              <ul className="cc-videos">
+                {TESTIMONIALS.map((t, i) => (
+                  <li key={t.video}>
+                    <button type="button" onClick={() => setActiveVideo(i)} aria-label={`Play video review: ${t.caption}`}>
+                      <img src={t.poster} alt="" loading="lazy" decoding="async" />
+                      <span className="cc-play" aria-hidden="true"><PlayIcon /></span>
+                      <span className="cc-vcap">{t.caption}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <ul className="cc-reviews">
+                {MORE_REVIEWS.map((t) => (
+                  <li key={t.name}>
+                    <p>&ldquo;{t.quote}&rdquo;</p>
+                    <strong>{t.name}</strong>
+                    <span>{t.role}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </details>
         </div>
       </div>
 
-      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 32px 0' }}>
-        <div style={{ marginBottom: '24px' }}><XmasStrip /></div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '18px', alignItems: 'center', marginBottom: '18px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: 'var(--text-muted)' }}><ClockIcon /> 30 mins</div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: 'var(--text-muted)' }}><VideoIcon /> Google Meet</div>
-        </div>
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: 'rgba(34,197,94,0.12)', color: '#22c55e', fontSize: '13px', fontWeight: 700, padding: '4px 10px', borderRadius: '999px' }}>
-            <StarIcon /> 4.8
-          </span>
-          {CLARITY.featured && (
-            <span style={{ background: 'rgba(var(--border-rgb),0.08)', color: ACCENT, fontSize: '12px', fontWeight: 700, padding: '4px 10px', borderRadius: '999px' }}>Most Popular</span>
-          )}
-          {pricing.promoActive && (
-            <span style={{ fontSize: '15px', color: 'var(--text-faint)', textDecoration: 'line-through' }}>{pricing.originalPrice}</span>
-          )}
-          <span style={{ fontWeight: 900, fontSize: '24px', color: 'var(--text)' }}>{pricing.price}</span>
-          {pricing.promoActive && (
-            <span style={{ background: 'var(--kore-gradient)', color: '#FFFFFF', fontSize: '12px', fontWeight: 800, letterSpacing: '0.02em', padding: '4px 10px', borderRadius: '999px' }}>{discountPercent(pricing.price, pricing.originalPrice)}% OFF</span>
-          )}
-        </div>
-      </div>
-
-      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '32px 32px 96px', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 380px', gap: '48px', alignItems: 'start' }} className="grid-2col">
-        <div>
-          <div style={labelStyle}>ABOUT SESSION</div>
-          <p style={{ fontSize: '15.5px', lineHeight: 1.65, color: 'var(--text)', margin: '0 0 24px', textAlign: 'justify' }}>
-            In this exclusive session, you'll engage in a direct and insightful conversation with me. It is designed to provide you with a safe space to discuss the challenges and questions you currently face. During the session, I will attentively listen to your concerns and offer a tailored approach to a solution. Book your 1:1 session now and embark on a journey of personalised support and expertise with me.
-          </p>
-
-          <button
-            type="button"
-            onClick={handleShare}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontFamily: 'inherit', fontSize: '14px', fontWeight: 600, color: 'var(--text)', background: 'transparent', border: '1px solid rgba(var(--border-rgb),0.16)', padding: '11px 18px', borderRadius: '8px', cursor: 'pointer', marginBottom: '44px' }}
-          >
-            <ShareIcon /> {shared ? 'Link copied' : 'Share this session'}
-          </button>
-
-          <div style={{ borderTop: '1px solid rgba(var(--border-rgb),0.1)', paddingTop: '32px' }}>
-            <div style={{ fontWeight: 800, fontSize: '20px', letterSpacing: '-0.01em', marginBottom: '16px' }}>Reviews &amp; Ratings</div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '22px' }}>
-              {REVIEW_TAGS.map((t) => (
-                <span key={t.label} style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'rgba(var(--border-rgb),0.06)', border: '1px solid rgba(var(--border-rgb),0.1)', fontSize: '13px', color: 'var(--text)', padding: '6px 12px', borderRadius: '999px' }}>
-                  {t.label} <span style={{ color: 'var(--text-faint)' }}>{t.count}</span>
-                </span>
-              ))}
-            </div>
-
-            <div style={{ display: 'flex', gap: '10px', overflowX: 'auto', paddingBottom: '6px' }}>
-              {TESTIMONIALS.map((t, i) => (
-                <button
-                  key={t.video}
-                  type="button"
-                  onClick={() => setActiveVideo(i)}
-                  aria-label="Play testimonial video"
-                  style={{ position: 'relative', flex: '0 0 150px', aspectRatio: '3/4', borderRadius: '12px', overflow: 'hidden', border: 'none', padding: 0, cursor: 'pointer', background: '#000000' }}
-                >
-                  <img src={t.poster} alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.05) 45%, rgba(0,0,0,0.8) 100%)' }} />
-                  <span style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: '46px', height: '46px', borderRadius: '50%', background: 'var(--kore-gradient)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                    <PlayIcon />
-                  </span>
-                  <div style={{ position: 'absolute', left: '10px', right: '10px', bottom: '10px', color: '#FFFFFF', fontSize: '12.5px', fontWeight: 800, lineHeight: 1.3, textAlign: 'left' }}>{t.caption}</div>
-                </button>
-              ))}
-            </div>
-
-            <div style={{ display: 'flex', gap: '14px', overflowX: 'auto', paddingBottom: '6px', marginTop: '22px' }}>
-              {WRITTEN_TESTIMONIALS.map((t) => (
-                <div key={t.name} style={{ flex: '0 0 280px', border: '1px solid rgba(var(--border-rgb),0.1)', borderRadius: '12px', padding: '16px 18px', background: 'rgba(var(--border-rgb),0.03)' }}>
-                  <p style={{ fontSize: '14px', lineHeight: 1.55, color: 'var(--text)', margin: '0 0 10px', textAlign: 'justify' }}>&ldquo;{t.quote}&rdquo;</p>
-                  <div style={{ fontSize: '13px', fontWeight: 800 }}>{t.name}</div>
-                  <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>{t.role}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <SlotPicker
-          sessionId="clarity"
-          onConfirm={(slot) => { setSelectedSlot(slot); setShowModal(true); }}
-        />
-      </div>
-
-      {showModal && (
+      {showModal && selectedSlot && (
         <BookingModal
           sessionId="clarity"
           sessionName={CLARITY.name}
-          price={CLARITY.price}
           initialSlot={selectedSlot}
           onClose={() => setShowModal(false)}
+          onSlotUnavailable={onSlotUnavailable}
+          returnFocusSelector=".cc-picker .sp-primary"
         />
       )}
 
       {activeVideo !== null && (
-        <div
-          role="dialog" aria-modal="true" aria-label="Testimonial video"
-          onClick={() => setActiveVideo(null)}
-          style={{ position: 'fixed', inset: 0, zIndex: 300, background: 'rgba(0,0,0,0.85)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px' }}
-        >
-          <div onClick={(e) => e.stopPropagation()} style={{ position: 'relative', width: '100%', maxWidth: '420px' }}>
-            <video key={TESTIMONIALS[activeVideo].video} src={TESTIMONIALS[activeVideo].video} controls autoPlay style={{ width: '100%', maxHeight: '80vh', borderRadius: '12px', display: 'block', background: '#000000' }} />
-            <button
-              onClick={() => setActiveVideo(null)}
-              aria-label="Close video"
-              style={{ position: 'absolute', top: '-44px', right: 0, background: 'none', border: 'none', color: '#FFFFFF', fontSize: '28px', cursor: 'pointer', lineHeight: 1 }}
-            >
-              ×
-            </button>
+        <div role="dialog" aria-modal="true" aria-label="Video review" onClick={() => setActiveVideo(null)} className="cc-video-back">
+          <div onClick={(e) => e.stopPropagation()} className="cc-video-box">
+            <video key={TESTIMONIALS[activeVideo].video} src={TESTIMONIALS[activeVideo].video} controls autoPlay playsInline />
+            <button type="button" onClick={() => setActiveVideo(null)} aria-label="Close video" className="cc-video-x">×</button>
           </div>
         </div>
       )}

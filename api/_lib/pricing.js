@@ -1,0 +1,110 @@
+// ============================================================
+//  Pricing — the single source of truth for what a product costs.
+//
+//  Pure module (no Node or browser APIs) so the server (create-payment-link,
+//  quote, webhook checks) and the client (display) run the exact same code.
+//  The server's answer is authoritative: the client only uses this module to
+//  render a provisional number while it waits for /api/quote to confirm.
+//
+//  Amounts are integer paise (Razorpay's unit). Format for display only.
+// ============================================================
+
+export const CURRENCY = 'INR';
+
+// Regular prices — what a buyer pays with no offer applied.
+export const PRODUCTS = {
+  clarity: { name: 'Clarity Call', regularPaise: 149900 },
+  ebook: { name: 'Behind the Field (E-book)', regularPaise: 9900 },
+  webinar: { name: 'Live Webinar', regularPaise: 49900 },
+};
+
+// Offer codes. Stacking rule (unchanged from before this module existed):
+// one code per order, never combined. `public` offers are applied
+// automatically to every eligible visitor while they're live; non-public
+// codes only apply when typed.
+//
+// XMAS500: went live 29 Nov 2026, runs through the end of 31 Dec 2026 IST
+// (endsAt is the exclusive boundary). Advent doors (1–24 Dec) are a separate
+// clock — see src/components/Xmas.jsx — and don't affect the price.
+export const OFFERS = [
+  {
+    code: 'XMAS500',
+    productId: 'clarity',
+    discountPaise: 50000,
+    startsAt: null,
+    endsAt: '2027-01-01T00:00:00+05:30',
+    public: true,
+    label: 'Christmas offer',
+  },
+  {
+    code: 'KRISH500',
+    productId: 'clarity',
+    discountPaise: 50000,
+    startsAt: null,
+    endsAt: null,
+    public: false,
+    label: 'Partner code',
+  },
+];
+
+export function normaliseCode(code) {
+  return typeof code === 'string' ? code.trim().toUpperCase().slice(0, 32) : '';
+}
+
+function isLive(offer, now) {
+  if (offer.startsAt && now < Date.parse(offer.startsAt)) return false;
+  if (offer.endsAt && now >= Date.parse(offer.endsAt)) return false;
+  return true;
+}
+
+// The public offer currently running for a product, or null.
+export function activePublicOffer(productId, now = Date.now()) {
+  return OFFERS.find((o) => o.public && o.productId === productId && isLive(o, now)) || null;
+}
+
+// Status of a code the buyer typed, independent of any auto-applied offer.
+//   'none' | 'valid' | 'invalid' | 'expired' | 'not_started' | 'not_eligible'
+export function codeStatus(productId, code, now = Date.now()) {
+  const c = normaliseCode(code);
+  if (!c) return 'none';
+  const offer = OFFERS.find((o) => o.code === c);
+  if (!offer) return 'invalid';
+  if (offer.productId !== productId) return 'not_eligible';
+  if (offer.startsAt && now < Date.parse(offer.startsAt)) return 'not_started';
+  if (offer.endsAt && now >= Date.parse(offer.endsAt)) return 'expired';
+  return 'valid';
+}
+
+// The quote every surface displays and the server charges.
+// Precedence: a valid typed code wins; otherwise the live public offer is
+// applied automatically; an invalid typed code never removes the public
+// offer (the buyer just sees why their code didn't work). Never stacks.
+export function quote({ productId, code, now = Date.now() }) {
+  const product = PRODUCTS[productId];
+  if (!product) throw new Error(`Unknown product: ${productId}`);
+
+  const typedStatus = codeStatus(productId, code, now);
+  const typed = typedStatus === 'valid' ? OFFERS.find((o) => o.code === normaliseCode(code)) : null;
+  const auto = activePublicOffer(productId, now);
+  const offer = typed || auto;
+
+  const discountPaise = offer ? Math.min(offer.discountPaise, product.regularPaise) : 0;
+  return {
+    productId,
+    currency: CURRENCY,
+    regularPaise: product.regularPaise,
+    discountPaise,
+    totalPaise: product.regularPaise - discountPaise,
+    appliedCode: offer ? offer.code : null,
+    autoApplied: Boolean(offer && !typed),
+    typedCode: normaliseCode(code) || null,
+    typedStatus,
+    offerEndsAt: offer?.endsAt || null,
+    offerLabel: offer?.label || null,
+  };
+}
+
+export function formatINR(paise) {
+  const rupees = paise / 100;
+  return `₹${rupees.toLocaleString('en-IN', { maximumFractionDigits: rupees % 1 ? 2 : 0 })}`;
+}
