@@ -117,13 +117,28 @@ export function getSession(sessionId) {
 const CLARITY_COUPON_CODE = 'KRISH500';
 const CLARITY_COUPON_AMOUNT_PAISE = 99900;
 
+// Christmas / advent-calendar campaign: XMAS500 takes ₹500 off the Clarity
+// Call (₹1,499 → ₹999) until the end of 31 Dec 2026 IST. After that it's
+// rejected and the buyer pays the regular price. Must match XMAS_* in
+// src/data.js (display only).
+const XMAS_COUPON_CODE = 'XMAS500';
+const XMAS_COUPON_ENDS_AT = Date.parse('2027-01-01T00:00:00+05:30');
+
+function isValidClarityCoupon(couponCode) {
+  if (typeof couponCode !== 'string') return false;
+  const code = couponCode.trim().toUpperCase();
+  if (code === CLARITY_COUPON_CODE) return true;
+  if (code === XMAS_COUPON_CODE && Date.now() < XMAS_COUPON_ENDS_AT) return true;
+  return false;
+}
+
 // Resolves the amount to actually charge for a session, accounting for the
 // Clarity Call's coupon-gated flash price. `couponCode` is whatever the
 // buyer typed into the coupon field; irrelevant (and safely ignored) for
-// other sessions, and for the Clarity Call itself unless it's an exact match.
+// other sessions, and for the Clarity Call itself unless it's a valid code.
 export function getAmountPaise(sessionId, couponCode) {
   const session = getSession(sessionId);
-  if (sessionId === 'clarity' && typeof couponCode === 'string' && couponCode.trim().toUpperCase() === CLARITY_COUPON_CODE) {
+  if (sessionId === 'clarity' && isValidClarityCoupon(couponCode)) {
     return CLARITY_COUPON_AMOUNT_PAISE;
   }
   return session.amountPaise;

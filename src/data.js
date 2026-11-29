@@ -45,8 +45,22 @@ const CLARITY_DEFAULT_PRICE = '₹1,499';
 const CLARITY_COUPON_PRICE = '₹999';
 const CLARITY_ORIGINAL_PRICE = '₹1,999';
 
+// ---- Christmas advent campaign ----
+// XMAS500 = ₹500 off the Clarity Call (₹1,499 → ₹999) until the end of
+// 31 Dec 2026 IST. The promo UI (ribbon, advent calendar, banners) hides
+// itself automatically once XMAS_ENDS_AT passes. Server-side twin lives in
+// api/_lib/config.js — that's what actually decides the charge.
+export const XMAS_CODE = 'XMAS500';
+export const XMAS_STARTS_AT = '2026-12-01T00:00:00+05:30'; // advent door 1
+export const XMAS_ENDS_AT = '2027-01-01T00:00:00+05:30';
+export function isXmasLive(now = Date.now()) {
+  return now < Date.parse(XMAS_ENDS_AT);
+}
+
 function isClarityCoupon(code) {
-  return typeof code === 'string' && code.trim().toUpperCase() === CLARITY_COUPON_CODE;
+  if (typeof code !== 'string') return false;
+  const c = code.trim().toUpperCase();
+  return c === CLARITY_COUPON_CODE || (c === XMAS_CODE && isXmasLive());
 }
 
 // Effective price for a Clarity Call. `promoActive` is always true (₹1,499

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { track, priceToNumber } from '../lib/analytics.js';
 import { SESSIONS, getClarityPricing, discountPercent } from '../data.js';
 import CheckoutConsent from './CheckoutConsent.jsx';
+import { XmasStrip, XMAS_CODE } from './Xmas.jsx';
 
 const DAYS_AHEAD = 21;
 
@@ -320,6 +321,9 @@ export default function BookingModal({ sessionId, sessionName, price, initialSlo
               type="tel" required placeholder="Your phone number" value={phone} onChange={(e) => setPhone(e.target.value)}
               style={{ fontFamily: 'inherit', fontSize: '14.5px', padding: '12px 14px', borderRadius: '8px', border: '1px solid rgba(var(--border-rgb),0.2)', background: 'transparent', color: 'var(--text)' }}
             />
+            {sessionId === 'clarity' && !clarityPricing?.couponValid && (
+              <XmasStrip onApply={() => { setCouponCode(XMAS_CODE); setCouponAttempted(false); }} />
+            )}
             {sessionId === 'clarity' && (
               <div>
                 <input

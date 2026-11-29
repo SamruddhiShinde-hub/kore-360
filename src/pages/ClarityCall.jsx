@@ -6,6 +6,7 @@ import BookingModal from '../components/BookingModal.jsx';
 import SlotPicker from '../components/SlotPicker.jsx';
 import { track, priceToNumber } from '../lib/analytics.js';
 import heroCoverImg from '../assets/clarity-call-cover.png';
+import { XmasStrip } from '../components/Xmas.jsx';
 
 const CLARITY = SESSIONS.find((s) => s.sessionId === 'clarity');
 const ACCENT = 'var(--kore-orange-text)';
@@ -110,6 +111,7 @@ export default function ClarityCall() {
       </div>
 
       <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 32px 0' }}>
+        <div style={{ marginBottom: '24px' }}><XmasStrip /></div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '18px', alignItems: 'center', marginBottom: '18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: 'var(--text-muted)' }}><ClockIcon /> 30 mins</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', color: 'var(--text-muted)' }}><VideoIcon /> Google Meet</div>

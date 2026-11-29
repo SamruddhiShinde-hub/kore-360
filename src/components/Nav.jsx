@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import logo from '../assets/Final - white logo-14.png';
+import { XmasRibbon } from './Xmas.jsx';
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
@@ -19,6 +20,7 @@ export default function Nav() {
         // No gradient, completely transparent as in the image
       }}
     >
+      <XmasRibbon />
       {open && (
         <div
           className="nav-mobile-menu"

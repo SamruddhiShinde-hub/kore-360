@@ -6,6 +6,7 @@ import PageHero from '../components/PageHero.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import { usePrefersReducedMotion } from '../lib/motion.js';
 import WhatsAppCta from '../components/WhatsAppCta.jsx';
+import { XmasPromo } from '../components/Xmas.jsx';
 
 const CARD_COLORS = ['var(--kore-orange-text)', 'var(--kore-magenta-text)', 'var(--kore-orange-text)', 'var(--kore-magenta-text)'];
 const DEDICATED_PAGES = { webinar: '/education/live-webinar', clarity: '/education/clarity-call', ebook: '/education/ebook' };
@@ -122,6 +123,7 @@ export default function Education() {
         alt="Krish Lalwani with his laptop, explaining a point in a studio shoot"
         actions={<WhatsAppCta source="education_hero" label="Ask Krish on WhatsApp" text="Hi Krish, I have a question about KORE 360 Education." />}
       />
+      <XmasPromo source="education" headingId="xm-edu-title" />
       <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '64px 32px 96px' }}>
         <div className="ed-head">
           <div className="hx-eyebrow">CHOOSE HOW YOU LEARN</div>

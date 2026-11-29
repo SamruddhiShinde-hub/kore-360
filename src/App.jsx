@@ -8,6 +8,7 @@ import SmoothScroll from './components/SmoothScroll.jsx';
 import FloatingActions from './components/FloatingActions.jsx';
 import ConnectPopup from './components/ConnectPopup.jsx';
 import CookieConsent from './components/CookieConsent.jsx';
+import { XmasGiftFab } from './components/Xmas.jsx';
 import Home from './pages/Home.jsx';
 
 const About = lazy(() => import('./pages/About.jsx'));
@@ -22,6 +23,7 @@ const ClarityCall = lazy(() => import('./pages/ClarityCall.jsx'));
 const Ebook = lazy(() => import('./pages/Ebook.jsx'));
 const EbookReader = lazy(() => import('./pages/EbookReader.jsx'));
 const Blog = lazy(() => import('./pages/Blog.jsx'));
+const Christmas = lazy(() => import('./pages/Christmas.jsx'));
 const CollegeGuidanceThankYou = lazy(() => import('./pages/CollegeGuidanceThankYou.jsx'));
 const legal = (name) => lazy(() => import('./pages/legal/Policies.jsx').then((m) => ({ default: m[name] })));
 const support = (name) => lazy(() => import('./pages/legal/Support.jsx').then((m) => ({ default: m[name] })));
@@ -86,6 +88,8 @@ export default function App() {
             <Route path="/grievance-redressal" element={<Grievance />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/education/qa-call" element={<Navigate to="/education" replace />} />
+            <Route path="/christmas" element={<Christmas />} />
+            <Route path="/advent" element={<Navigate to="/christmas" replace />} />
             <Route path="/blogs" element={<Blog />} />
             <Route path="/blogs/what-happens-on-match-day" element={<WhatHappensOnMatchDay />} />
             <Route path="/blogs/event-budget-planning-where-the-money-goes" element={<EventBudgetPlanning />} />
@@ -105,6 +109,7 @@ export default function App() {
       </main>
       {!isStandalone && <Footer />}
       {!isStandalone && <FloatingActions />}
+      {!isStandalone && !['/christmas', '/education/clarity-call'].includes(pathname.replace(/\/+$/, '')) && <XmasGiftFab />}
       {!isStandalone && <ConnectPopup />}
       {/* Mounted on every route (incl. the reader, which just hides the
           banner) so Cookie Settings can always reopen preferences. */}

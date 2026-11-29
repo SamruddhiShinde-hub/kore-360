@@ -13,6 +13,7 @@ import { HOME_PROCESS } from '../data.js';
 import { EVENT_CAPABILITIES, FOUNDER, KORE_RELATIONSHIPS, visibleLogos, EVENT_METRICS } from '../eventsContent.js';
 import { KORE_PROJECTS, projectsIn } from '../workContent.js';
 import { SHOW_DRAFTS } from '../lib/drafts.js';
+import { XmasPromo } from '../components/Xmas.jsx';
 
 // Served from public/home/ (not hashed src/assets imports) so index.html can
 // preload the hero poster by a stable URL. The hero videos are silent
@@ -254,6 +255,7 @@ export default function Home() {
         path="/"
       />
       <HomeHero onEnquire={openEvent} />
+      <XmasPromo source="home" headingId="xm-home-title" />
       <ProjectShowcase
         id="hx-work" eyebrow="SELECTED WORK" title="Selected Work"
         intro="Recent events and what KORE 360 delivered on each."
