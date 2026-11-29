@@ -26,7 +26,6 @@ function validate(v) {
   if (!v.phone.trim()) errors.phone = 'Please enter a contact number.';
   else if (!PHONE_VALID_REGEX.test(v.phone.trim()) || digits.length < 7 || digits.length > 15) errors.phone = 'Please enter a valid number, with country code, e.g. +91 98765 43210.';
   if (!v.eventType) errors.eventType = 'Please choose a type of event.';
-  if (!v.services.length) errors.services = 'Please choose at least one service.';
   return errors;
 }
 
@@ -198,7 +197,7 @@ export default function EventEnquiryModal({ open, onClose, initialService, initi
               Thank you. Your enquiry is with us.
             </h2>
             <p id={id('intro')} style={{ fontSize: '15.5px', lineHeight: 1.6, color: 'var(--text-muted)', margin: '0 0 26px' }}>
-              Our team will review your event requirements and get in touch to discuss the next steps.
+              {values.eventType ? <>Your brief for a <strong>{values.eventType.toLowerCase()}</strong>{values.services.length ? <> ({values.services.join(', ')})</> : null} has been sent. </> : null}Next, the KORE 360 team will reply using the email or phone number you shared to talk through the scope.
             </p>
             <button type="button" onClick={onClose} className="btn-outline" style={{ fontFamily: 'inherit', fontSize: '15px', fontWeight: 700, color: 'var(--text)', background: 'transparent', border: '1px solid rgba(var(--border-rgb),0.3)', padding: '12px 22px', borderRadius: '8px', cursor: 'pointer' }}>
               Close
@@ -211,7 +210,7 @@ export default function EventEnquiryModal({ open, onClose, initialService, initi
               Tell us about your event
             </h2>
             <p id={id('intro')} style={{ fontSize: '15px', lineHeight: 1.55, color: 'var(--text-muted)', margin: '0 0 26px' }}>
-              Share a few details about what you're planning and our team will take the conversation forward.
+              Share what you know so far, for example the city, the type of event and a tentative month. Unknown dates and budgets are fine.
             </p>
 
             <form onSubmit={handleSubmit} noValidate className="league-form">
@@ -264,7 +263,7 @@ export default function EventEnquiryModal({ open, onClose, initialService, initi
               </div>
 
               <fieldset className="league-fieldset" aria-describedby={errors.services ? id('services-error') : undefined}>
-                <legend className="league-label">Services required<span aria-hidden="true" style={{ color: 'var(--kore-orange-text)' }}> *</span></legend>
+                <legend className="league-label">Services you might need <span className="league-optional">(optional)</span></legend>
                 <div className="league-choices">
                   {EVENT_ENQUIRY_OPTIONS.services.map((opt, i) => {
                     const checked = values.services.includes(opt);

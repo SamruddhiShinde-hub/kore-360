@@ -106,7 +106,8 @@ function validateEvent(body) {
   const digits = lead.phone.replace(/\D/g, '');
   if (!PHONE_REGEX.test(lead.phone) || digits.length < 7 || digits.length > 15) errors.phone = 'Invalid phone';
   if (!EVENT_OPTIONS.eventType.includes(lead.eventType)) errors.eventType = 'Required';
-  if (!lead.services) errors.services = 'Required';
+  // Services are optional: a first brief only needs enough for a reply.
+  if (!lead.services) lead.services = 'Not specified yet';
   if (lead.timeline && !EVENT_OPTIONS.timeline.includes(lead.timeline)) errors.timeline = 'Invalid';
   if (lead.budget && !EVENT_OPTIONS.budget.includes(lead.budget)) errors.budget = 'Invalid';
   return { lead, errors };

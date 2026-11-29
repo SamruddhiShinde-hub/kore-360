@@ -49,12 +49,19 @@ export default function Events() {
         // right to centre the floodlight over the stands.
         image={heroImg} width="1920" height="1440" focal="50% 62%" focalMobile="64% 50%"
         alt="Floodlit cricket stadium in Doha at dusk."
-        intro="KORE 360 works with league owners, event organisers and sports IP holders to plan, launch and grow sporting leagues, from strategy and structure to on-ground execution and long-term operations."
+        intro="KORE 360 plans and runs sports leagues, corporate events and brand experiences: format and budget, venue and match-day operations, production, sponsor delivery and the workforce behind them."
         actions={<>
-          <WhatsAppCta source="events_hero" text="Hi KORE 360, I'd like to talk about an event or league we're planning." />
-          <button type="button" className="hx-btn hx-btn--ghost" onClick={() => openEvent(undefined, 'events_hero')} aria-haspopup="dialog">Tell Us About Your Event <span aria-hidden="true" className="hx-arrow">→</span></button>
+          <button type="button" className="hx-btn hx-btn--primary" onClick={() => openEvent(undefined, 'events_hero')} aria-haspopup="dialog">Discuss your event <span aria-hidden="true" className="hx-arrow">→</span></button>
         </>}
       />
+      <nav className="ev-starts rv-ivory" aria-label="Start with">
+        <div className="rv-wrap ev-starts-inner">
+          <span className="ev-starts-label">Start with</span>
+          <a href="#league-management" className="ev-start"><strong>Sports leagues</strong><span>CORE · LAUNCH · SCALE support</span></a>
+          <a href="#service-operations" className="ev-start"><strong>Corporate events</strong><span>Sports days, conferences, awards</span></a>
+          <a href="#service-branding" className="ev-start"><strong>Brand experiences</strong><span>Activations, sponsor delivery, décor</span></a>
+        </div>
+      </nav>
       <EventsPortfolio />
       <EventServices />
       <PackageFolders />

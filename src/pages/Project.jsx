@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import PageMeta from '../components/PageMeta.jsx';
 import Reveal from '../components/Reveal.jsx';
@@ -8,6 +8,54 @@ import LeagueEnquiryModal from '../components/LeagueEnquiryModal.jsx';
 import { ProjectCard } from '../components/ProjectCard.jsx';
 import { VISIBLE_PROJECTS, categoryById, findProject, formatProjectDate, isDraft, isFounderWork, orderedGallery } from '../workContent.js';
 import { track } from '../lib/analytics.js';
+
+// Per-profile framing for client-facing links: an executive summary, the
+// context, and what the record does and doesn't document. Facts only from
+// workContent (Krish's CV roles and approved photos).
+const PROFILE_NOTES = {
+  'legends-league-cricket': {
+    summary: 'Four Legends League Cricket editions, 2022–2026: Krish moved from hospitality to venue and cricket operations, then logistics and catering, and finally ran central logistics.',
+    context: 'A touring league of retired international cricketers, played in Lucknow, Doha and Delhi.',
+    focus: 'Logistics responsibilities across editions: team and talent movement, catering, venue readiness and central logistics coordination.',
+  },
+  'entertainers-cricket-league': {
+    summary: 'Cricket operations for two separate Entertainers Cricket League seasons in Delhi (Aug–Sep 2024 and Feb–Mar 2025).',
+    context: 'A celebrity cricket league; the role covered pitch preparation, match-day coordination with officials and live coordination with broadcast.',
+    focus: 'Each season is listed as its own role period below.',
+  },
+  c11cl: {
+    summary: 'Strategic Director of the Champions 11 Cricket League (C11CL), October 2026.',
+    context: 'A strategic, planning-level role.',
+    focus: 'The record documents the strategic role and date. It does not document completed on-ground delivery or outcomes, so none are claimed here.',
+  },
+};
+
+// Vertical role timeline; each marker gains the accent as its role enters
+// view. Dates and responsibilities are always readable without it.
+function RoleTimeline({ roles }) {
+  const refs = useRef([]);
+  const [seen, setSeen] = useState(() => new Set());
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) { setSeen(new Set(roles.map((_, i) => i))); return undefined; }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) setSeen((s) => new Set(s).add(Number(e.target.dataset.i))); });
+    }, { rootMargin: '0px 0px -30% 0px' });
+    refs.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, [roles]);
+  return (
+    <ol className="rt">
+      {roles.map((r, i) => (
+        <li key={`${r.role}-${r.dates}`} ref={(el) => { refs.current[i] = el; }} data-i={i} className={`rt-item${seen.has(i) ? ' is-seen' : ''}`}>
+          <span className="rt-marker" aria-hidden="true" />
+          <span className="rt-dates">{r.dates}</span>
+          <strong className="rt-role">{r.role}</strong>
+          {r.location && <span className="rt-loc">{r.location}</span>}
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 // Click-to-play: nothing downloads until asked for.
 function ProjectVideo({ video, title }) {
@@ -63,7 +111,7 @@ export default function Project() {
 
   return (
     <article className="wk-project">
-      <PageMeta title={`${p.title}: Our Work`} description={p.role || `${p.title}, an event project by KORE 360.`} path={`/work/${p.slug}`} />
+      <PageMeta title={founder ? `${p.title}: Krish Lalwani's role` : `${p.title}: KORE 360 project`} description={PROFILE_NOTES[p.slug]?.summary || p.role || `${p.title}, an event project by KORE 360.`} path={`/work/${p.slug}`} image={p.cover?.srcSmall || p.cover?.src} />
 
       <header className="wk-header wk-header--project">
         <div className="ev-shell">
@@ -78,7 +126,12 @@ export default function Project() {
               <Link key={c.id} to={`/work?category=${c.id}`} className="wk-tag wk-tag--outline">{c.label}</Link>
             ))}
           </div>
-          {p.role && <p className="wk-intro wk-role">{p.role}</p>}
+          {PROFILE_NOTES[p.slug] ? (
+            <>
+              <p className="wk-intro wk-role">{PROFILE_NOTES[p.slug].summary}</p>
+              <p className="wk-context">{PROFILE_NOTES[p.slug].context}</p>
+            </>
+          ) : p.role && <p className="wk-intro wk-role">{p.role}</p>}
         </div>
       </header>
 
@@ -98,15 +151,8 @@ export default function Project() {
         {p.roles?.length > 0 && (
           <section aria-labelledby="wk-roles-title" className="wk-section">
             <h2 id="wk-roles-title" className="wk-h2">{p.roles.length > 1 ? 'Krish’s roles' : 'Krish’s role'}</h2>
-            <ol className="xp-timeline">
-              {p.roles.map((r) => (
-                <li key={`${r.role}-${r.dates}`} className="xp-row">
-                  <span className="xp-dates">{r.dates}</span>
-                  <span className="xp-main"><span className="xp-org">{r.role}</span></span>
-                  {r.location && <span className="xp-loc">{r.location}</span>}
-                </li>
-              ))}
-            </ol>
+            {PROFILE_NOTES[p.slug]?.focus && <p className="wk-focus">{PROFILE_NOTES[p.slug].focus}</p>}
+            <RoleTimeline roles={p.roles} />
             <div className="wk-role-cta">
               <p>Planning a league like {p.title}? KORE 360 now delivers league operations as a company.</p>
               <button type="button" className="hx-btn hx-btn--primary" aria-haspopup="dialog" onClick={() => { setLeagueOpen(true); track('league_enquiry_opened', { lead_type: 'league_management', source: 'founder_profile', item_id: p.slug }); }}>Tell us about your league</button>
@@ -142,10 +188,10 @@ export default function Project() {
       <section className="wk-band" aria-labelledby="wk-cta-title">
         <div className="ev-shell wk-band-inner">
           <div>
-            <h2 id="wk-cta-title" className="league-h2" style={{ fontSize: 'clamp(26px,3.4vw,40px)', margin: '0 0 10px' }}>Discuss a similar event</h2>
-            <p className="league-lede">Tell us what you&apos;re planning and we&apos;ll scope it to your brief.</p>
+            <h2 id="wk-cta-title" className="league-h2" style={{ fontSize: 'clamp(26px,3.4vw,40px)', margin: '0 0 10px' }}>Discuss a similar project</h2>
+            <p className="league-lede">Your brief will mention {p.title} so the team knows what you&apos;re comparing against.</p>
           </div>
-          <button type="button" className="hx-btn hx-btn--primary" onClick={openEnquiry} aria-haspopup="dialog">Discuss a Similar Event</button>
+          <button type="button" className="hx-btn hx-btn--primary" onClick={founder ? () => { setLeagueOpen(true); track('league_enquiry_opened', { lead_type: 'league_management', source: 'project_band', item_id: p.slug }); } : openEnquiry} aria-haspopup="dialog">Discuss a similar project</button>
         </div>
       </section>
 

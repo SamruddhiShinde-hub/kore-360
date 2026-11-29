@@ -1,5 +1,11 @@
 import { useEffect, Suspense, lazy } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
+
+// Legacy /management → /events, keeping any #anchor (e.g. #league-management).
+function ToEvents() {
+  const { hash } = useLocation();
+  return <Navigate to={`/events${hash}`} replace />;
+}
 import { ACCENT } from './data.js';
 import Nav from './components/Nav.jsx';
 import Footer from './components/Footer.jsx';
@@ -72,6 +78,8 @@ export default function App() {
             <Route path="/work" element={<Work />} />
             <Route path="/work/:slug" element={<Project />} />
             <Route path="/portfolio" element={<Navigate to="/work" replace />} />
+            <Route path="/management" element={<ToEvents />} />
+            <Route path="/league-management" element={<Navigate to="/events#league-management" replace />} />
             <Route path="/booking-confirmed" element={<BookingConfirmed />} />
             <Route path="/education/live-webinar" element={<LiveWebinar />} />
             <Route path="/education/clarity-call" element={<ClarityCall />} />

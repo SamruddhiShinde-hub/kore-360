@@ -25,8 +25,9 @@ export default function EventsPortfolio() {
     <section id="portfolio" className="pf-section" aria-labelledby="pf-heading">
       <div className="ev-shell">
         <Reveal className="pf-head">
-          <h2 id="pf-heading" className="league-h2">Leagues, Events &amp; Teams</h2>
-          <p className="league-lede">KORE 360 founder Krish Lalwani has worked across these competitions and teams.</p>
+          <p className="pf-label">Founder experience</p>
+          <h2 id="pf-heading" className="league-h2">Competitions Krish Lalwani has worked on</h2>
+          <p className="league-lede">Roles Krish held himself on these competitions and teams, before or alongside KORE 360. They show his on-ground experience; they are not KORE 360 client relationships or endorsements.</p>
         </Reveal>
         <ul className="pf-grid">
           {EVENTS_PORTFOLIO.map((item) => (

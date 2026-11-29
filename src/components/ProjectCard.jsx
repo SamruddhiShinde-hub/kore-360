@@ -24,6 +24,8 @@ export function ProjectCard({ project: p, headingLevel: H = 'h3' }) {
         <H className="wk-card-title">{p.title}<span className="wk-card-arrow" aria-hidden="true"> →</span></H>
       </div>
       {meta && <p className="wk-card-meta">{meta}</p>}
+      {p.scope && <p className="wk-card-scope">{p.scope}</p>}
+      {p.role && <p className="wk-card-desc">{p.role}</p>}
     </Link>
   );
 }
