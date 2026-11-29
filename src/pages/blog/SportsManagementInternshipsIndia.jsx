@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { LINKS } from '../../data.js';
 import Reveal from '../../components/Reveal.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
+import ArticleCta from '../../components/blog/ArticleCta.jsx';
+import ReadingProgress from '../../components/blog/ReadingProgress.jsx';
 import PageMeta from '../../components/PageMeta.jsx';
 import coverImage from '../../assets/sports-internships-cover.jpg';
 
@@ -103,6 +105,7 @@ export default function SportsManagementInternshipsIndia() {
         bgImageMobile={coverImage}
       />
 
+      <ReadingProgress />
       <article style={{ maxWidth: '760px', margin: '0 auto', padding: '56px 32px 40px' }}>
         <nav aria-label="Breadcrumb" style={{ fontSize: '13px', color: 'var(--text-faint)', marginBottom: '28px' }}>
           <Link to="/" style={{ color: 'var(--text-faint)' }}>Home</Link>
@@ -197,31 +200,7 @@ export default function SportsManagementInternshipsIndia() {
           <p style={{ ...faqAStyle, marginBottom: 0 }}>Start with your state cricket association or the nearest domestic tournament, regardless of format. Every state runs a domestic season, and this is genuinely one of the least competitive entry points into the industry, since most aspirants only think about the glamorous leagues.</p>
         </Reveal>
 
-        <Reveal style={{ marginTop: '52px', background: 'rgba(var(--border-rgb),0.035)', border: '1px solid rgba(var(--border-rgb),0.14)', borderRadius: '16px', padding: '40px 34px', textAlign: 'center' }}>
-          <p style={{ fontWeight: 900, letterSpacing: '-0.01em', lineHeight: 1.25, fontSize: 'clamp(22px,3vw,30px)', margin: '0 0 18px' }}>
-            If you want a shorter path through all of this,
-            <br />
-            <span style={{ backgroundImage: 'var(--kore-gradient)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
-              this is exactly what KORE 360 was built for.
-            </span>
-          </p>
-          <p style={{ fontSize: '15.5px', lineHeight: 1.65, color: 'var(--text-muted)', maxWidth: '560px', margin: '0 auto 28px' }}>
-            Whether it is a structured course on breaking into the Indian sports industry, or a one on one clarity call to map out your specific next step, this is the gap it exists to close.
-          </p>
-          <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link to="/education" className="btn-accent" style={{ display: 'inline-flex', alignItems: 'center', fontSize: '16px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', padding: '15px 26px', borderRadius: '8px' }}>
-              See the course →
-            </Link>
-            <a href={LINKS.bookCall} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', fontSize: '16px', fontWeight: 700, color: 'var(--text)', border: '1px solid rgba(var(--border-rgb),0.25)', padding: '15px 26px', borderRadius: '8px' }}>
-              Book a clarity call →
-            </a>
-          </div>
-        </Reveal>
-
-        <Reveal style={{ marginTop: '32px', display: 'flex', alignItems: 'center', gap: '16px', fontSize: '14px', color: 'var(--text-muted)' }}>
-          <span>Want to work the game, not just watch it?</span>
-          <Link to="/education" style={{ fontWeight: 700, color: 'var(--kore-orange-text)', whiteSpace: 'nowrap' }}>See KORE360's courses →</Link>
-        </Reveal>
+        <ArticleCta slug="sports-management-internships-india" title={document.title} />
       </article>
     </>
   );

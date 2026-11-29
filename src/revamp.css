@@ -82,3 +82,10 @@ html { scroll-padding-top: calc(var(--mh-h) + 24px); }
   html { scroll-behavior: auto !important; }
   .rv-anim, .rv-anim * { transition: none !important; animation: none !important; }
 }
+
+/* Keep the call/WhatsApp buttons clear of sticky booking/checkout bars and
+   the cookie banner on phones (they used to sit underneath). */
+@media (max-width: 860px) {
+  body:has(.sticky-cta-mobile) .fab-call, body:has(.sticky-cta-mobile) .fab-wa { bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; }
+}
+body:has([aria-modal="true"]) .fab-call, body:has([aria-modal="true"]) .fab-wa { display: none !important; }

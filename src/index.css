@@ -1181,3 +1181,13 @@ a.xp-org:focus-visible { outline: 2px solid var(--kore-orange); outline-offset: 
 @media (max-width: 600px) { .tl-drive div { grid-template-columns: 1fr; gap: 2px; } }
 h2[tabindex="-1"]:focus { outline: none; }
 h2[tabindex="-1"]:focus-visible { outline: 2px solid var(--kore-orange); outline-offset: 4px; }
+
+/* Support/legal additions */
+.lg-faq-groups { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; }
+.lg-faq-groups a { padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(var(--border-rgb),0.18); font-size: 14px; font-weight: 700; color: var(--text) !important; text-decoration: none !important; }
+.lg-faq-group { scroll-margin-top: calc(var(--mh-h) + 24px); margin-bottom: 28px; }
+.lg-faq-group-title { margin: 24px 0 6px; font-size: 14px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kore-orange-text); }
+.lg-settings-btn, .lg-copy { margin-left: 8px; font-family: inherit; font-size: 14px; font-weight: 800; padding: 6px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.4); background: transparent; color: #fff; cursor: pointer; }
+.lg-settings-btn:focus-visible, .lg-copy:focus-visible { outline: 2px solid var(--kore-orange); outline-offset: 2px; }
+.lg-copyline strong { color: #fff; }
+.lg-table-wrap { -webkit-overflow-scrolling: touch; }

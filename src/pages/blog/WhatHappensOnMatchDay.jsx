@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { LINKS } from '../../data.js';
 import Reveal from '../../components/Reveal.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
+import ArticleCta from '../../components/blog/ArticleCta.jsx';
+import ReadingProgress from '../../components/blog/ReadingProgress.jsx';
 import PageMeta from '../../components/PageMeta.jsx';
 import coverImage from '../../assets/what-actually-happens-on-match-day-cover.jpg';
 
@@ -65,6 +67,7 @@ export default function WhatHappensOnMatchDay() {
         bgImageMobile={coverImage}
       />
 
+      <ReadingProgress />
       <article style={{ maxWidth: '760px', margin: '0 auto', padding: '56px 32px 40px' }}>
         <nav aria-label="Breadcrumb" style={{ fontSize: '13px', color: 'var(--text-faint)', marginBottom: '28px' }}>
           <Link to="/" style={{ color: 'var(--text-faint)' }}>Home</Link>
@@ -117,26 +120,7 @@ export default function WhatHappensOnMatchDay() {
           <p style={{ ...pStyle, marginBottom: 0 }}>Skip that step and you carry the same mistakes straight into the next event. Do it well and you get a little sharper every single match.</p>
         </Reveal>
 
-        <Reveal style={{ marginTop: '52px', background: 'rgba(var(--border-rgb),0.035)', border: '1px solid rgba(var(--border-rgb),0.14)', borderRadius: '16px', padding: '40px 34px', textAlign: 'center' }}>
-          <p style={{ fontWeight: 900, letterSpacing: '-0.01em', lineHeight: 1.25, fontSize: 'clamp(22px,3vw,30px)', margin: '0 0 18px' }}>
-            You don't come to us for one service.
-            <br />
-            <span style={{ backgroundImage: 'var(--kore-gradient)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
-              You come because we handle the whole ground.
-            </span>
-          </p>
-          <p style={{ fontSize: '15.5px', lineHeight: 1.65, color: 'var(--text-muted)', maxWidth: '560px', margin: '0 auto 28px' }}>
-            That's what KORE360 was built for. Leagues, brands and institutions sit on brilliant ideas without the muscle to run them at scale. The gap between a great idea and a great event is exactly where we live. Every angle covered. No blind spot.
-          </p>
-          <a href={LINKS.whatsapp} target="_blank" rel="noreferrer" className="btn-accent" style={{ display: 'inline-flex', alignItems: 'center', fontSize: '16px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', padding: '15px 26px', borderRadius: '8px' }}>
-            Let's talk →
-          </a>
-        </Reveal>
-
-        <Reveal style={{ marginTop: '32px', display: 'flex', alignItems: 'center', gap: '16px', fontSize: '14px', color: 'var(--text-muted)' }}>
-          <span>Want to work the game, not just watch it?</span>
-          <Link to="/education" style={{ fontWeight: 700, color: 'var(--kore-orange-text)', whiteSpace: 'nowrap' }}>See KORE360's courses →</Link>
-        </Reveal>
+        <ArticleCta slug="what-happens-on-match-day" title={document.title} />
       </article>
     </>
   );

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import LegalPageLayout from '../../components/LegalPageLayout.jsx';
 import { BUSINESS, OPERATIONS, RULES } from '../../legal/config.js';
@@ -389,7 +390,10 @@ export function CookiePolicy() {
       </>
     ) },
   ];
-  return <LegalPageLayout title="Cookie Policy" path="/cookie-policy" description="The cookies and similar technologies kore360.in uses, why, and how to change your choices." sections={sections} />;
+  return (
+    <LegalPageLayout title="Cookie Policy" path="/cookie-policy" description="The cookies and similar technologies kore360.in uses, why, and how to change your choices." sections={sections}
+      intro={<>Change or withdraw your choices at any time. <button type="button" className="lg-settings-btn" onClick={openCookieSettings}>Open cookie settings</button></>} />
+  );
 }
 
 /* ============================================================ DISCLAIMER */
@@ -413,6 +417,16 @@ export function Disclaimer() {
     { id: 'rights', title: 'Your rights', body: STATUTORY },
   ];
   return <LegalPageLayout title="Disclaimer" path="/disclaimer" description="The scope and limits of KORE 360's educational content, consultations, shared opportunities and service descriptions." sections={sections} showToc={false} />;
+}
+
+// Copy-to-clipboard for contact details people need to paste elsewhere.
+function CopyText({ text }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button type="button" className="lg-copy" onClick={async () => { try { await navigator.clipboard.writeText(text); } catch { /* visible anyway */ } setDone(true); setTimeout(() => setDone(false), 2000); }}>
+      <span aria-live="polite">{done ? 'Copied' : 'Copy email'}</span>
+    </button>
+  );
 }
 
 /* ============================================================ GRIEVANCE */
@@ -460,5 +474,9 @@ export function Grievance() {
       <p>If you're not satisfied with our response, you can contact the National Consumer Helpline (dial 1915 or visit consumerhelpline.gov.in) or approach the consumer commission that has jurisdiction under the Consumer Protection Act, 2019.</p>
     ) },
   ];
-  return <LegalPageLayout title="Grievance Redressal" path="/grievance-redressal" description="How to raise a complaint with KORE 360 about a purchase, booking, refund or personal information." sections={sections} showToc={false} />;
+  const addr = go.email || BUSINESS.supportEmail;
+  return (
+    <LegalPageLayout title="Grievance Redressal" path="/grievance-redressal" description="How to raise a complaint with KORE 360 about a purchase, booking, refund or personal information." sections={sections} showToc={false}
+      intro={<span className="lg-copyline">Escalation contact: <strong>{addr}</strong> <CopyText text={addr} /> · Subject: "Grievance" · Include your name, checkout email and payment reference.</span>} />
+  );
 }

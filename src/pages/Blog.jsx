@@ -1,6 +1,8 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { BLOG_POSTS } from '../blogData.js';
-import Reveal from '../components/Reveal.jsx';
+import { ARTICLES } from './blog/articles.js';
+import { readingMinutes } from './blog/Article.jsx';
+import '../blog.css';
 import PageHeader from '../components/PageHeader.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 
@@ -9,10 +11,18 @@ const TOPICS = [
   { id: 'careers', label: 'Sports careers' },
 ];
 
+// Category, author, date and (where the text is in articles.js) reading time.
+function metaLine(post) {
+  const date = new Date(`${post.date}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const body = ARTICLES[post.slug]?.body;
+  return [post.author, date, body ? `${readingMinutes(body)} min read` : null].filter(Boolean).join(' · ');
+}
+
 export default function Blog() {
   const [params] = useSearchParams();
   const topic = TOPICS.find((t) => t.id === params.get('topic'));
   const posts = topic ? BLOG_POSTS.filter((p) => p.topic === topic.id) : BLOG_POSTS;
+  const [featured, ...rest] = posts;
 
   return (
     <>
@@ -44,29 +54,32 @@ export default function Blog() {
           </div>
         )}
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '28px' }}>
-          {posts.map((post, i) => (
-            <Reveal
-              key={post.slug}
-              delay={i % 3}
-              as={Link}
-              to={`/blogs/${post.slug}`}
-              className="card-hover"
-              style={{ display: 'block', textDecoration: 'none', color: 'inherit', background: 'rgba(var(--border-rgb),0.035)', border: '1px solid rgba(var(--border-rgb),0.14)', borderRadius: '16px', overflow: 'hidden' }}
-            >
-              {post.cover && (
-                <img src={post.cover} alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '190px', objectFit: 'cover', display: 'block' }} />
-              )}
-              <div style={{ padding: '22px 24px' }}>
-                <div className="bl-topic-tag">{TOPICS.find((t) => t.id === post.topic)?.label}</div>
-                <h2 style={{ fontWeight: 800, fontSize: '19px', lineHeight: 1.3, letterSpacing: '-0.01em', margin: '0 0 12px' }}>{post.title}</h2>
-                <div style={{ fontSize: '12.5px', color: 'var(--text-faint)' }}>
-                  {post.author} · {new Date(`${post.date}T00:00:00+05:30`).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
-                </div>
-              </div>
-            </Reveal>
+        {featured && (
+          <Link to={`/blogs/${featured.slug}`} className="bl-featured">
+            <span className="bl-featured-img"><img src={featured.cover} alt="" width="1200" height="675" decoding="async" /></span>
+            <span>
+              <span className="bl-featured-tag">Featured · {TOPICS.find((t) => t.id === featured.topic)?.label}</span>
+              <h2 className="bl-featured-title">{featured.title}</h2>
+              {featured.subtitle && <p className="bl-featured-sub">{featured.subtitle}</p>}
+              <span className="bl-featured-meta">{metaLine(featured)}</span>
+            </span>
+          </Link>
+        )}
+
+        <ul className="bl-grid">
+          {rest.map((post) => (
+            <li key={post.slug}>
+              <Link to={`/blogs/${post.slug}`} className="bl-card">
+                <span className="bl-card-img">{post.cover && <img src={post.cover} alt="" width="640" height="360" loading="lazy" decoding="async" />}</span>
+                <span className="bl-card-body">
+                  <span className="bl-topic-tag">{TOPICS.find((t) => t.id === post.topic)?.label}</span>
+                  <h2 className="bl-card-title">{post.title}</h2>
+                  <span className="bl-card-meta">{metaLine(post)}</span>
+                </span>
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </>
   );

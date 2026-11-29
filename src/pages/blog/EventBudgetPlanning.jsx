@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import { LINKS } from '../../data.js';
 import Reveal from '../../components/Reveal.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
+import ArticleCta from '../../components/blog/ArticleCta.jsx';
+import ReadingProgress from '../../components/blog/ReadingProgress.jsx';
 import PageMeta from '../../components/PageMeta.jsx';
 import coverImage from '../../assets/budget-cover-image.png';
 
@@ -65,6 +67,7 @@ export default function EventBudgetPlanning() {
         bgImageMobile={coverImage}
       />
 
+      <ReadingProgress />
       <article style={{ maxWidth: '760px', margin: '0 auto', padding: '56px 32px 40px' }}>
         <nav aria-label="Breadcrumb" style={{ fontSize: '13px', color: 'var(--text-faint)', marginBottom: '28px' }}>
           <Link to="/" style={{ color: 'var(--text-faint)' }}>Home</Link>
@@ -122,26 +125,7 @@ export default function EventBudgetPlanning() {
           <p style={{ ...pStyle, marginBottom: 0 }}>A budget isn't a wish for what the event should cost. It's a plan for what it actually will. Rain included. Reschedules included. The small asks included. Get that right and the number stops being something you dread and starts being something you trust. That's the whole difference between an event that survives contact with the ground and one that doesn't.</p>
         </Reveal>
 
-        <Reveal style={{ marginTop: '52px', background: 'rgba(var(--border-rgb),0.035)', border: '1px solid rgba(var(--border-rgb),0.14)', borderRadius: '16px', padding: '40px 34px', textAlign: 'center' }}>
-          <p style={{ fontWeight: 900, letterSpacing: '-0.01em', lineHeight: 1.25, fontSize: 'clamp(22px,3vw,30px)', margin: '0 0 18px' }}>
-            You don't hand us one line item.
-            <br />
-            <span style={{ backgroundImage: 'var(--kore-gradient)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
-              You hand us the whole budget, and get it back accounted for.
-            </span>
-          </p>
-          <p style={{ fontSize: '15.5px', lineHeight: 1.65, color: 'var(--text-muted)', maxWidth: '560px', margin: '0 auto 28px' }}>
-            That's what KORE360 was built for. Leagues, brands and institutions sit on brilliant ideas without the muscle to run them, on budget, at scale. The gap between a great idea and a great event, without a single rupee unaccounted for, is exactly where we live.
-          </p>
-          <a href={LINKS.whatsapp} target="_blank" rel="noreferrer" className="btn-accent" style={{ display: 'inline-flex', alignItems: 'center', fontSize: '16px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', padding: '15px 26px', borderRadius: '8px' }}>
-            Let's talk →
-          </a>
-        </Reveal>
-
-        <Reveal style={{ marginTop: '32px', display: 'flex', alignItems: 'center', gap: '16px', fontSize: '14px', color: 'var(--text-muted)' }}>
-          <span>Planning your next event's budget?</span>
-          <Link to="/events" style={{ fontWeight: 700, color: 'var(--kore-orange-text)', whiteSpace: 'nowrap' }}>See KORE360's event management services →</Link>
-        </Reveal>
+        <ArticleCta slug="event-budget-planning-where-the-money-goes" title={document.title} />
       </article>
     </>
   );

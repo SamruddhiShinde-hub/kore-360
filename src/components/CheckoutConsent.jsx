@@ -12,21 +12,23 @@ const DELIVERY = {
 };
 
 export default function CheckoutConsent({ kind, checked, onChange }) {
+  // Link each purchase to its own section of each policy.
+  const sec = kind === 'ebook' ? 'ebooks' : 'sessions';
   return (
     <>
       <p className="co-note">
         {DELIVERY[kind]} Payment is processed securely by {OPERATIONS.paymentGateway}. See our{' '}
-        <Link to="/digital-delivery-policy" target="_blank" rel="noopener">Delivery Policy</Link> and{' '}
-        <Link to="/privacy-policy" target="_blank" rel="noopener">Privacy Policy</Link>. Questions?{' '}
+        <Link to={`/digital-delivery-policy#${sec}`} target="_blank" rel="noopener">Delivery Policy</Link> and{' '}
+        <Link to="/privacy-policy#payments" target="_blank" rel="noopener">Privacy Policy</Link>. Questions?{' '}
         <Link to="/contact" target="_blank" rel="noopener">Contact support</Link>.
       </p>
       <label className="co-consent">
         <input type="checkbox" required checked={checked} onChange={(e) => onChange(e.target.checked)} />
         <span>
           I have read and agree to the{' '}
-          <Link to="/terms-and-conditions" target="_blank" rel="noopener">Terms &amp; Conditions</Link>{' '}
+          <Link to={`/terms-and-conditions#${sec}`} target="_blank" rel="noopener">Terms &amp; Conditions</Link>{' '}
           and acknowledge the applicable{' '}
-          <Link to="/refund-policy" target="_blank" rel="noopener">Cancellation &amp; Refund Policy</Link>.
+          <Link to={`/refund-policy#${sec}`} target="_blank" rel="noopener">Cancellation &amp; Refund Policy</Link>.
         </span>
       </label>
     </>
