@@ -7,7 +7,7 @@ import PageMeta from '../components/PageMeta.jsx';
 import { usePrefersReducedMotion } from '../lib/motion.js';
 import WhatsAppCta from '../components/WhatsAppCta.jsx';
 import { track } from '../lib/analytics.js';
-import { XmasCompact } from '../components/Xmas.jsx';
+import { XmasSeasonalCard } from '../components/Xmas.jsx';
 
 const CARD_COLORS = ['var(--kore-orange-text)', 'var(--kore-magenta-text)', 'var(--kore-orange-text)', 'var(--kore-magenta-text)'];
 const DEDICATED_PAGES = { webinar: '/education/live-webinar', clarity: '/education/clarity-call', ebook: '/education/ebook' };
@@ -160,7 +160,7 @@ export default function Education() {
           <p className="league-lede">Start with the e-book or book a 1:1 Clarity Call with Krish. The live webinar is sold out for now.</p>
         </div>
         <OfferCarousel sessions={ORDERED} />
-        <XmasCompact />
+        <div style={{ marginTop: '40px' }}><XmasSeasonalCard placement="education" /></div>
 
         <Reveal style={{ marginTop: '32px', textAlign: 'center', borderTop: '1px solid rgba(var(--border-rgb),0.08)', paddingTop: '32px' }}>
           <p style={{ fontSize: '15px', color: 'var(--text-muted)', margin: '0 0 18px' }}>Not sure which one to start with? The clarity call is the most personal option, and the e-book is the cheapest way to find out if this industry is for you.</p>

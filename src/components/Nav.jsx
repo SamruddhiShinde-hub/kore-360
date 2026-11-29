@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import logo from '../assets/Final - white logo-14.png';
-import { XmasRibbon } from './Xmas.jsx';
 import { openEventEnquiry } from './GlobalEnquiry.jsx';
 import { track } from '../lib/analytics.js';
 
@@ -65,7 +64,6 @@ export default function Nav() {
 
   return (
     <header className="mh">
-      <XmasRibbon />
       <div className="mh-bar">
         <Link to="/" className="mh-logo" aria-label="KORE 360 home">
           <img src={logo} alt="" width="115" height="110" />

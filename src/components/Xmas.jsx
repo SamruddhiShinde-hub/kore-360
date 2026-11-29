@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { XMAS_CODE, XMAS_STARTS_AT, XMAS_DOORS_END, isXmasLive } from '../data.js';
+import { Link } from 'react-router-dom';
+import { XMAS_CODE, XMAS_STARTS_AT, XMAS_DOORS_END, XMAS_ENDS_AT as OFFER_END, isXmasLive, getClarityPricing } from '../data.js';
 import { track } from '../lib/analytics.js';
-import { useQuote, formatINR, formatOfferEnd } from '../lib/quote.js';
+import { formatOfferEnd } from '../lib/quote.js';
 import '../xmas.css';
 
 // ============================================================
@@ -81,70 +81,55 @@ export function CopyCode({ source }) {
   );
 }
 
-// Pages where the seasonal bar would repeat what's already on screen or
-// interrupt a purchase/enquiry.
-const RIBBON_QUIET = [/^\/christmas/, /^\/education\/(clarity-call|ebook|live-webinar)/, /^\/booking-confirmed/, /^\/events/, /^\/contact/];
+const fmtLastDay = (iso) => formatOfferEnd(iso);
 
-export function XmasRibbon() {
-  const live = useXmasLive();
-  const { pathname } = useLocation();
-  if (!live || RIBBON_QUIET.some((re) => re.test(pathname))) return null;
+// Small Santa's sleigh + two reindeer, drawn as lightweight vector art.
+function Sleigh() {
   return (
-    <Link to="/christmas" className="xm-ribbon" onClick={() => track('select_content', { content_type: 'cta', item_id: 'xmas_ribbon', placement: 'ribbon' })}>
-      <span>Christmas at KORE 360: <b>flat 50% off</b> a 1:1 Clarity Call until 31 Dec</span>
-      <span className="xm-ribbon-link" aria-hidden="true">See the offer →</span>
-    </Link>
+    <svg className="xm-sleigh" viewBox="0 0 220 60" width="220" height="60" aria-hidden="true" focusable="false">
+      <g fill="#F3EDE3">
+        {/* reindeer 1 */}
+        <path d="M18 34c6-2 12-2 18 0l4-6 2 1-3 6 3 3-2 6h-3l1-5-4-2c-5 2-11 2-16 0l-3 6h-3l3-7-5-2 1-3 7 3z" />
+        <path d="M37 27l3-8m-1 3l5-3m-6 1l-3-5" stroke="#F3EDE3" strokeWidth="1.6" fill="none" />
+        {/* reindeer 2 */}
+        <path d="M58 32c6-2 12-2 18 0l4-6 2 1-3 6 3 3-2 6h-3l1-5-4-2c-5 2-11 2-16 0l-3 6h-3l3-7-5-2 1-3 7 3z" />
+        <path d="M77 25l3-8m-1 3l5-3m-6 1l-3-5" stroke="#F3EDE3" strokeWidth="1.6" fill="none" />
+        {/* reins */}
+        <path d="M40 33 C 80 30, 110 34, 140 36" stroke="#F3EDE3" strokeWidth="1" fill="none" opacity="0.7" />
+        {/* sleigh + Santa */}
+        <path d="M128 30h52c6 0 10 4 10 9v3h-60l-6-8z" />
+        <path d="M122 46h70c4 0 6-2 7-5l2 1c-1 5-4 7-9 7h-70z" />
+        <circle cx="158" cy="22" r="6" />
+        <path d="M151 30c1-6 5-9 7-9s7 3 8 9z" />
+        <path d="M156 16l8-6 3 2-7 5z" />
+      </g>
+    </svg>
   );
 }
 
-// "₹999 · normally ₹1,999 · flat 50% off" + the offer's own clock.
-function OfferPrice({ withEnd = true }) {
-  const { quote, verified } = useQuote('clarity');
-  if (!quote.discountPaise) {
-    return <p className="xm-price"><span className="xm-price-now">{formatINR(quote.totalPaise)}</span></p>;
-  }
-  return (
-    <div>
-      <p className="xm-price">
-        <span className="xm-price-now">{formatINR(quote.totalPaise)}</span>
-        <span className="xm-price-was">normally {formatINR(quote.regularPaise)}</span>
-        <span className="xm-price-off">Flat {quote.percentOff}% off</span>
-      </p>
-      {withEnd && (
-        <p className="xm-offer-clock">
-          The offer is live today and ends {formatOfferEnd(quote.offerEndsAt)}. {verified ? `${quote.appliedCode} is applied automatically.` : ''}
-        </p>
-      )}
-    </div>
-  );
-}
+let sleighShownThisSession = false;
 
-function PrimaryCta({ placement }) {
-  const { quote } = useQuote('clarity');
-  return (
-    <Link to="/education/clarity-call#choose-time" className="hx-btn hx-btn--primary xm-primary"
-      onClick={() => track('select_content', { content_type: 'cta', item_id: 'clarity_call', placement })}>
-      Choose a time · {formatINR(quote.totalPaise)}
-    </Link>
-  );
-}
-
-// ---- The calendar: its own heading, its own clock ----
+// ---- Advent calendar: six columns desktop, four phone ----
 export function AdventCalendar() {
   const now = useNow(60000);
   const today = adventDay(now);
-  const [open, setOpen] = useState(null); // door number whose tip is showing
+  const live = isXmasLive(now);
+  const [open, setOpen] = useState(() => new Set());
+  const [flyKey, setFlyKey] = useState(0);
+  const [tip, setTip] = useState(null);
   const gridRef = useRef(null);
+  const reduced = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const onDoor = (n) => {
     if (n > today) return;
-    setOpen((o) => (o === n ? null : n));
+    setOpen((o) => new Set(o).add(n));
+    setTip(n);
     track('xmas_door_open', { door: n });
+    if (!sleighShownThisSession && !reduced) { sleighShownThisSession = true; setFlyKey((k) => k + 1); }
   };
 
-  // Arrow keys move between doors (grid order); Tab still works normally.
   const onKeyDown = (e) => {
-    const cols = window.matchMedia('(max-width: 600px)').matches ? 4 : window.matchMedia('(max-width: 900px)').matches ? 6 : 8;
+    const cols = window.matchMedia('(max-width: 767px)').matches ? 4 : 6;
     const keys = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols };
     if (!(e.key in keys)) return;
     const btns = [...gridRef.current.querySelectorAll('button')];
@@ -154,112 +139,128 @@ export function AdventCalendar() {
     btns[Math.max(0, Math.min(btns.length - 1, i + keys[e.key]))].focus();
   };
 
-  const clockText = today === 0
-    ? 'The first door opens on 1 December.'
-    : today <= 24
-      ? `Door ${today} is open today.${today < 24 ? ` Door ${today + 1} opens tomorrow.` : ''}`
-      : 'All 24 doors are open. Every tip stays readable.';
+  // Door clock, kept separate from the offer clock.
+  let clock;
+  if (today === 0) clock = <>The first door opens on <strong>1 December</strong>.{live && ' The Clarity Call offer is already live.'}</>;
+  else if (today <= 24) clock = <>Door {today} is open today.{today < 24 ? ` Door ${today + 1} opens tomorrow.` : ' This is the last door.'}</>;
+  else clock = <>The calendar has ended; every tip stays readable.{live && <> The Clarity Call offer still runs until {fmtLastDay(OFFER_END)}.</>}</>;
 
-  const shown = open ? ADVENT_DOORS[open - 1] : null;
+  const shown = tip ? ADVENT_DOORS[tip - 1] : null;
 
   return (
     <section className="xm-cal" id="calendar" aria-labelledby="xm-cal-title">
       <div className="xm-cal-inner">
         <div className="xm-cal-head">
           <h2 id="xm-cal-title" className="xm-cal-title">24 days of sports-career tips</h2>
-          <p className="xm-cal-clock">{clockText}</p>
+          <p className="xm-cal-clock">{clock}</p>
         </div>
 
-        {today === 0 && (
-          <div className="xm-preview">
-            <span className="xm-preview-tag">Preview · door 1</span>
-            <p className="xm-preview-title">{ADVENT_DOORS[0].title}</p>
-            <p className="xm-preview-body">{ADVENT_DOORS[0].body}</p>
-          </div>
-        )}
-
-        <ol ref={gridRef} className="xm-grid" onKeyDown={onKeyDown} aria-label="Advent doors, 1 to 24 December">
-          {ADVENT_DOORS.map((d, i) => {
-            const n = i + 1;
-            const locked = n > today;
-            const isToday = n === today;
-            const isOpen = open === n;
-            const label = locked ? `${n} Dec` : isToday ? 'Today' : 'Tip';
-            return (
-              <li key={n}>
-                <button
-                  type="button"
-                  className={`xm-door${isToday ? ' is-today' : ''}${locked ? ' is-locked' : ''}${isOpen ? ' is-open' : ''}`}
-                  onClick={() => onDoor(n)}
-                  aria-disabled={locked || undefined}
-                  aria-expanded={locked ? undefined : isOpen}
-                  aria-controls={locked ? undefined : 'xm-tip'}
-                  aria-label={locked ? `Door ${n}, opens ${n} December` : `Door ${n}${isToday ? ', today' : ''}: ${d.title}`}
-                >
-                  <span className="xm-door-flap" aria-hidden="true">
-                    <span className="xm-door-num">{n}</span>
-                    <span className="xm-door-tag">{label}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+        <div className="xm-board">
+          {flyKey > 0 && <span key={flyKey} className="xm-fly" aria-hidden="true"><Sleigh /></span>}
+          <ol ref={gridRef} className="xm-grid" onKeyDown={onKeyDown} aria-label="Advent doors, 1 to 24 December">
+            {ADVENT_DOORS.map((d, i) => {
+              const n = i + 1;
+              const locked = n > today;
+              const isToday = n === today;
+              const isOpen = open.has(n);
+              return (
+                <li key={n}>
+                  <button
+                    type="button"
+                    className={`xm-door${isToday ? ' is-today' : ''}${locked ? ' is-locked' : ''}${isOpen ? ' is-open' : ''}`}
+                    onClick={() => onDoor(n)}
+                    aria-disabled={locked || undefined}
+                    aria-controls={locked ? undefined : 'xm-tip'}
+                    aria-label={locked ? `Door ${n}, unlocks ${n} December` : `Door ${n}, ${n} December${isToday ? ', today' : ''}: ${isOpen ? d.title : 'open this door'}`}
+                  >
+                    <span className="xm-door-back" aria-hidden="true">{isOpen ? d.title : ''}</span>
+                    <span className="xm-door-flap" aria-hidden="true">
+                      <span className="xm-door-num">{n}</span>
+                      <span className="xm-door-tag">{locked ? <><span className="xm-tag-word">Unlocks </span>{n} Dec</> : isToday ? 'Today' : `${n} Dec`}</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
 
         <div id="xm-tip" className={`xm-tip${shown ? ' is-shown' : ''}`} aria-live="polite">
-          {shown && (
+          {shown ? (
             <>
-              <span className="xm-tip-day">Door {open} · {open} December</span>
+              <span className="xm-tip-day">Door {tip} · {tip} December</span>
               <h3 className="xm-tip-title">{shown.title}</h3>
               <p className="xm-tip-body">{shown.body}</p>
             </>
-          )}
+          ) : today === 0 ? (
+            <>
+              <span className="xm-tip-day">Preview of door 1</span>
+              <h3 className="xm-tip-title">{ADVENT_DOORS[0].title}</h3>
+              <p className="xm-tip-body">{ADVENT_DOORS[0].body}</p>
+            </>
+          ) : null}
         </div>
       </div>
     </section>
   );
 }
 
-// ---- Full campaign hero (/christmas) ----
+// ---- Campaign hero: split layout, live HTML offer copy ----
 export function XmasHero() {
   const live = useXmasLive();
+  const p = getClarityPricing();
   return (
     <section className="xm-hero" aria-labelledby="xm-hero-title">
-      <picture className="xm-hero-art">
-        <source media="(max-width: 760px)" srcSet="/christmas/pass-crop-480.webp 480w, /christmas/pass-crop-800.webp 800w" sizes="100vw" width="800" height="461" />
-        <img src="/christmas/pass-1536.webp" srcSet="/christmas/pass-960.webp 960w, /christmas/pass-1536.webp 1536w" sizes="100vw" alt="" width="1536" height="1024" fetchpriority="high" decoding="async" />
-      </picture>
       <div className="xm-hero-inner">
         <div className="xm-hero-copy">
-          <p className="xm-eyebrow">Christmas at KORE 360</p>
-          <h1 id="xm-hero-title" className="xm-title">Find your way into sport this Christmas.</h1>
-          <p className="xm-sub">Spend 30 minutes with Krish talking through the roles that fit your background and where to start.</p>
-          {!live && <p className="xm-offer-clock">The Christmas offer has ended. The Clarity Call is still open at its regular price.</p>}
-          <OfferPrice />
+          <p className="xm-eyebrow">{live ? 'Christmas at KORE 360' : '1:1 Clarity Call'}</p>
+          <h1 id="xm-hero-title" className="xm-title">Which role in sport is right for you?</h1>
+          <p className="xm-sub">Spend 30 minutes with Krish exploring where your background fits.</p>
+          {live ? (
+            <div className="xm-offer">
+              <p className="xm-price"><span className="xm-price-now">{p.withCodePrice} with {p.campaignCode}</span></p>
+              <p className="xm-offer-clock">Regular price {p.price}. Enter the code at checkout. Offer ends {fmtLastDay(p.offerEndsAt)}.</p>
+            </div>
+          ) : (
+            <div className="xm-offer">
+              <p className="xm-price"><span className="xm-price-now">{p.price}</span></p>
+              <p className="xm-offer-clock">30 minutes on Google Meet.</p>
+            </div>
+          )}
           <div className="xm-ctas">
-            <PrimaryCta placement="xmas_hero" />
-            <a href="#calendar" className="xm-textlink">Open the career calendar</a>
+            <Link to="/education/clarity-call#choose-time" className="hx-btn hx-btn--primary xm-primary"
+              onClick={() => track('select_content', { content_type: 'cta', item_id: 'clarity_call', placement: 'xmas_hero' })}>
+              Choose a time
+            </Link>
+            {live && <CopyCode source="xmas_hero" />}
           </div>
         </div>
+        <picture className="xm-hero-art">
+          <source media="(max-width: 767px)" srcSet="/revamp/mobile/christmas-career-call.webp" width="800" height="1000" />
+          <img src="/revamp/desktop/christmas-career-call.webp" width="1122" height="748" alt="A student on a video call at home beside a decorated Christmas tree." fetchpriority="high" decoding="async" />
+        </picture>
       </div>
     </section>
   );
 }
 
-// ---- Compact, price-aware card (Education) ----
-export function XmasCompact() {
+// ---- One contextual seasonal card (Home, Education) ----
+export function XmasSeasonalCard({ placement = 'card' }) {
   const live = useXmasLive();
   if (!live) return null;
+  const p = getClarityPricing();
   return (
-    <aside className="xm-compact" aria-labelledby="xm-compact-title">
-      <img className="xm-compact-art" src="/christmas/pass-crop-480.webp" alt="" width="480" height="277" loading="lazy" decoding="async" />
-      <div className="xm-compact-body">
+    <aside className="xm-card" aria-labelledby={`xm-card-${placement}`}>
+      <picture className="xm-card-art">
+        <source media="(max-width: 767px)" srcSet="/revamp/mobile/christmas-career-call.webp" width="800" height="1000" />
+        <img src="/revamp/desktop/christmas-career-call.webp" width="1122" height="748" alt="" loading="lazy" decoding="async" />
+      </picture>
+      <div className="xm-card-body">
         <p className="xm-eyebrow">Christmas at KORE 360</p>
-        <h3 id="xm-compact-title" className="xm-compact-title">1:1 Clarity Call, flat 50% off</h3>
-        <OfferPrice />
+        <h3 id={`xm-card-${placement}`} className="xm-card-title">A 1:1 career call for {p.withCodePrice} with {p.campaignCode}</h3>
+        <p className="xm-card-text">Regular price {p.price}. Enter the code at checkout, until {fmtLastDay(p.offerEndsAt)}. Plus 24 days of sports-career tips.</p>
         <div className="xm-ctas">
-          <PrimaryCta placement="education_xmas_card" />
-          <Link to="/christmas#calendar" className="xm-textlink">Open the career calendar</Link>
+          <Link to="/christmas" className="hx-btn hx-btn--primary xm-primary" onClick={() => track('select_content', { content_type: 'cta', item_id: 'christmas', placement })}>See the Christmas offer</Link>
         </div>
       </div>
     </aside>
