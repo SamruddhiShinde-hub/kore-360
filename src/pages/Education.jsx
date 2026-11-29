@@ -6,7 +6,7 @@ import PageHero from '../components/PageHero.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import { usePrefersReducedMotion } from '../lib/motion.js';
 import WhatsAppCta from '../components/WhatsAppCta.jsx';
-import { XmasPromo } from '../components/Xmas.jsx';
+import { XmasCompact } from '../components/Xmas.jsx';
 
 const CARD_COLORS = ['var(--kore-orange-text)', 'var(--kore-magenta-text)', 'var(--kore-orange-text)', 'var(--kore-magenta-text)'];
 const DEDICATED_PAGES = { webinar: '/education/live-webinar', clarity: '/education/clarity-call', ebook: '/education/ebook' };
@@ -123,7 +123,6 @@ export default function Education() {
         alt="Krish Lalwani with his laptop, explaining a point in a studio shoot"
         actions={<WhatsAppCta source="education_hero" label="Ask Krish on WhatsApp" text="Hi Krish, I have a question about KORE 360 Education." />}
       />
-      <XmasPromo source="education" headingId="xm-edu-title" />
       <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '64px 32px 96px' }}>
         <div className="ed-head">
           <div className="hx-eyebrow">CHOOSE HOW YOU LEARN</div>
@@ -131,6 +130,7 @@ export default function Education() {
           <p className="league-lede">Start with the e-book, join a live webinar, or book a 1:1 Clarity Call with Krish for a plan built around your background.</p>
         </div>
         <OfferCarousel sessions={SESSIONS} />
+        <XmasCompact />
 
         <Reveal style={{ marginTop: '32px', textAlign: 'center', borderTop: '1px solid rgba(var(--border-rgb),0.08)', paddingTop: '32px' }}>
           <p style={{ fontSize: '15px', color: 'var(--text-muted)', margin: '0 0 18px' }}>Not sure which one to start with? The clarity call is the most personal option, and the e-book is the cheapest way to find out if this industry is for you.</p>

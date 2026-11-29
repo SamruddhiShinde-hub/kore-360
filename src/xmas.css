@@ -1,112 +1,122 @@
-/* KORE 360 Christmas advent campaign (XMAS500): kept deliberately quiet,
-   using the site's own black/charcoal surfaces, Lato and the brand orange. */
+/* Christmas at KORE 360 — backstage pass. Site typography (Lato), charcoal,
+   warm ivory and the existing orange action colour. No new animation
+   dependency: one short CSS hinge on the doors, honouring reduced motion. */
+:root { --xm-charcoal: #111111; --xm-ivory: #F3EDE3; --xm-ivory-dim: rgba(243,237,227,0.66); }
 
-/* Announcement bar */
+/* ---- Seasonal bar ---- */
 .xm-ribbon {
-  position: relative; z-index: 61; display: flex; align-items: center; justify-content: center; gap: 18px;
-  min-height: 38px; padding: 8px 20px; background: #111111; color: rgba(255,255,255,0.82);
-  font-size: 13px; letter-spacing: 0.02em; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: center;
+  position: relative; z-index: 61; display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap;
+  min-height: 38px; padding: 8px 20px; background: var(--xm-charcoal); color: var(--xm-ivory-dim);
+  font-size: 13px; letter-spacing: 0.02em; border-bottom: 1px solid rgba(243,237,227,0.1); text-align: center;
 }
-.xm-ribbon b { color: #FFFFFF; font-weight: 700; }
-.xm-ribbon-code { letter-spacing: 0.08em; }
+.xm-ribbon b { color: var(--xm-ivory); }
 .xm-ribbon-link { color: var(--kore-orange); font-weight: 700; white-space: nowrap; }
 .xm-ribbon:hover .xm-ribbon-link { text-decoration: underline; text-underline-offset: 3px; }
+.xm-ribbon:focus-visible { outline: 2px solid var(--kore-orange); outline-offset: -2px; }
 
-/* Code chip */
-.xm-code {
-  display: inline-flex; align-items: center; min-height: 52px; padding: 0; overflow: hidden; cursor: pointer;
-  font-family: inherit; color: var(--text); background: transparent;
-  border: 1px dashed rgba(var(--border-rgb), 0.35); border-radius: 8px; transition: border-color .2s;
+/* ---- Shared bits ---- */
+.xm-eyebrow { margin: 0 0 16px; font-size: 13px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--kore-orange); }
+.xm-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px; margin: 0; }
+.xm-price-now { font-size: 46px; font-weight: 900; letter-spacing: -0.02em; line-height: 1; color: var(--xm-ivory); }
+.xm-price-was { font-size: 16px; color: var(--xm-ivory-dim); }
+.xm-price-off { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: var(--kore-orange); padding: 4px 9px; border-radius: 4px; }
+.xm-offer-clock { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--xm-ivory-dim); }
+.xm-ctas { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 24px; margin-top: 28px; }
+.xm-primary { touch-action: manipulation; }
+.xm-textlink { color: var(--xm-ivory); font-weight: 700; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(243,237,227,0.4); padding: 8px 0; }
+.xm-textlink:hover { text-decoration-color: var(--kore-orange); }
+.xm-textlink:focus-visible, .xm-primary:focus-visible, .xm-code:focus-visible { outline: 2px solid var(--kore-orange); outline-offset: 3px; }
+
+.xm-code { display: inline-flex; align-items: center; min-height: 40px; padding: 0; overflow: hidden; cursor: pointer; font-family: inherit; color: inherit; background: transparent; border: 1px dashed rgba(var(--border-rgb),0.35); border-radius: 8px; touch-action: manipulation; }
+.xm-code-text { padding: 0 12px; font-size: 14px; font-weight: 900; letter-spacing: 0.1em; }
+.xm-code-action { align-self: stretch; display: flex; align-items: center; padding: 0 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); border-left: 1px dashed rgba(var(--border-rgb),0.35); }
+
+/* ---- Hero ---- */
+.xm-hero { position: relative; background: #0a0a0a; color: var(--xm-ivory); overflow: hidden; min-height: min(760px, 92vh); display: flex; align-items: center; }
+.xm-hero-art { position: absolute; inset: 0; display: block; }
+.xm-hero-art img { width: 100%; height: 100%; object-fit: cover; object-position: 70% 50%; display: block; }
+.xm-hero-inner { position: relative; width: 100%; max-width: 1200px; margin: 0 auto; padding: 170px 32px 96px; }
+.xm-hero-copy { max-width: 520px; }
+.xm-title { margin: 0 0 18px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.02; font-size: clamp(34px, 4.6vw, 60px); color: var(--xm-ivory); }
+.xm-sub { margin: 0 0 30px; font-size: 18px; line-height: 1.6; color: var(--xm-ivory-dim); max-width: 460px; }
+
+/* ---- Calendar ---- */
+.xm-cal { background: var(--xm-charcoal); color: var(--xm-ivory); padding: 96px 0 110px; border-top: 1px solid rgba(243,237,227,0.08); scroll-margin-top: 20px; }
+.xm-cal-inner { max-width: 1000px; margin: 0 auto; padding: 0 32px; }
+.xm-cal-head { margin-bottom: 28px; }
+.xm-cal-title { margin: 0 0 8px; font-size: clamp(26px, 3.4vw, 40px); font-weight: 900; letter-spacing: -0.02em; }
+.xm-cal-clock { margin: 0; font-size: 15px; color: var(--xm-ivory-dim); }
+.xm-preview { margin-bottom: 28px; padding: 18px 20px; border-left: 3px solid var(--kore-orange); background: rgba(243,237,227,0.05); border-radius: 0 8px 8px 0; }
+.xm-preview-tag { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--kore-orange); }
+.xm-preview-title { margin: 8px 0 4px; font-size: 19px; font-weight: 800; }
+.xm-preview-body { margin: 0; font-size: 15px; line-height: 1.6; color: var(--xm-ivory-dim); }
+
+.xm-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; }
+@media (max-width: 900px) { .xm-grid { grid-template-columns: repeat(6, 1fr); } }
+.xm-door {
+  position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; padding: 0; border: none; background: rgba(243,237,227,0.06);
+  border-radius: 8px; cursor: pointer; perspective: 600px; font-family: inherit; color: inherit; touch-action: manipulation;
 }
-.xm-code:hover { border-color: var(--kore-orange); }
-.xm-code-text { padding: 0 18px; font-size: 17px; font-weight: 900; letter-spacing: 0.12em; }
-.xm-code-action {
-  align-self: stretch; display: flex; align-items: center; padding: 0 16px; font-size: 12px; font-weight: 700;
-  letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); border-left: 1px dashed rgba(var(--border-rgb), 0.35);
+/* The ticket flap: ivory card stock with a punched slot, hinged at the top */
+.xm-door-flap {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: var(--xm-ivory); color: #1a1a1a; border-radius: 8px; transform-origin: 50% 0;
+  transition: transform 200ms cubic-bezier(.3,.7,.4,1), box-shadow 200ms;
 }
+.xm-door-flap::before { content: ''; position: absolute; top: 9%; left: 50%; width: 26%; height: 5%; transform: translateX(-50%); border-radius: 999px; background: rgba(0,0,0,0.18); }
+.xm-door-num { font-size: clamp(18px, 2.4vw, 26px); font-weight: 900; }
+.xm-door-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #6a6258; }
+.xm-door:hover .xm-door-flap { transform: rotateX(-14deg); box-shadow: 0 8px 14px rgba(0,0,0,0.35); }
+.xm-door.is-open .xm-door-flap { transform: rotateX(-72deg); box-shadow: 0 10px 18px rgba(0,0,0,0.45); }
+.xm-door.is-today .xm-door-flap { box-shadow: inset 0 0 0 3px var(--kore-orange); }
+.xm-door.is-today .xm-door-tag { color: #C8431B; }
+.xm-door.is-locked { cursor: default; }
+.xm-door.is-locked .xm-door-flap { background: transparent; color: var(--xm-ivory-dim); border: 1px dashed rgba(243,237,227,0.25); }
+.xm-door.is-locked .xm-door-flap::before { background: rgba(243,237,227,0.15); }
+.xm-door.is-locked .xm-door-tag { color: rgba(243,237,227,0.5); }
+.xm-door.is-locked:hover .xm-door-flap { transform: none; box-shadow: none; }
+.xm-door:focus-visible { outline: 2px solid var(--kore-orange); outline-offset: 3px; }
 
-/* Section */
-.xm-promo { background: #111111; color: #FFFFFF; border-top: 1px solid rgba(255,255,255,0.06); padding: 112px 0; --text: #FFFFFF; --text-muted: #A8A8A8; --border-rgb: 255, 255, 255; }
-.xm-promo-inner { max-width: 1200px; margin: 0 auto; padding: 0 32px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; align-items: center; }
-.xm-eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--kore-orange); margin-bottom: 20px; }
-.xm-title { font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.98; font-size: clamp(32px, 4.4vw, 56px); margin: 0 0 22px; }
-.xm-lede { font-size: 17px; line-height: 1.65; color: var(--text-muted); margin: 0 0 28px; max-width: 520px; }
-.xm-price { display: flex; align-items: baseline; gap: 12px; margin-bottom: 28px; }
-.xm-price-now { font-size: 40px; font-weight: 900; letter-spacing: -0.02em; }
-.xm-price-was { font-size: 18px; color: var(--text-muted); text-decoration: line-through; }
-.xm-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.xm-tip { margin-top: 24px; }
+.xm-tip.is-shown { padding: 22px 24px; background: var(--xm-ivory); color: #1a1a1a; border-radius: 10px; }
+.xm-tip-day { font-size: 11px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #C8431B; }
+.xm-tip-title { margin: 8px 0 6px; font-size: 22px; font-weight: 900; }
+.xm-tip-body { margin: 0; font-size: 16px; line-height: 1.6; color: #3a352f; }
 
-/* Calendar */
-.xm-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-.xm-day {
-  position: relative; width: 100%; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  font-family: inherit; color: #FFFFFF; background: #000000; cursor: pointer;
-  border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; transition: border-color .2s, background .2s;
-}
-.xm-day:hover { border-color: rgba(255,255,255,0.4); }
-.xm-day-num { font-size: 20px; font-weight: 700; }
-.xm-day.is-locked { color: rgba(255,255,255,0.35); }
-.xm-day.is-locked:hover { border-color: rgba(255,255,255,0.2); }
-.xm-day.is-seen { background: rgba(255,255,255,0.06); }
-.xm-day.is-today { border-color: var(--kore-orange); color: #FFFFFF; }
-.xm-day-tag { font-size: 9.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--kore-orange); }
-.xm-day:focus-visible { outline: 2px solid var(--kore-orange); outline-offset: 2px; }
-.xm-cal-note { margin: 16px 0 0; font-size: 13.5px; color: #A8A8A8; min-height: 1.4em; }
+/* ---- Compact card (Education) ---- */
+.xm-compact { display: grid; grid-template-columns: 300px 1fr; align-items: stretch; margin-top: 40px; border-radius: 12px; overflow: hidden; background: var(--xm-charcoal); color: var(--xm-ivory); }
+.xm-compact-art { width: 100%; height: 100%; object-fit: cover; display: block; }
+.xm-compact-body { padding: 28px 30px; }
+.xm-compact .xm-eyebrow { margin-bottom: 8px; font-size: 12px; }
+.xm-compact-title { margin: 0 0 14px; font-size: 24px; font-weight: 900; letter-spacing: -0.01em; color: var(--xm-ivory); }
+.xm-compact .xm-price-now { font-size: 34px; }
+.xm-compact .xm-ctas { margin-top: 20px; }
 
-/* Day dialog */
-.xm-dialog-back {
-  position: fixed; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center; padding: 20px;
-  background: rgba(0,0,0,0.7); font-family: 'Lato', system-ui, sans-serif;
-}
-.xm-dialog {
-  position: relative; width: min(460px, 100%); max-height: 92vh; overflow: auto; padding: 36px 30px 30px;
-  background: #111111; color: #FFFFFF; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px;
-  --text: #FFFFFF; --text-muted: #A8A8A8; --border-rgb: 255, 255, 255;
-}
-.xm-dialog .xm-eyebrow { margin-bottom: 14px; font-size: 12px; }
-.xm-dialog-x { position: absolute; top: 12px; right: 14px; background: none; border: none; color: #A8A8A8; font-size: 26px; line-height: 1; cursor: pointer; }
-.xm-dialog-x:hover { color: #FFFFFF; }
-.xm-dialog-title { margin: 0 0 12px; font-size: 26px; font-weight: 900; letter-spacing: -0.01em; }
-.xm-dialog-body { margin: 0 0 26px; font-size: 16px; line-height: 1.65; color: #A8A8A8; }
-.xm-dialog-offer { display: flex; flex-direction: column; gap: 12px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.08); margin-bottom: 22px; }
-.xm-dialog-offer > span { font-size: 14px; color: #A8A8A8; }
-.xm-dialog-offer .xm-code { align-self: flex-start; }
-.xm-dialog-cta { width: 100%; }
-
-/* One-line note (Clarity Call page, checkout) */
-.xm-strip {
-  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-  padding: 12px 14px 12px 16px; border: 1px solid rgba(var(--border-rgb), 0.12); border-left: 3px solid var(--kore-orange);
-  border-radius: 8px; font-size: 14.5px; line-height: 1.45; color: var(--text);
-}
-.xm-strip b { letter-spacing: 0.06em; }
-.xm-strip .xm-code { min-height: 40px; }
-.xm-strip .xm-code-text { font-size: 15px; padding: 0 14px; }
-.xm-strip-btn { font-family: inherit; font-size: 13.5px; font-weight: 700; border: none; cursor: pointer; padding: 8px 14px; border-radius: 6px; background: var(--kore-orange); color: #FFFFFF; }
-
-/* /christmas page: clear the absolute nav */
-.xm-page-hero { background: #111111; padding-top: 150px; }
-.xm-page-hero .xm-promo { border-top: none; padding-top: 48px; }
-
-@media (max-width: 900px) {
-  .xm-promo { padding: 80px 0; }
-  .xm-promo-inner { grid-template-columns: 1fr; gap: 48px; padding: 0 24px; }
+@media (max-width: 760px) {
+  .xm-hero { display: block; min-height: 0; }
+  /* Shallow art-directed crop on the pass + ribbon, then copy below it,
+     so heading, price and the primary action stay together. */
+  .xm-hero-art { position: relative; margin-top: 140px; aspect-ratio: 800 / 461; }
+  .xm-hero-art img { object-position: 50% 40%; }
+  .xm-hero-inner { padding: 26px 20px 48px; }
+  .xm-title { font-size: 32px; }
+  .xm-sub { font-size: 16px; margin-bottom: 22px; }
+  .xm-price-now { font-size: 40px; }
+  .xm-ctas { margin-top: 22px; }
+  .xm-primary { width: 100%; }
+  .xm-cal { padding: 64px 0 80px; }
+  .xm-cal-inner { padding: 0 20px; }
+  .xm-compact { grid-template-columns: 1fr; }
+  .xm-compact-art { aspect-ratio: 800 / 461; height: auto; }
+  .xm-compact-body { padding: 22px 20px; }
 }
 @media (max-width: 600px) {
-  .xm-ribbon { font-size: 12px; gap: 4px 12px; flex-wrap: wrap; padding: 7px 14px; }
+  .xm-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .xm-ribbon { font-size: 12px; padding: 7px 14px; }
   .xm-ribbon-link { display: none; }
-  .xm-grid { gap: 6px; }
-  .xm-day-num { font-size: 16px; }
-  .xm-day-tag { font-size: 8px; letter-spacing: 0.06em; }
-  .xm-actions .hx-btn { width: 100%; }
-  .xm-page-hero { padding-top: 140px; }
 }
-
-/* Copy sits on its own line, well away from the booking button (one mobile
-   pointer test hit Copy when aiming for booking). */
-.xm-copyline { margin: 22px 0 0; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13.5px; color: var(--text-muted); }
-.xm-copyline .xm-code { min-height: 40px; }
-.xm-copyline .xm-code-text { font-size: 14px; padding: 0 12px; }
-.xm-copyline .xm-code-action { padding: 0 10px; }
-.xm-code, .xm-actions a { touch-action: manipulation; }
-.xm-price-off { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: var(--kore-orange); padding: 4px 9px; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .xm-door-flap { transition: none; }
+  .xm-door:hover .xm-door-flap { transform: none; }
+  .xm-door.is-open .xm-door-flap { transform: none; opacity: 0.35; }
+}
