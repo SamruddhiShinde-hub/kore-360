@@ -7,7 +7,7 @@ import { metaNotes } from './_lib/metaCapi.js';
 // Turns a hold into a Razorpay payment link. The price is computed here,
 // server-side, from pricing.js — never taken from the client. The client
 // sends the total it showed the buyer (expectedTotalPaise); if that no
-// longer matches (e.g. XMAS500 ended between selection and payment), no link
+// longer matches (e.g. XMAS50 ended between selection and payment), no link
 // is created and the client must get a fresh confirmation of the new amount.
 //
 // Safe to retry: a second call for the same hold and same amount returns the

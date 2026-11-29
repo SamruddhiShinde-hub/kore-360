@@ -42,7 +42,7 @@ function hold(extra = {}) {
 
 beforeEach(() => { created.length = 0; cancelled.length = 0; linkStore = new Map(); });
 
-test('no code → ₹1,499 link; typed XMAS500 → ₹999 link, with an expiry', async () => {
+test('no code → ₹1,499 link; typed XMAS50 → ₹999 link, with an expiry', async () => {
   hold();
   const r0 = res();
   await createPaymentLink({ method: 'POST', body: { holdId: 'h1', couponCode: '' } }, r0);
@@ -50,12 +50,12 @@ test('no code → ₹1,499 link; typed XMAS500 → ₹999 link, with an expiry',
   created.length = 0; linkStore = new Map();
   hold();
   const r = res();
-  await createPaymentLink({ method: 'POST', body: { holdId: 'h1', couponCode: 'XMAS500', expectedTotalPaise: 99900 } }, r);
+  await createPaymentLink({ method: 'POST', body: { holdId: 'h1', couponCode: 'XMAS50', expectedTotalPaise: 99900 } }, r);
   assert.equal(r.code, 200, JSON.stringify(r.body));
   assert.equal(created[0].amount, 99900);
   const ttl = created[0].expire_by - Math.floor(Date.now() / 1000);
   assert.ok(ttl >= 15 * 60 && ttl <= 17 * 60, `expire_by ${ttl}s`);
-  assert.equal(created[0].notes.couponCode, 'XMAS500');
+  assert.equal(created[0].notes.couponCode, 'XMAS50');
 });
 
 test('ignores a client-supplied lower price: mismatch → price_changed, no link', async () => {
@@ -101,7 +101,7 @@ test('expired/released and paid holds are refused', async () => {
 test('e-book never gets the Christmas discount', async () => {
   hold({ sessionId: 'ebook' });
   const r = res();
-  await createPaymentLink({ method: 'POST', body: { holdId: 'h1', couponCode: 'XMAS500', expectedTotalPaise: 9900 } }, r);
+  await createPaymentLink({ method: 'POST', body: { holdId: 'h1', couponCode: 'XMAS50', expectedTotalPaise: 9900 } }, r);
   assert.equal(r.code, 200, JSON.stringify(r.body));
   assert.equal(created[0].amount, 9900);
 });

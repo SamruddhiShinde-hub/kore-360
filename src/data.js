@@ -45,9 +45,10 @@ const CLARITY_DEFAULT_PRICE = '₹1,499';
 const CLARITY_COUPON_PRICE = '₹999';
 const CLARITY_ORIGINAL_PRICE = '₹1,999';
 
-// XMAS500 also gives the ₹999 rate when typed at checkout, until the end of
+// XMAS50 also gives the ₹999 rate when typed at checkout, until the end of
 // 31 Dec 2026 IST (no UI of its own). Server twin: api/_lib/pricing.js.
-const XMAS_COUPON_CODE = 'XMAS500';
+export const XMAS_COUPON_CODE = 'XMAS50';
+export const XMAS_COUPON_ENDS = '2027-01-01T00:00:00+05:30';
 const XMAS_COUPON_ENDS_AT = Date.parse('2027-01-01T00:00:00+05:30');
 
 function isClarityCoupon(code) {

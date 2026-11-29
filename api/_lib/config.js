@@ -14,7 +14,7 @@ export const SESSIONS = {
   // and create-hold both refuse it, regardless of what the frontend shows.
   // Flip back to false (or drop the field) to reopen booking.
   webinar: { name: 'Live Webinar', durationMinutes: 60, amountPaise: PRODUCTS.webinar.regularPaise, fixedStart: '2026-08-08T17:00:00+05:30', soldOut: true },
-  // Regular price lives in pricing.js; offers (XMAS500 etc.) are applied
+  // Regular price lives in pricing.js; offers (XMAS50 etc.) are applied
   // there too — see getAmountPaise below.
   clarity: { name: 'Clarity Call', durationMinutes: 30, amountPaise: PRODUCTS.clarity.regularPaise },
   // No slot/Calendar component at all — a straight digital-product purchase

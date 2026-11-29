@@ -15,26 +15,26 @@ test('no code: the regular ₹1,499 the site shows — nothing applied automatic
   }
 });
 
-test('XMAS500 typed at checkout: ₹500 off → ₹999, case/space-insensitive', () => {
-  const q = quote({ productId: 'clarity', code: ' xmas500 ', now: NOV30 });
+test('XMAS50 typed at checkout: ₹500 off → ₹999, case/space-insensitive', () => {
+  const q = quote({ productId: 'clarity', code: ' xmas50 ', now: NOV30 });
   assert.equal(q.totalPaise, 99900);
-  assert.equal(q.appliedCode, 'XMAS500');
+  assert.equal(q.appliedCode, 'XMAS50');
 });
 
-test('XMAS500 works through 31 Dec IST and stops at midnight', () => {
-  assert.equal(quote({ productId: 'clarity', code: 'XMAS500', now: DEC31_LAST }).totalPaise, 99900);
-  assert.equal(quote({ productId: 'clarity', code: 'XMAS500', now: JAN1 }).totalPaise, 149900);
-  assert.equal(codeStatus('clarity', 'XMAS500', JAN1), 'expired');
+test('XMAS50 works through 31 Dec IST and stops at midnight', () => {
+  assert.equal(quote({ productId: 'clarity', code: 'XMAS50', now: DEC31_LAST }).totalPaise, 99900);
+  assert.equal(quote({ productId: 'clarity', code: 'XMAS50', now: JAN1 }).totalPaise, 149900);
+  assert.equal(codeStatus('clarity', 'XMAS50', JAN1), 'expired');
 });
 
 test('KRISH500 still gives ₹999; codes never reach the e-book; invalid = regular', () => {
   assert.equal(quote({ productId: 'clarity', code: 'KRISH500', now: NOV30 }).totalPaise, 99900);
-  assert.equal(quote({ productId: 'ebook', code: 'XMAS500', now: NOV30 }).totalPaise, 9900);
-  assert.equal(quote({ productId: 'clarity', code: 'XMAS50', now: NOV30 }).totalPaise, 149900);
+  assert.equal(quote({ productId: 'ebook', code: 'XMAS50', now: NOV30 }).totalPaise, 9900);
+  assert.equal(quote({ productId: 'clarity', code: 'XMAS5', now: NOV30 }).totalPaise, 149900);
 });
 
 test('server charge function matches the quote', () => {
-  for (const code of ['', 'XMAS500', 'nope', 'KRISH500']) {
+  for (const code of ['', 'XMAS50', 'nope', 'KRISH500']) {
     for (const now of [NOV30, JAN1]) assert.equal(getAmountPaise('clarity', code, now), quote({ productId: 'clarity', code, now }).totalPaise);
   }
 });

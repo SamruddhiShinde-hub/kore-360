@@ -26,14 +26,14 @@ export const PRODUCTS = {
 // automatically to every eligible visitor while they're live; non-public
 // codes only apply when typed.
 //
-// XMAS500: flat 50% off (₹1,999 → ₹999). Went live 29 Nov 2026, runs
+// XMAS50: ₹500 off the ₹1,499 Clarity Call (→ ₹999), typed at checkout. Went live 29 Nov 2026, runs
 // through the end of 31 Dec 2026 IST (endsAt is the exclusive boundary).
 // The code name predates the 50% framing; it's kept because it's already
 // advertised. Advent doors (1–24 Dec) are a separate
 // clock — see src/components/Xmas.jsx — and don't affect the price.
 export const OFFERS = [
   {
-    code: 'XMAS500',
+    code: 'XMAS50',
     productId: 'clarity',
     // ₹1,000 off → exactly ₹999 (50% of ₹1,999 would be ₹999.50); shown
     // as "flat 50% off".

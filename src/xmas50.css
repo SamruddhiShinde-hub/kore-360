@@ -1,0 +1,46 @@
+/* XMAS50 coupon banner + Clarity Call Christmas sky */
+
+/* ---- Banner (top of the site header) ---- */
+.cb-bar {
+  position: relative; z-index: 61; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 18px;
+  padding: 8px 20px; background: #111111; color: rgba(255,255,255,0.85); font-size: 13.5px; line-height: 1.4; text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.cb-bar strong { color: #fff; }
+.cb-code {
+  display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px; margin: 0 2px; border-radius: 4px; cursor: pointer;
+  font-family: inherit; font-size: 13px; font-weight: 900; letter-spacing: 0.08em; color: #fff;
+  background: transparent; border: 1px dashed rgba(255,255,255,0.55);
+}
+.cb-code:hover { border-color: #F05123; }
+.cb-copy { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.6); }
+.cb-link { color: #F05123; font-weight: 800; white-space: nowrap; }
+.cb-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cb-code:focus-visible, .cb-link:focus-visible { outline: 2px solid #F05123; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .cb-bar { font-size: 12.5px; padding: 7px 14px; }
+  .cb-link { display: none; }
+}
+
+/* ---- Clarity Call hero sky ---- */
+.ss-sky { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.ss-snow { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ss-sleigh {
+  position: absolute; top: 50%; left: 0; width: 360px; opacity: 0;
+  filter: drop-shadow(0 0 8px rgba(255, 240, 210, 0.55));
+  animation: ss-fly 14s linear infinite; animation-delay: 1.5s;
+}
+.ss-sleigh svg { display: block; width: 100%; height: auto; animation: ss-bob 1.6s ease-in-out infinite; }
+@keyframes ss-fly {
+  0% { transform: translate(-380px, 30px); opacity: 0; }
+  4% { opacity: 1; }
+  45% { transform: translate(55vw, -10px); opacity: 1; }
+  55% { opacity: 1; }
+  60% { transform: translate(calc(100vw + 40px), 10px); opacity: 0; }
+  100% { transform: translate(calc(100vw + 40px), 10px); opacity: 0; }
+}
+@keyframes ss-bob { 50% { transform: translateY(-5px); } }
+@media (max-width: 600px) {
+  .ss-sleigh { width: 210px; top: 64%; }
+}
+@media (prefers-reduced-motion: reduce) { .ss-sky { display: none; } }
