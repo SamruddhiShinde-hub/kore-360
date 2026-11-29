@@ -6,7 +6,7 @@ import { hasConsent } from '../lib/consent.js';
 const SHOW_DELAY_MS = 8000;
 const OPEN_EVENT = 'kore-open-connect-popup';
 const CLARITY_PATH = '/education/clarity-call';
-const QUIET_PATHS = [/^\/christmas/, /^\/education\/(clarity-call|ebook|live-webinar)/, /^\/booking-confirmed/, /^\/events/, /^\/contact/];
+const QUIET_PATHS = [/^\/work/, /^\/about/, /^\/christmas/, /^\/education\/(clarity-call|ebook|live-webinar)/, /^\/booking-confirmed/, /^\/events/, /^\/contact/];
 
 // True when the very first page of this browser session is the Clarity Call
 // landing page — i.e. it's where ConnectPopup itself first mounts, since
