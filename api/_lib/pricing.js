@@ -13,7 +13,9 @@ export const CURRENCY = 'INR';
 
 // Regular prices — what a buyer pays with no offer applied.
 export const PRODUCTS = {
-  clarity: { name: 'Clarity Call', regularPaise: 149900 },
+  // Owner confirmed 29 Nov 2026: ₹1,999 is the Clarity Call's real price
+  // (charged with no offer, and again from 1 Jan 2027).
+  clarity: { name: 'Clarity Call', regularPaise: 199900 },
   ebook: { name: 'Behind the Field (E-book)', regularPaise: 9900 },
   webinar: { name: 'Live Webinar', regularPaise: 49900 },
 };
@@ -23,14 +25,18 @@ export const PRODUCTS = {
 // automatically to every eligible visitor while they're live; non-public
 // codes only apply when typed.
 //
-// XMAS500: went live 29 Nov 2026, runs through the end of 31 Dec 2026 IST
-// (endsAt is the exclusive boundary). Advent doors (1–24 Dec) are a separate
+// XMAS500: flat 50% off (₹1,999 → ₹999). Went live 29 Nov 2026, runs
+// through the end of 31 Dec 2026 IST (endsAt is the exclusive boundary).
+// The code name predates the 50% framing; it's kept because it's already
+// advertised. Advent doors (1–24 Dec) are a separate
 // clock — see src/components/Xmas.jsx — and don't affect the price.
 export const OFFERS = [
   {
     code: 'XMAS500',
     productId: 'clarity',
-    discountPaise: 50000,
+    // ₹1,000 off → exactly ₹999 (50% of ₹1,999 would be ₹999.50); shown
+    // as "flat 50% off".
+    discountPaise: 100000,
     startsAt: null,
     endsAt: '2027-01-01T00:00:00+05:30',
     public: true,
@@ -39,7 +45,9 @@ export const OFFERS = [
   {
     code: 'KRISH500',
     productId: 'clarity',
-    discountPaise: 50000,
+    // Keeps partner-code buyers at the same ₹999 they paid before the
+    // regular price moved to ₹1,999 (owner to confirm).
+    discountPaise: 100000,
     startsAt: null,
     endsAt: null,
     public: false,
@@ -99,6 +107,7 @@ export function quote({ productId, code, now = Date.now() }) {
     autoApplied: Boolean(offer && !typed),
     typedCode: normaliseCode(code) || null,
     typedStatus,
+    percentOff: offer ? Math.round((discountPaise / product.regularPaise) * 100) : 0,
     offerEndsAt: offer?.endsAt || null,
     offerLabel: offer?.label || null,
   };

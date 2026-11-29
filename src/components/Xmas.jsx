@@ -7,7 +7,7 @@ import { useQuote, formatINR } from '../lib/quote.js';
 import '../xmas.css';
 
 // ============================================================
-//  KORE 360 Christmas advent campaign: XMAS500 = ₹500 off the
+//  KORE 360 Christmas advent campaign: XMAS500 = flat 50% off the
 //  Clarity Call. Everything here hides itself after XMAS_ENDS_AT.
 // ============================================================
 
@@ -84,7 +84,7 @@ export function XmasRibbon() {
   if (!live) return null;
   return (
     <Link to="/christmas" className="xm-ribbon" onClick={() => track('xmas_ribbon_click')}>
-      <span>Christmas offer: <b>₹500 off</b> a 1:1 Clarity Call with code <b className="xm-ribbon-code">{XMAS_CODE}</b></span>
+      <span>Christmas offer: <b>flat 50% off</b> a 1:1 Clarity Call, now ₹999 · code <b className="xm-ribbon-code">{XMAS_CODE}</b></span>
       <span className="xm-ribbon-link" aria-hidden="true">Advent calendar →</span>
     </Link>
   );
@@ -159,7 +159,7 @@ export function AdventCalendar() {
             <h3 id="xm-dialog-title" className="xm-dialog-title">{door.title}</h3>
             <p className="xm-dialog-body">{door.body}</p>
             <div className="xm-dialog-offer">
-              <span>₹500 off a Clarity Call (₹1,499 → ₹999), valid till 31 Dec</span>
+              <span>Flat 50% off a Clarity Call (₹1,999 → ₹999), till 31 Dec</span>
               <CopyCode source={`door_${active}`} />
             </div>
             <Link to="/education/clarity-call" className="hx-btn hx-btn--primary xm-dialog-cta" onClick={() => track('xmas_door_cta', { door: active })}>Book a Clarity Call →</Link>
@@ -180,8 +180,8 @@ export function XmasPromo({ source, headingId = 'xm-promo-title', as: Heading = 
       <div className="xm-promo-inner">
         <div className="xm-promo-copy">
           <div className="xm-eyebrow">Advent calendar · 1–24 December</div>
-          <Heading id={headingId} className="xm-title">₹500 off a Clarity Call this Christmas</Heading>
-          <p className="xm-lede">One sports-career tip a day, for 24 days. And through 31 December, {XMAS_CODE} takes ₹500 off a 1:1 Clarity Call with Krish. It's applied automatically when you book.</p>
+          <Heading id={headingId} className="xm-title">Flat 50% off a Clarity Call this Christmas</Heading>
+          <p className="xm-lede">One sports-career tip a day, for 24 days. And through 31 December, {XMAS_CODE} takes a flat 50% off a 1:1 Clarity Call with Krish. It's applied automatically when you book.</p>
           <XmasPrice />
           <div className="xm-actions">
             <Link to="/education/clarity-call#choose-time" className="hx-btn hx-btn--primary" onClick={() => track('xmas_promo_cta', { source })}>Choose a time →</Link>
@@ -201,6 +201,7 @@ function XmasPrice() {
     <div className="xm-price">
       <span className="xm-price-now">{formatINR(quote.totalPaise)}</span>
       <span className="xm-price-was">{formatINR(quote.regularPaise)}</span>
+      <span className="xm-price-off">Flat {quote.percentOff}% off</span>
     </div>
   );
 }
@@ -211,7 +212,7 @@ export function XmasStrip({ onApply }) {
   if (!live) return null;
   return (
     <div className="xm-strip">
-      <span>Christmas offer: use <b>{XMAS_CODE}</b> for ₹500 off (₹1,499 → ₹999).</span>
+      <span>Christmas offer: flat 50% off with <b>{XMAS_CODE}</b> (₹1,999 → ₹999).</span>
       {onApply ? (
         <button type="button" className="xm-strip-btn" onClick={onApply}>Apply</button>
       ) : (

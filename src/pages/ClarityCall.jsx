@@ -35,11 +35,11 @@ export function ClarityPrice({ compact = false }) {
       <div className="cc-price-row">
         <span className="cc-price-now">{formatINR(quote.totalPaise)}</span>
         {discounted && <span className="cc-price-was">normally {formatINR(quote.regularPaise)}</span>}
-        {discounted && <span className="cc-price-save">save {formatINR(quote.discountPaise)}</span>}
+        {discounted && <span className="cc-price-save">Flat {quote.percentOff}% off</span>}
       </div>
       {discounted && (
         <p className="cc-price-note" aria-live="polite">
-          {verified ? <><strong>{quote.appliedCode} applied</strong> automatically</> : 'Checking the Christmas offer…'}
+          {verified ? <><strong>{quote.appliedCode} applied</strong> automatically · you save {formatINR(quote.discountPaise)}</> : 'Checking the Christmas offer…'}
           {quote.offerEndsAt && <> · offer ends {formatOfferEnd(quote.offerEndsAt)}</>}
         </p>
       )}

@@ -273,7 +273,7 @@ export default function BookingModal({ sessionId, sessionName, initialSlot, onCl
           <p className="bk-status" aria-live="polite">
             {!verified && !quoteError && 'Confirming the price…'}
             {!verified && quoteError && 'We couldn\'t confirm the price. Check your connection; it will retry when you edit a field.'}
-            {verified && quote.discountPaise > 0 && `${quote.appliedCode} applied · You save ${formatINR(quote.discountPaise)}${quote.offerEndsAt ? ` · until ${formatOfferEnd(quote.offerEndsAt)}` : ''}`}
+            {verified && quote.discountPaise > 0 && `${quote.appliedCode} applied · Flat ${quote.percentOff}% off · You save ${formatINR(quote.discountPaise)}${quote.offerEndsAt ? ` · until ${formatOfferEnd(quote.offerEndsAt)}` : ''}`}
           </p>
         </dl>
 

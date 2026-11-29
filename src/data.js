@@ -63,6 +63,7 @@ export function getClarityPricing(couponCode, now = Date.now()) {
     originalPrice: q.discountPaise ? formatINR(q.regularPaise) : null,
     promoActive: q.discountPaise > 0,
     saving: q.discountPaise ? formatINR(q.discountPaise) : null,
+    percentOff: q.percentOff,
     appliedCode: q.appliedCode,
     couponValid: q.typedStatus === 'valid',
     quote: q,

@@ -109,3 +109,4 @@
 .xm-copyline .xm-code-text { font-size: 14px; padding: 0 12px; }
 .xm-copyline .xm-code-action { padding: 0 10px; }
 .xm-code, .xm-actions a { touch-action: manipulation; }
+.xm-price-off { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: var(--kore-orange); padding: 4px 9px; border-radius: 4px; }
