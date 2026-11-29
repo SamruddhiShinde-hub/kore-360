@@ -92,8 +92,6 @@ function HomeHero({ onEnquire }) {
           <WhatsAppCta source="home_hero" text="Hi KORE 360, I'm planning an event and would like to discuss it." />
           <button type="button" className="hx-btn hx-btn--ghost" onClick={() => onEnquire(undefined, 'home_hero')} aria-haspopup="dialog">Tell Us About Your Event <Arrow /></button>
         </div>
-        {/* Secondary route for career-seekers, kept visually below the event actions. */}
-        <Link to="/education" className="hx-careers-link" onClick={() => track('select_content', { content_type: 'cta', item_id: 'education', placement: 'home_hero' })}>Looking for a career in sport? Explore sports careers →</Link>
       </div>
     </section>
   );

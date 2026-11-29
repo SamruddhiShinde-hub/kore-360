@@ -265,14 +265,9 @@ function Founder() {
           <p className="ab-founder-pull">That thinking became the foundation of KORE 360.</p>
           <div className="ab-label">The company today</div>
           <p className="hx-body">Through KORE 360, Krish works with organisers, brands and sporting properties on structured, execution-led events, and shares practical career guidance through KORE 360 Education.</p>
-          {/* Two next steps first; Instagram stays as a secondary link. */}
-          <div className="ab-next">
-            <Link to="/education/clarity-call" className="hx-btn hx-btn--primary" onClick={() => track('select_content', { content_type: 'cta', item_id: 'clarity_call', placement: 'about_founder' })}>Get career guidance from Krish</Link>
-            <Link to="/events" className="hx-btn hx-btn--ghost ab-next-ghost" onClick={() => track('select_content', { content_type: 'cta', item_id: 'events', placement: 'about_founder' })}>Plan an event with KORE 360</Link>
-          </div>
           <div className="ab-founder-links">
             <Link to="/work?category=experience" className="hx-link">See Krish&apos;s experience <Arrow /></Link>
-            <a href={LINKS.krishInstagram} target="_blank" rel="noreferrer" className="hx-link ab-ig-secondary">Follow Krish on Instagram <Arrow /></a>
+            <a href={LINKS.krishInstagram} target="_blank" rel="noreferrer" className="hx-link">Follow Krish on Instagram <Arrow /></a>
           </div>
         </Reveal>
       </div>

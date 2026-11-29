@@ -13,7 +13,7 @@ const glance = (id) => LEAGUE_COMPARISON.filter((r) => ['Role', 'Implementation'
 // folders, and the enquiry CTA in the panel is separate from the folders.
 export default function PackageFolders() {
   const [activeId, setActiveId] = useState(LEAGUE_ENGAGEMENTS[0].id);
-  const [enquiry, setEnquiry] = useState({ open: false, support: undefined, project: undefined });
+  const [enquiry, setEnquiry] = useState({ open: false, support: undefined });
   const tabs = useRef({});
 
   const select = (id, focus = false) => {
@@ -31,7 +31,7 @@ export default function PackageFolders() {
   };
 
   const enquire = (m) => {
-    setEnquiry({ open: true, support: m.enquirySupport, project: `Package of interest: ${m.name} (${m.descriptor})` });
+    setEnquiry({ open: true, support: m.enquirySupport });
     track('league_enquiry_opened', { lead_type: 'league_management', source: 'events_package', item_id: m.id });
   };
   const closeEnquiry = useCallback(() => setEnquiry((e) => ({ ...e, open: false })), []);
@@ -43,10 +43,6 @@ export default function PackageFolders() {
           <h2 id="pk-heading" className="league-h2">Choose Your Level of Support</h2>
           <p className="league-lede">Three ways to work with KORE 360 on a league, from the plan your team runs to a long-term operating partnership. Every engagement is scoped to the brief.</p>
         </Reveal>
-        <figure className="pk-photo">
-          <img src="/about/teamwork.webp" alt="The Entertainers Cricket League operations crew celebrating together on the outfield of an indoor arena" width="1200" height="799" loading="lazy" decoding="async" />
-          <figcaption>Entertainers Cricket League, match-day operations crew. Krish's role there: Cricket Operations Manager (his own role, before KORE 360's league packages).</figcaption>
-        </figure>
 
         <div className="pk-tabs" role="tablist" aria-label="League support levels">
           {LEAGUE_ENGAGEMENTS.map((m, i) => {
@@ -110,7 +106,7 @@ export default function PackageFolders() {
           Every engagement is tailored to the scope, locations, event days, duration, team deployment and operational complexity. The level of KORE 360 involvement is determined by the agreed scope of work; third-party, production, travel, accommodation, venue and statutory costs are scoped separately during the proposal process.
         </p>
       </div>
-      <LeagueEnquiryModal open={enquiry.open} onClose={closeEnquiry} initialSupport={enquiry.support} initialProject={enquiry.project} />
+      <LeagueEnquiryModal open={enquiry.open} onClose={closeEnquiry} initialSupport={enquiry.support} />
     </section>
   );
 }

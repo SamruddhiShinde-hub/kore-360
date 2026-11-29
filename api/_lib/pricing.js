@@ -15,7 +15,8 @@ export const CURRENCY = 'INR';
 export const PRODUCTS = {
   // Owner confirmed 29 Nov 2026: ₹1,999 is the Clarity Call's real price
   // (charged with no offer, and again from 1 Jan 2027).
-  clarity: { name: 'Clarity Call', regularPaise: 199900 },
+  // ₹1,499 = what the site's Clarity Call UI shows (₹1,999 struck through).
+  clarity: { name: 'Clarity Call', regularPaise: 149900 },
   ebook: { name: 'Behind the Field (E-book)', regularPaise: 9900 },
   webinar: { name: 'Live Webinar', regularPaise: 49900 },
 };
@@ -36,10 +37,12 @@ export const OFFERS = [
     productId: 'clarity',
     // ₹1,000 off → exactly ₹999 (50% of ₹1,999 would be ₹999.50); shown
     // as "flat 50% off".
-    discountPaise: 100000,
+    discountPaise: 50000,
     startsAt: null,
     endsAt: '2027-01-01T00:00:00+05:30',
-    public: true,
+    // Manual only: works when typed into the checkout coupon field, never
+    // applied automatically and never advertised in the UI.
+    public: false,
     label: 'Christmas offer',
   },
   {
@@ -47,7 +50,7 @@ export const OFFERS = [
     productId: 'clarity',
     // Keeps partner-code buyers at the same ₹999 they paid before the
     // regular price moved to ₹1,999 (owner to confirm).
-    discountPaise: 100000,
+    discountPaise: 50000,
     startsAt: null,
     endsAt: null,
     public: false,

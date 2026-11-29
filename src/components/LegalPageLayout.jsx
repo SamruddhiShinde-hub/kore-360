@@ -1,4 +1,4 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import PageMeta from './PageMeta.jsx';
 import { POLICY_LAST_UPDATED, POLICY_STATUS, POLICY_LINKS, BUSINESS } from '../legal/config.js';
 
@@ -7,10 +7,6 @@ import { POLICY_LAST_UPDATED, POLICY_STATUS, POLICY_LINKS, BUSINESS } from '../l
 // optional table of contents, and the same contact + related-policy footer.
 // `sections` is [{ id, title, body }]; body is JSX.
 export default function LegalPageLayout({ title, description, path, eyebrow = 'LEGAL', intro, sections, children, showToc = true, isPolicy = true }) {
-  const navigate = useNavigate();
-  // Checkout opens policies in a new tab (no history): offer "close tab"
-  // wording there; otherwise a normal Back.
-  const openedFromCheckout = typeof window !== 'undefined' && window.history.length <= 1;
   return (
     <div className="lg">
       <PageMeta title={title} description={description} path={path} />
@@ -46,22 +42,12 @@ export default function LegalPageLayout({ title, description, path, eyebrow = 'L
 
         {sections?.map((s) => (
           <section key={s.id} id={s.id} className="lg-section" aria-labelledby={`${s.id}-h`}>
-            <h2 id={`${s.id}-h`}>
-              {s.title}
-              <a href={`#${s.id}`} className="lg-anchor" aria-label={`Link to section: ${s.title}`}>#</a>
-            </h2>
+            <h2 id={`${s.id}-h`}>{s.title}</h2>
             {s.body}
           </section>
         ))}
 
         {children}
-
-        <nav className="lg-return" aria-label="Page navigation">
-          <a href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0 }); }}>Back to top ↑</a>
-          {openedFromCheckout
-            ? <span>Came from checkout? Close this tab to return to your booking. Nothing you typed there is lost.</span>
-            : <button type="button" className="lg-linkbtn" onClick={() => navigate(-1)}>← Back to previous page</button>}
-        </nav>
 
         <aside className="lg-foot" aria-label="Contact and related policies">
           <div>

@@ -1,12 +1,10 @@
-import { Fragment, useCallback, useState } from 'react';
+import { Fragment } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import Reveal from '../../components/Reveal.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
 import PageMeta from '../../components/PageMeta.jsx';
 import { BLOG_POSTS } from '../../blogData.js';
 import { ARTICLES } from './articles.js';
-import EventEnquiryModal from '../../components/EventEnquiryModal.jsx';
-import { track } from '../../lib/analytics.js';
 
 // Renders the data-driven posts in articles.js at /blogs/:slug, styled to
 // match the hand-written posts beside it. Unknown slugs go back to /blogs.
@@ -44,41 +42,17 @@ const ctaBox = { marginTop: '52px', background: 'rgba(var(--border-rgb),0.035)',
 const btn = { display: 'inline-flex', alignItems: 'center', fontSize: '16px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', padding: '15px 26px', borderRadius: '8px', textDecoration: 'none' };
 const btnGhost = { ...btn, background: 'transparent', color: 'var(--text)', border: '1px solid rgba(var(--border-rgb),0.3)' };
 
-// One leading CTA per article, by reader intent:
-//  - career exploration → the e-book (self-serve), call as a text link
-//  - a personal college/course decision → the 1:1 call, e-book as a text link
-//  - event planning → an event brief (opens the enquiry form directly)
-const PERSONAL_DECISION = ['sports-management-colleges-india', 'sports-management-courses-vs-experience'];
-
-function Cta({ kind, slug, title }) {
-  const [briefOpen, setBriefOpen] = useState(false);
-  const closeBrief = useCallback(() => setBriefOpen(false), []);
-  const ctaTrack = (item) => track('select_content', { content_type: 'cta', item_id: item, placement: `article_end:${slug}` });
-
+function Cta({ kind }) {
   if (kind === 'careers') {
-    const personal = PERSONAL_DECISION.includes(slug);
     return (
       <Reveal style={ctaBox}>
-        <p style={{ fontWeight: 900, letterSpacing: '-0.01em', lineHeight: 1.25, fontSize: 'clamp(22px,3vw,30px)', margin: '0 0 18px' }}>
-          {personal ? 'Talk your decision through with Krish.' : 'Find your route into sport.'}
-        </p>
+        <p style={{ fontWeight: 900, letterSpacing: '-0.01em', lineHeight: 1.25, fontSize: 'clamp(22px,3vw,30px)', margin: '0 0 18px' }}>Find your route into sport.</p>
         <p style={{ fontSize: '15.5px', lineHeight: 1.65, color: 'var(--text-muted)', maxWidth: '560px', margin: '0 auto 28px' }}>
-          {personal
-            ? 'A 30-minute 1:1 Clarity Call on Google Meet: your background, the options you\'re weighing, and what to do first.'
-            : 'Behind the Field maps the nine departments, entry pay and the four ways in. Read it online for ₹99.'}
+          Start with the Behind the Field e-book, or book a 1:1 clarity call to discuss your background and possible next steps.
         </p>
-        <div style={{ display: 'flex', gap: '18px', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
-          {personal ? (
-            <>
-              <Link to="/education/clarity-call#choose-time" className="btn-accent" style={btn} onClick={() => ctaTrack('clarity_call')}>Choose a time →</Link>
-              <Link to="/education/ebook" className="ar-textlink" onClick={() => ctaTrack('ebook')}>Or start with the ₹99 e-book</Link>
-            </>
-          ) : (
-            <>
-              <Link to="/education/ebook" className="btn-accent" style={btn} onClick={() => ctaTrack('ebook')}>Read Behind the Field · ₹99 →</Link>
-              <Link to="/education/clarity-call" className="ar-textlink" onClick={() => ctaTrack('clarity_call')}>Prefer a 1:1 call?</Link>
-            </>
-          )}
+        <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <Link to="/education/ebook" className="btn-accent" style={btn}>Get the e-book →</Link>
+          <Link to="/education/clarity-call" style={btnGhost}>Book a clarity call</Link>
         </div>
         <p style={{ fontSize: '12.5px', color: 'var(--text-faint)', margin: '22px 0 0' }}>
           These are educational guidance products. They do not guarantee admissions, internships, jobs or placement.
@@ -92,14 +66,10 @@ function Cta({ kind, slug, title }) {
       <p style={{ fontSize: '15.5px', lineHeight: 1.65, color: 'var(--text-muted)', maxWidth: '560px', margin: '0 auto 28px' }}>
         Share your location, tentative dates, participant count and format with KORE 360, and we'll look at the scope with you.
       </p>
-      <div style={{ display: 'flex', gap: '18px', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap' }}>
-        <button type="button" className="btn-accent" style={{ ...btn, border: 'none', cursor: 'pointer', fontFamily: 'inherit' }} aria-haspopup="dialog"
-          onClick={() => { setBriefOpen(true); track('event_enquiry_opened', { lead_type: 'event', source: `article:${slug}` }); }}>
-          Tell us about your event →
-        </button>
-        <Link to="/events" className="ar-textlink" onClick={() => ctaTrack('events')}>Explore KORE 360 Events</Link>
+      <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
+        <Link to="/contact" className="btn-accent" style={btn}>Tell us about your event →</Link>
+        <Link to="/events" style={btnGhost}>Explore KORE 360 Events</Link>
       </div>
-      <EventEnquiryModal open={briefOpen} onClose={closeBrief} initialProject={`Found you via the article: ${title}`} />
     </Reveal>
   );
 }
@@ -166,7 +136,7 @@ export default function Article() {
 
         <div>{renderBody(article.body)}</div>
 
-        <Cta kind={article.kind} slug={slug} title={article.title} />
+        <Cta kind={article.kind} />
 
         {related.length > 0 && (
           <nav aria-label="Related articles" style={{ marginTop: '44px' }}>

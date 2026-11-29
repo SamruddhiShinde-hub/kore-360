@@ -6,7 +6,6 @@ import { hasConsent } from '../lib/consent.js';
 const SHOW_DELAY_MS = 8000;
 const OPEN_EVENT = 'kore-open-connect-popup';
 const CLARITY_PATH = '/education/clarity-call';
-const QUIET_PATHS = [/^\/christmas/, /^\/education\/(clarity-call|ebook|live-webinar)/, /^\/booking-confirmed/, /^\/events/, /^\/contact/];
 
 // True when the very first page of this browser session is the Clarity Call
 // landing page — i.e. it's where ConnectPopup itself first mounts, since
@@ -64,14 +63,7 @@ export default function ConnectPopup() {
     if (alreadyHandled) return;
     if (isDirectClarityLanding()) return;
 
-    // The ambient popup never interrupts a purchase or enquiry: skip it on
-    // checkout/campaign/B2B paths, and if any dialog is already open when
-    // the timer fires (booking details, event enquiry, door tip).
-    const timer = setTimeout(() => {
-      if (QUIET_PATHS.some((re) => re.test(window.location.pathname))) return;
-      if (document.querySelector('[aria-modal="true"]')) return;
-      setVisible(true);
-    }, SHOW_DELAY_MS);
+    const timer = setTimeout(() => setVisible(true), SHOW_DELAY_MS);
     return () => clearTimeout(timer);
   }, []);
 

@@ -35,7 +35,7 @@ const FIELD_ORDER = ['fullName', 'email', 'phone', 'eventType', 'stage', 'suppor
 // `initialSupport` (optional) pre-selects "What support are you looking
 // for?" — e.g. from a package's CTA on /events. It replaces an earlier
 // pre-fill but never a choice the visitor made themselves.
-export default function LeagueEnquiryModal({ open, onClose, initialSupport, initialProject }) {
+export default function LeagueEnquiryModal({ open, onClose, initialSupport }) {
   const uid = useId();
   const panelRef = useRef(null);
   const submittingRef = useRef(false);
@@ -58,14 +58,6 @@ export default function LeagueEnquiryModal({ open, onClose, initialSupport, init
       return { ...v, support: initialSupport };
     });
   }, [open, initialSupport]);
-
-  // `initialProject` (optional) starts the brief with the package the
-  // visitor came from, e.g. "Package of interest: CORE (Plan & Prepare)".
-  // Only fills an empty brief; never overwrites what they wrote.
-  useEffect(() => {
-    if (!open || !initialProject) return;
-    setValues((v) => (v.project.trim() ? v : { ...v, project: `${initialProject}\n` }));
-  }, [open, initialProject]);
 
   // Scroll lock + focus management + keyboard handling while open.
   useEffect(() => {

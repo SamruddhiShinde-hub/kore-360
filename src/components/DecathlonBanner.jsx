@@ -14,12 +14,9 @@ export default function DecathlonBanner() {
           Through our tie-up with Decathlon, we're sourcing candidates directly for their open roles. Fill out the recruitment form to be considered, and it goes straight to Decathlon's hiring team via KORE 360.
         </p>
       </div>
-      <a href={LINKS.decathlonForm} target="_blank" rel="noreferrer" className="btn-accent" aria-label="Apply to Decathlon (free, opens Decathlon's recruitment form in a new tab)" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', fontSize: '15px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', padding: '14px 24px', borderRadius: '8px' }}>
-        Apply to Decathlon <span aria-hidden="true">↗</span>
+      <a href={LINKS.decathlonForm} target="_blank" rel="noreferrer" className="btn-accent" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', fontSize: '15px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', padding: '14px 24px', borderRadius: '8px' }}>
+        Apply to Decathlon →
       </a>
-      <p className="tl-ext-note" style={{ flexBasis: '100%', margin: 0 }}>
-        Free to apply · external Google Form. Whether the drive is still open is shown on the form itself; if it's closed, the form says so.
-      </p>
     </Reveal>
   );
 }

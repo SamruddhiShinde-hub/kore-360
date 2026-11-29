@@ -1,6 +1,7 @@
 import { useEffect, Suspense, lazy } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ACCENT } from './data.js';
+import { trackPageView, captureFbclid } from './lib/metaPixel.js';
 import Nav from './components/Nav.jsx';
 import Footer from './components/Footer.jsx';
 import ScrollToTop from './components/ScrollToTop.jsx';
@@ -8,7 +9,6 @@ import SmoothScroll from './components/SmoothScroll.jsx';
 import FloatingActions from './components/FloatingActions.jsx';
 import ConnectPopup from './components/ConnectPopup.jsx';
 import CookieConsent from './components/CookieConsent.jsx';
-import { trackPageView, captureFbclid } from './lib/metaPixel.js';
 import Home from './pages/Home.jsx';
 
 const About = lazy(() => import('./pages/About.jsx'));
@@ -23,7 +23,6 @@ const ClarityCall = lazy(() => import('./pages/ClarityCall.jsx'));
 const Ebook = lazy(() => import('./pages/Ebook.jsx'));
 const EbookReader = lazy(() => import('./pages/EbookReader.jsx'));
 const Blog = lazy(() => import('./pages/Blog.jsx'));
-const Christmas = lazy(() => import('./pages/Christmas.jsx'));
 const CollegeGuidanceThankYou = lazy(() => import('./pages/CollegeGuidanceThankYou.jsx'));
 const legal = (name) => lazy(() => import('./pages/legal/Policies.jsx').then((m) => ({ default: m[name] })));
 const support = (name) => lazy(() => import('./pages/legal/Support.jsx').then((m) => ({ default: m[name] })));
@@ -93,8 +92,6 @@ export default function App() {
             <Route path="/grievance-redressal" element={<Grievance />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/education/qa-call" element={<Navigate to="/education" replace />} />
-            <Route path="/christmas" element={<Christmas />} />
-            <Route path="/advent" element={<Navigate to="/christmas" replace />} />
             <Route path="/blogs" element={<Blog />} />
             <Route path="/blogs/what-happens-on-match-day" element={<WhatHappensOnMatchDay />} />
             <Route path="/blogs/event-budget-planning-where-the-money-goes" element={<EventBudgetPlanning />} />

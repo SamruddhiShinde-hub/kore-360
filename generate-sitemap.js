@@ -25,7 +25,6 @@ const STATIC_PAGES = [
   { path: '/blogs', priority: '0.7' },
   { path: '/contact', priority: '0.5' },
   { path: '/education/faq', priority: '0.5' },
-  { path: '/christmas', priority: '0.7' },
   { path: '/privacy-policy', priority: '0.3' },
   { path: '/terms-and-conditions', priority: '0.3' },
   { path: '/refund-policy', priority: '0.3' },

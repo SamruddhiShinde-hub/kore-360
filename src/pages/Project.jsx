@@ -4,7 +4,6 @@ import PageMeta from '../components/PageMeta.jsx';
 import Reveal from '../components/Reveal.jsx';
 import Gallery, { Media } from '../components/Gallery.jsx';
 import EventEnquiryModal from '../components/EventEnquiryModal.jsx';
-import LeagueEnquiryModal from '../components/LeagueEnquiryModal.jsx';
 import { ProjectCard } from '../components/ProjectCard.jsx';
 import { VISIBLE_PROJECTS, categoryById, findProject, formatProjectDate, isDraft, isFounderWork, orderedGallery } from '../workContent.js';
 import { track } from '../lib/analytics.js';
@@ -34,8 +33,6 @@ export default function Project() {
   const { slug } = useParams();
   const p = findProject(slug);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
-  const [leagueOpen, setLeagueOpen] = useState(false);
-  const closeLeague = useCallback(() => setLeagueOpen(false), []);
   const closeEnquiry = useCallback(() => setEnquiryOpen(false), []);
 
   if (!p) return <Navigate to="/work" replace />;
@@ -107,10 +104,6 @@ export default function Project() {
                 </li>
               ))}
             </ol>
-            <div className="wk-role-cta">
-              <p>Planning a league like {p.title}? KORE 360 now delivers league operations as a company.</p>
-              <button type="button" className="hx-btn hx-btn--primary" aria-haspopup="dialog" onClick={() => { setLeagueOpen(true); track('league_enquiry_opened', { lead_type: 'league_management', source: 'founder_profile', item_id: p.slug }); }}>Tell us about your league</button>
-            </div>
           </section>
         )}
 
@@ -159,8 +152,6 @@ export default function Project() {
       )}
 
       <EventEnquiryModal open={enquiryOpen} onClose={closeEnquiry} initialService={primary?.service} initialProject={`Similar to: ${p.title}`} />
-
-      <LeagueEnquiryModal open={leagueOpen} onClose={closeLeague} initialProject={`Similar to: ${p.title}`} />
     </article>
   );
 }
