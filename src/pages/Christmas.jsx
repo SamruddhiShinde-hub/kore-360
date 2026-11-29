@@ -9,8 +9,8 @@ export default function Christmas() {
         description="Open a new sports-career tip every day, 1 to 24 December, and get ₹500 off a 1:1 Clarity Call with Krish Lalwani using code XMAS500."
         path="/christmas"
       />
-      <div className="xm-page-hero" style={{ background: '#07020A' }}>
-        <XmasPromo source="christmas_page" headingId="xm-page-title" />
+      <div className="xm-page-hero">
+        <XmasPromo source="christmas_page" headingId="xm-page-title" as="h1" />
       </div>
     </>
   );

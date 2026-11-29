@@ -8,7 +8,6 @@ import SmoothScroll from './components/SmoothScroll.jsx';
 import FloatingActions from './components/FloatingActions.jsx';
 import ConnectPopup from './components/ConnectPopup.jsx';
 import CookieConsent from './components/CookieConsent.jsx';
-import { XmasGiftFab } from './components/Xmas.jsx';
 import Home from './pages/Home.jsx';
 
 const About = lazy(() => import('./pages/About.jsx'));
@@ -109,7 +108,6 @@ export default function App() {
       </main>
       {!isStandalone && <Footer />}
       {!isStandalone && <FloatingActions />}
-      {!isStandalone && !['/christmas', '/education/clarity-call'].includes(pathname.replace(/\/+$/, '')) && <XmasGiftFab />}
       {!isStandalone && <ConnectPopup />}
       {/* Mounted on every route (incl. the reader, which just hides the
           banner) so Cookie Settings can always reopen preferences. */}
