@@ -10,9 +10,15 @@ export default function DecathlonBanner() {
       <div style={{ maxWidth: '620px', marginTop: '10px' }}>
         <div style={{ fontSize: '11px', letterSpacing: '0.12em', color: 'var(--kore-orange-text)', marginBottom: '10px' }}>PARTNER OPPORTUNITY</div>
         <div style={{ fontWeight: 800, fontSize: '26px', letterSpacing: '-0.01em', marginBottom: '10px' }}>Decathlon is hiring, apply through KORE 360</div>
-        <p style={{ fontSize: '15px', lineHeight: 1.55, color: 'var(--text-muted)', margin: 0, textAlign: 'justify' }}>
+        <p style={{ fontSize: '15px', lineHeight: 1.55, color: 'var(--text-muted)', margin: 0 }}>
           Through our tie-up with Decathlon, we're sourcing candidates directly for their open roles. Fill out the recruitment form to be considered, and it goes straight to Decathlon's hiring team via KORE 360.
         </p>
+        <dl className="tl-drive">
+          <div><dt>Hiring organisation</dt><dd>Decathlon (partner). Decathlon decides who is hired.</dd></div>
+          <div><dt>KORE 360's role</dt><dd>Sourcing candidates and passing applications to Decathlon's hiring team</dd></div>
+          <div><dt>Roles, eligibility, location</dt><dd>As listed on the recruitment form</dd></div>
+          <div><dt>Status</dt><dd>Shown on the form; a closed form says so</dd></div>
+        </dl>
       </div>
       <a href={LINKS.decathlonForm} target="_blank" rel="noreferrer" className="btn-accent" aria-label="Apply to Decathlon (free, opens Decathlon's recruitment form in a new tab)" style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', fontSize: '15px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', padding: '14px 24px', borderRadius: '8px' }}>
         Apply to Decathlon <span aria-hidden="true">↗</span>

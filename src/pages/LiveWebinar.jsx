@@ -91,6 +91,13 @@ export default function LiveWebinar() {
               Behind the Field with Krish Lalwani
             </h1>
             <p style={{ fontSize: '17px', lineHeight: 1.6, color: 'rgba(255,255,255,0.75)', maxWidth: '560px', margin: 0, textAlign: 'justify' }}>{WEBINAR.desc}</p>
+            {/* Status and availability first: what it was, who, how long, and what to do instead. */}
+            <p className="wb-status" role="status">
+              <strong>{WEBINAR.soldOut ? 'Sold out' : 'Seats available'}</strong> · {WEBINAR.eventDate}, {WEBINAR.eventTime} · 60 minutes, live with Krish Lalwani
+            </p>
+            {WEBINAR.soldOut && (
+              <p className="wb-status-next">Continue with <Link to="/education/ebook">the ₹99 e-book</Link> or <Link to="/education/clarity-call#choose-time">a 1:1 Clarity Call</Link>.</p>
+            )}
           </Reveal>
           <Reveal delay={1} style={{ borderRadius: '16px 16px 0 0', overflow: 'hidden', aspectRatio: '4/3' }}>
             <img src={IMAGES.events} alt="On-ground coordination pitch-side at a live cricket event" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />

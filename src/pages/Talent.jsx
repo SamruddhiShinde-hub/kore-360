@@ -27,6 +27,16 @@ function BriefcaseIcon() {
 
 const ICONS = [CapIcon, BriefcaseIcon];
 
+// Path links scroll to their section and move focus to its heading.
+function goTo(e, headingId) {
+  const h = document.getElementById(headingId);
+  if (!h) return;
+  e.preventDefault();
+  h.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  h.focus({ preventScroll: true });
+  history.replaceState(null, '', `#${h.closest('section')?.id || ''}`);
+}
+
 export default function Talent() {
   return (
     <>
@@ -45,15 +55,15 @@ export default function Talent() {
         actions={<WhatsAppCta source="talent_hero" text="Hi KORE 360, I'm interested in internships and jobs through KORE 360 Talent." />}
       />
       <nav className="tl-paths" aria-label="Talent routes">
-        <a href="#candidates" className="tl-path"><span className="tl-path-for">For candidates</span><span className="tl-path-name">Internships &amp; jobs</span></a>
-        <a href="#recruitment" className="tl-path"><span className="tl-path-for">For candidates</span><span className="tl-path-name">Live recruitment drives</span></a>
-        <Link to="/events#service-teams" className="tl-path"><span className="tl-path-for">For event organisers</span><span className="tl-path-name">Book athletes &amp; artists</span></Link>
+        <a href="#candidates" className="tl-path" onClick={(e) => goTo(e, 'tl-candidates')}><span className="tl-path-for">For candidates</span><span className="tl-path-name">Internships &amp; jobs</span><span className="tl-path-note">Free · external application forms</span></a>
+        <a href="#recruitment" className="tl-path" onClick={(e) => goTo(e, 'tl-recruitment')}><span className="tl-path-for">For candidates</span><span className="tl-path-name">Live recruitment drives</span><span className="tl-path-note">Partner hiring, sourced by KORE 360</span></a>
+        <Link to="/events#service-teams" className="tl-path"><span className="tl-path-for">For event organisers</span><span className="tl-path-name">Book athletes &amp; artists</span><span className="tl-path-note">Goes to the Events brief</span></Link>
       </nav>
 
       <section id="candidates" className="tl-section" aria-labelledby="tl-candidates">
         <div className="tl-head">
           <div className="hx-eyebrow">FOR CANDIDATES</div>
-          <h2 id="tl-candidates" className="league-h2">Internships &amp; jobs</h2>
+          <h2 id="tl-candidates" tabIndex={-1} className="league-h2">Internships &amp; jobs</h2>
           <p className="league-lede">Apply once and we match you to openings across teams, agencies, leagues and events. Internships are for getting your foot in; jobs are vetted full-time roles.</p>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: '20px', marginBottom: '20px' }}>
@@ -79,7 +89,7 @@ export default function Talent() {
       <section id="recruitment" className="tl-section" aria-labelledby="tl-recruitment">
         <div className="tl-head">
           <div className="hx-eyebrow">RECRUITMENT &amp; PARTNER OPPORTUNITIES</div>
-          <h2 id="tl-recruitment" className="league-h2">Live recruitment drives</h2>
+          <h2 id="tl-recruitment" tabIndex={-1} className="league-h2">Live recruitment drives</h2>
           <p className="league-lede">Roles we&apos;re sourcing for directly on behalf of partner brands. Applications go to the partner&apos;s hiring team through KORE 360.</p>
         </div>
         <DecathlonBanner />

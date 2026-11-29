@@ -1169,3 +1169,15 @@ a.xp-org:focus-visible { outline: 2px solid var(--kore-orange); outline-offset: 
   .lg-foot { grid-template-columns: 1fr; }
   .lg-anchor { opacity: 0.6; }
 }
+.wb-status { margin: 18px 0 0; font-size: 15px; color: rgba(255,255,255,0.85); }
+.wb-status strong { color: #fff; background: rgba(255,255,255,0.14); padding: 2px 8px; border-radius: 4px; }
+.wb-status-next { margin: 8px 0 0; font-size: 15px; color: rgba(255,255,255,0.8); }
+.wb-status-next a { color: #fff; text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+.tl-path-note { display: block; margin-top: 4px; font-size: 12.5px; opacity: 0.75; }
+.tl-drive { margin: 16px 0 0; display: grid; gap: 8px; }
+.tl-drive div { display: grid; grid-template-columns: 170px 1fr; gap: 12px; font-size: 14px; }
+.tl-drive dt { color: var(--text-muted); font-weight: 700; }
+.tl-drive dd { margin: 0; }
+@media (max-width: 600px) { .tl-drive div { grid-template-columns: 1fr; gap: 2px; } }
+h2[tabindex="-1"]:focus { outline: none; }
+h2[tabindex="-1"]:focus-visible { outline: 2px solid var(--kore-orange); outline-offset: 4px; }
