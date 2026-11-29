@@ -37,9 +37,9 @@ export const ACCENT = '#F05123';
 // ---- Pricing ----
 // All prices and offer codes come from api/_lib/pricing.js — the same module
 // the server charges with. Nothing here may hard-code a rupee amount for a
-// purchasable product. The values below are provisional (client clock); the
-// booking flow re-confirms with /api/checkout?action=quote before showing "applied".
-import { quote as priceQuote, OFFERS, formatINR, activePublicOffer } from '../api/_lib/pricing.js';
+// purchasable product. Redemption is manual: these helpers describe the
+// advertised code but never apply it.
+import { quote as priceQuote, OFFERS, formatINR, activeCampaignOffer } from '../api/_lib/pricing.js';
 
 // ---- Christmas advent campaign ----
 // Two separate clocks: the XMAS500 offer (OFFERS in pricing.js, live now
@@ -50,23 +50,26 @@ export const XMAS_STARTS_AT = '2026-12-01T00:00:00+05:30'; // advent door 1 (not
 export const XMAS_DOORS_END = '2026-12-25T00:00:00+05:30'; // door 24 closes; tips stay readable
 export const XMAS_ENDS_AT = XMAS_OFFER.endsAt;
 export function isXmasLive(now = Date.now()) {
-  return Boolean(activePublicOffer('clarity', now) && activePublicOffer('clarity', now).code === XMAS_CODE);
+  return activeCampaignOffer('clarity', now)?.code === XMAS_CODE;
 }
 
-// Display fields for a product, derived from the shared quote. `originalPrice`
-// is only set when a discount is actually applied, and is the real regular
-// price (never an unsubstantiated "list" price).
-export function getClarityPricing(couponCode, now = Date.now()) {
-  const q = priceQuote({ productId: 'clarity', code: couponCode, now });
+// Display fields for the Clarity Call. `price` is what the buyer pays with no
+// code (the regular price). `withCode*` describe the advertised campaign code
+// while it's live: "₹999 with XMAS500".
+export function getClarityPricing(now = Date.now()) {
+  const regular = priceQuote({ productId: 'clarity', now });
+  const campaign = activeCampaignOffer('clarity', now);
+  const withCode = campaign ? priceQuote({ productId: 'clarity', code: campaign.code, now }) : null;
   return {
-    price: formatINR(q.totalPaise),
-    originalPrice: q.discountPaise ? formatINR(q.regularPaise) : null,
-    promoActive: q.discountPaise > 0,
-    saving: q.discountPaise ? formatINR(q.discountPaise) : null,
-    percentOff: q.percentOff,
-    appliedCode: q.appliedCode,
-    couponValid: q.typedStatus === 'valid',
-    quote: q,
+    price: formatINR(regular.totalPaise),
+    regularPaise: regular.totalPaise,
+    campaignCode: campaign ? campaign.code : null,
+    withCodePrice: withCode ? formatINR(withCode.totalPaise) : null,
+    withCodePaise: withCode ? withCode.totalPaise : null,
+    withCodePercent: withCode ? withCode.percentOff : 0,
+    offerEndsAt: campaign ? campaign.endsAt : null,
+    originalPrice: null,
+    promoActive: false,
   };
 }
 

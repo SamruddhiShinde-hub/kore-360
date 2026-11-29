@@ -1,0 +1,84 @@
+/* ============================================================
+   KORE 360 revamp — design system
+   Charcoal masthead, warm ivory reading surfaces, existing KORE orange for
+   actions. Display: Lato 900 uppercase, tight tracking (no condensed face
+   ships with the project — owner may add one). Body: Lato 400.
+   12-column desktop grid, 1240px content max, 16–24px mobile gutters,
+   reading measure ~64ch.
+   ============================================================ */
+:root {
+  --rv-charcoal: #141414;
+  --rv-charcoal-2: #1d1d1d;
+  --rv-ivory: #F6F1E8;
+  --rv-ivory-2: #EFE8DC;
+  --rv-ink: #1b1b1b;
+  --rv-ink-2: #5d574f;
+  --rv-line: rgba(0,0,0,0.1);
+  --rv-accent: #F05123;
+  --rv-accent-ink: #C8431B; /* accent as text on ivory (AA) */
+  --rv-max: 1240px;
+  --rv-gutter: 32px;
+  --mh-h: 64px;
+}
+@media (max-width: 767px) { :root { --rv-gutter: 20px; --mh-h: 58px; } }
+
+html { scroll-padding-top: calc(var(--mh-h) + 24px); }
+
+/* ---- Masthead ---- */
+.mh { position: fixed; top: 0; left: 0; right: 0; z-index: 60; background: var(--rv-charcoal); color: #fff; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.mh-bar { max-width: var(--rv-max); margin: 0 auto; height: var(--mh-h); padding: 0 var(--rv-gutter); display: flex; align-items: center; gap: 32px; }
+.mh-logo { flex: none; display: flex; align-items: center; }
+.mh-logo img { height: 40px; width: auto; display: block; filter: brightness(0) invert(1); }
+.mh-links { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.mh-link { position: relative; padding: 10px 12px; font-size: 14.5px; font-weight: 700; letter-spacing: 0.02em; color: rgba(255,255,255,0.78); border-radius: 6px; }
+.mh-link:hover { color: #fff; }
+.mh-link.is-active { color: #fff; }
+.mh-link.is-active::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 4px; height: 2px; background: var(--rv-accent); border-radius: 2px; }
+.mh-link:focus-visible, .mh-cta:focus-visible, .mh-toggle:focus-visible, .mh-logo:focus-visible { outline: 2px solid var(--rv-accent); outline-offset: 2px; }
+.mh-cta { flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 8px; border: none; background: var(--rv-accent); color: #fff; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.mh-cta:hover { background: #ff6233; }
+.mh-toggle { display: none; margin-left: auto; width: 44px; height: 44px; align-items: center; justify-content: center; border: none; background: none; color: #fff; cursor: pointer; border-radius: 8px; }
+.mh-menu { position: fixed; inset: 0; z-index: 70; background: var(--rv-charcoal); display: flex; flex-direction: column; padding: 18px var(--rv-gutter) 28px; overflow-y: auto; }
+.mh-close { align-self: flex-end; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.3); background: none; color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.mh-close span { font-size: 22px; line-height: 1; }
+.mh-menu nav { display: flex; flex-direction: column; margin: 24px 0 28px; }
+.mh-mlink { padding: 14px 4px; font-size: 24px; font-weight: 800; color: rgba(255,255,255,0.85); border-bottom: 1px solid rgba(255,255,255,0.08); }
+.mh-mlink.is-active { color: #fff; box-shadow: inset 3px 0 0 var(--rv-accent); padding-left: 14px; }
+.mh-mlink:focus-visible, .mh-close:focus-visible { outline: 2px solid var(--rv-accent); outline-offset: 2px; }
+.mh-cta--menu { justify-content: center; min-height: 52px; font-size: 16px; }
+@media (max-width: 960px) {
+  .mh-links, .mh-bar > .mh-cta { display: none; }
+  .mh-toggle { display: inline-flex; }
+}
+/* The old in-hero logo/nav spacing assumed a 110px transparent nav; pages
+   keep their own top padding, which still clears the 64px bar. */
+
+/* ---- Shared section primitives ---- */
+.rv-wrap { max-width: var(--rv-max); margin: 0 auto; padding: 0 var(--rv-gutter); }
+.rv-ivory { background: var(--rv-ivory); color: var(--rv-ink); --text: var(--rv-ink); --text-muted: var(--rv-ink-2); --text-faint: #7a736a; --border-rgb: 0,0,0; --surface: #fff; --kore-orange-text: var(--rv-accent-ink); }
+.rv-charcoal { background: var(--rv-charcoal); color: #fff; --text: #fff; --text-muted: rgba(255,255,255,0.72); --text-faint: rgba(255,255,255,0.55); --border-rgb: 255,255,255; --surface: var(--rv-charcoal-2); --kore-orange-text: var(--rv-accent); }
+.rv-section { padding: 96px 0; }
+.rv-eyebrow { margin: 0 0 14px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; color: var(--kore-orange-text); }
+.rv-h1 { margin: 0 0 18px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; line-height: 0.96; font-size: clamp(36px, 5.6vw, 76px); }
+.rv-h2 { margin: 0 0 16px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.015em; line-height: 1; font-size: clamp(28px, 3.6vw, 46px); }
+.rv-h3 { margin: 0 0 8px; font-size: 20px; font-weight: 900; letter-spacing: -0.005em; }
+.rv-lede { margin: 0 0 24px; font-size: 18px; line-height: 1.6; color: var(--text-muted); max-width: 64ch; }
+.rv-body { font-size: 16.5px; line-height: 1.7; max-width: 66ch; }
+.rv-cap { margin: 10px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.rv-cap strong { color: var(--text); }
+.rv-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 24px; border-radius: 8px; font-family: inherit; font-size: 15.5px; font-weight: 800; border: 1px solid transparent; cursor: pointer; transition: background .15s, border-color .15s, color .15s; }
+.rv-btn--primary { background: var(--rv-accent); color: #fff; }
+.rv-btn--primary:hover { background: #ff6233; }
+.rv-btn--quiet { background: transparent; color: var(--text); border-color: rgba(var(--border-rgb),0.35); }
+.rv-btn--quiet:hover { border-color: var(--rv-accent); }
+.rv-btn:focus-visible, .rv-link:focus-visible { outline: 2px solid var(--rv-accent); outline-offset: 3px; }
+.rv-link { font-weight: 800; color: var(--kore-orange-text); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(200,67,27,0.35); }
+.rv-link:hover { text-decoration-color: currentColor; }
+.rv-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+.rv-grid12 { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+
+/* Scroll reveals: content is visible by default; .is-in only adds accent. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .rv-anim, .rv-anim * { transition: none !important; animation: none !important; }
+}

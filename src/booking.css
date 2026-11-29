@@ -103,3 +103,23 @@
 }
 
 .bc-body a { color: var(--kore-orange-text); text-decoration: underline; text-underline-offset: 2px; }
+
+/* Manual coupon field (above the total) */
+.bk-coupon { margin: 10px 0 8px; padding: 12px 0 2px; border-top: 1px dashed rgba(var(--border-rgb),0.18); }
+.bk-coupon-label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 6px; }
+.bk-coupon-row { position: relative; display: flex; gap: 8px; }
+.bk-coupon-row input { flex: 1; min-width: 0; font-family: inherit; font-size: 16px; padding: 11px 12px; border-radius: 8px; border: 1px solid rgba(var(--border-rgb),0.24); background: var(--surface); color: var(--text); text-transform: uppercase; letter-spacing: 0.06em; }
+.bk-coupon-row input[readonly] { border-color: #2f9e5b; }
+.bk-coupon-row input:focus-visible { outline: 2px solid var(--kore-orange); outline-offset: 1px; }
+.bk-coupon-btn { flex: none; min-width: 84px; min-height: 46px; font-family: inherit; font-size: 14.5px; font-weight: 800; border-radius: 8px; border: 1px solid var(--text); background: var(--text); color: var(--surface); cursor: pointer; }
+.bk-coupon-btn.is-remove { background: transparent; color: var(--text); border-color: rgba(var(--border-rgb),0.35); }
+.bk-coupon-btn:disabled { opacity: 0.6; cursor: default; }
+.bk-coupon-btn:focus-visible { outline: 2px solid var(--kore-orange); outline-offset: 2px; }
+.bk-coupon-msg { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--text-muted); min-height: 1.4em; }
+.bk-coupon-msg.is-ok { color: #2f9e5b; font-weight: 700; }
+.bk-coupon-msg.is-err { color: #e5484d; }
+:root[data-theme='light'] .bk-coupon-msg.is-err { color: #c62a2f; }
+/* One small star glint on successful manual redemption */
+.bk-glint { position: absolute; right: 96px; top: -8px; font-size: 16px; color: #f2c14e; pointer-events: none; animation: bk-glint 700ms ease-out 1 forwards; }
+@keyframes bk-glint { 0% { opacity: 0; transform: scale(0.4) rotate(0); } 40% { opacity: 1; transform: scale(1.2) rotate(30deg); } 100% { opacity: 0; transform: scale(0.8) rotate(60deg); } }
+@media (prefers-reduced-motion: reduce) { .bk-glint { display: none; } }

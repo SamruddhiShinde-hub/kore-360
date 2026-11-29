@@ -8,6 +8,7 @@ import SmoothScroll from './components/SmoothScroll.jsx';
 import FloatingActions from './components/FloatingActions.jsx';
 import ConnectPopup from './components/ConnectPopup.jsx';
 import CookieConsent from './components/CookieConsent.jsx';
+import GlobalEnquiry from './components/GlobalEnquiry.jsx';
 import Home from './pages/Home.jsx';
 
 const About = lazy(() => import('./pages/About.jsx'));
@@ -109,6 +110,7 @@ export default function App() {
       {!isStandalone && <Footer />}
       {!isStandalone && <FloatingActions />}
       {!isStandalone && <ConnectPopup />}
+      {!isStandalone && <GlobalEnquiry />}
       {/* Mounted on every route (incl. the reader, which just hides the
           banner) so Cookie Settings can always reopen preferences. */}
       <CookieConsent hideBanner={isStandalone} />

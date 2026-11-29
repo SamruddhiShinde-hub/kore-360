@@ -42,10 +42,19 @@ function hold(extra = {}) {
 
 beforeEach(() => { created.length = 0; cancelled.length = 0; linkStore = new Map(); });
 
-test('charges the server quote with an expiring link (₹999 during XMAS500)', async () => {
+test('no code → regular ₹1,999 link (server never defaults a coupon)', async () => {
   hold();
   const r = res();
-  await createPaymentLink({ method: 'POST', body: { holdId: 'h1', couponCode: '', expectedTotalPaise: 99900 } }, r);
+  await createPaymentLink({ method: 'POST', body: { holdId: 'h1', couponCode: '', expectedTotalPaise: 199900 } }, r);
+  assert.equal(r.code, 200, JSON.stringify(r.body));
+  assert.equal(created[0].amount, 199900);
+  assert.equal(created[0].notes.couponCode, '');
+});
+
+test('manually applied XMAS500 → ₹999 link with an expiry', async () => {
+  hold();
+  const r = res();
+  await createPaymentLink({ method: 'POST', body: { holdId: 'h1', couponCode: 'XMAS500', expectedTotalPaise: 99900 } }, r);
   assert.equal(r.code, 200, JSON.stringify(r.body));
   assert.equal(created[0].amount, 99900);
   const ttl = created[0].expire_by - Math.floor(Date.now() / 1000);
@@ -59,16 +68,16 @@ test('ignores a client-supplied lower price: mismatch → price_changed, no link
   await createPaymentLink({ method: 'POST', body: { holdId: 'h1', expectedTotalPaise: 100 } }, r);
   assert.equal(r.code, 409);
   assert.equal(r.body.code, 'price_changed');
-  assert.equal(r.body.quote.totalPaise, 99900);
+  assert.equal(r.body.quote.totalPaise, 199900);
   assert.equal(created.length, 0);
 });
 
 test('duplicate submit reuses the same unpaid link', async () => {
   hold();
   const r1 = res();
-  await createPaymentLink({ method: 'POST', body: { holdId: 'h1', expectedTotalPaise: 99900 } }, r1);
+  await createPaymentLink({ method: 'POST', body: { holdId: 'h1', couponCode: 'XMAS500', expectedTotalPaise: 99900 } }, r1);
   const r2 = res();
-  await createPaymentLink({ method: 'POST', body: { holdId: 'h1', expectedTotalPaise: 99900 } }, r2);
+  await createPaymentLink({ method: 'POST', body: { holdId: 'h1', couponCode: 'XMAS500', expectedTotalPaise: 99900 } }, r2);
   assert.equal(created.length, 1);
   assert.equal(r2.body.url, r1.body.url);
   assert.equal(r2.body.reused, true);
@@ -77,7 +86,7 @@ test('duplicate submit reuses the same unpaid link', async () => {
 test('a stale hold cannot get a new link (would outlive the slot block)', async () => {
   hold({ createdAt: new Date(Date.now() - 5 * 60 * 1000).toISOString() });
   const r = res();
-  await createPaymentLink({ method: 'POST', body: { holdId: 'h1', expectedTotalPaise: 99900 } }, r);
+  await createPaymentLink({ method: 'POST', body: { holdId: 'h1', expectedTotalPaise: 199900 } }, r);
   assert.equal(r.code, 409);
   assert.equal(r.body.code, 'hold_stale');
 });
