@@ -244,7 +244,7 @@ export default function LeagueEnquiryModal({ open, onClose, initialSupport, init
               Tell us about your league
             </h2>
             <p id={id('intro')} style={{ fontSize: '15px', lineHeight: 1.55, color: 'var(--text-muted)', margin: '0 0 26px' }}>
-              Share what you know so far, for example the city, number of teams and a tentative month. Unknown dates and budgets are fine.
+              Share a few details about your project and our team will take the conversation forward.
             </p>
 
             <form onSubmit={handleSubmit} noValidate className="league-form">

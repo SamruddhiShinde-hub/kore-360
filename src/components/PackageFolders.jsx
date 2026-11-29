@@ -70,19 +70,18 @@ export default function PackageFolders() {
 
         {LEAGUE_ENGAGEMENTS.map((m, i) => (
           <div key={m.id} id={`pk-panel-${m.id}`} role="tabpanel" aria-labelledby={`pk-tab-${m.id}`} tabIndex={0} hidden={activeId !== m.id} className="pk-panel" data-pos={i === 0 ? 'first' : i === LEAGUE_ENGAGEMENTS.length - 1 ? 'last' : 'mid'}>
-            <div className="pk-label">Who it fits</div>
             <p className="pk-panel-summary">{m.summary}</p>
             <div className="pk-body">
               <div className="pk-main">
                 <p className="pk-headline">{m.headline}</p>
                 <p className="pk-desc">{m.desc}</p>
-                <div className="pk-label">What you receive</div>
+                <div className="pk-label">{m.deliverablesLabel}</div>
                 <ul className="pk-list">
                   {m.deliverables.map((d) => <li key={d}>{d}</li>)}
                 </ul>
               </div>
               <div className="pk-side">
-                <div className="pk-label">What KORE 360 owns</div>
+                <div className="pk-label">At a glance</div>
                 <dl className="pk-glance">
                   {glance(m.id).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
                 </dl>

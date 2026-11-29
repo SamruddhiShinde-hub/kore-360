@@ -5,8 +5,8 @@ export default function Christmas() {
   return (
     <>
       <PageMeta
-        title="Christmas at KORE 360: ₹999 Clarity Call with XMAS500"
-        description="Which role in sport is right for you? Spend 30 minutes with Krish Lalwani. ₹999 with code XMAS500 (regular ₹1,999), entered at checkout until 31 December, plus 24 days of sports-career tips."
+        title="Christmas at KORE 360: flat 50% off a Clarity Call"
+        description="Find your way into sport this Christmas: a 30-minute Clarity Call with Krish Lalwani at flat 50% off (₹1,999 → ₹999) until 31 December, plus 24 days of sports-career tips."
         path="/christmas"
       />
       <XmasHero />

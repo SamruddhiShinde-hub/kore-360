@@ -38,7 +38,6 @@ export default function FloatingActions() {
         href={LINKS.whatsapp}
         target="_blank" rel="noreferrer"
         aria-label={`Message ${LINKS.phone} on WhatsApp`}
-        className="fab-wa"
         style={{ ...fabBase, right: '20px', background: '#25D366', color: '#FFFFFF' }}
       >
         <WhatsAppIcon />

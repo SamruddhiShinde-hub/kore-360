@@ -82,12 +82,6 @@ export default function mockApi() {
           return json(res, 200, { state: 'paid', productId: h.sessionId, totalPaise: h.amountPaise, slotStart: h.slotStart, fulfilment });
         }
 
-        if (p === 'submit-league-enquiry' || p === 'submit-connect-lead') {
-          const b = await readBody(req);
-          console.log('[mock] brief received', { form: b.form, eventType: b.eventType, services: b.services, project: b.project });
-          return json(res, 200, { success: true });
-        }
-
         return json(res, 501, { error: `mock: /api/${p} not implemented` });
       });
     },

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SESSIONS, discountPercent } from '../data.js';
+import Reveal from '../components/Reveal.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import { track, priceToNumber } from '../lib/analytics.js';
-import '../education.css';
+import heroCoverImg from '../assets/e-book-hero-image.png';
 import CheckoutConsent from '../components/CheckoutConsent.jsx';
 
 const EBOOK = SESSIONS.find((s) => s.sessionId === 'ebook');
@@ -24,28 +25,6 @@ const SAMPLE = {
   matchDay: 'On the ground from 5am before a single fan walks in. Every facility inspected, every camera point tested, every backup system verified before gates open.',
   start: 'Start broad: Venue Ops or Hospitality as an intern, then specialise. Your job right now is exposure first. Pick any department, get on the ground, then decide.',
 };
-
-// Two real sample pages from the book (verbatim), turned on deliberate tap.
-const SAMPLE_PAGES = [
-  { page: 6, title: SAMPLE.role, rows: [['What it handles', SAMPLE.handles], ['On match day', SAMPLE.matchDay]] },
-  { page: 4, title: 'Find your fit: student, no experience', rows: [['Best fit', SAMPLE.start]] },
-];
-function SamplePager() {
-  const [i, setI] = useState(0);
-  const pg = SAMPLE_PAGES[i];
-  return (
-    <figure className="eb-sample" aria-labelledby="eb-sample-title">
-      <figcaption className="eb-sample-cap">Sample page {pg.page} of 12, verbatim from the book</figcaption>
-      <div key={pg.page} className="eb-sample-page">
-        <h2 id="eb-sample-title" className="eb-sample-role">{pg.title}</h2>
-        {pg.rows.map(([k, v]) => <p key={k}><strong>{k}:</strong> {v}</p>)}
-      </div>
-      <button type="button" className="eb-turn" onClick={() => { setI((n) => (n + 1) % SAMPLE_PAGES.length); track('select_content', { content_type: 'ebook_sample', item_id: `page_${SAMPLE_PAGES[(i + 1) % SAMPLE_PAGES.length].page}` }); }}>
-        {i === 0 ? 'Turn to another sample page →' : '← Back to the first sample'}
-      </button>
-    </figure>
-  );
-}
 
 const fieldLabel = { fontSize: '13px', fontWeight: 700, marginBottom: '-8px' };
 const labelStyle = { fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--text-faint)', marginBottom: '8px' };
@@ -108,23 +87,21 @@ export default function Ebook() {
     <>
       <PageMeta title="Behind the Field — E-book" description={EBOOK.desc} path="/education/ebook" />
 
-      <section className="eb-spread rv-ivory" id="sample" aria-labelledby="eb-title">
-        <div className="rv-wrap eb-spread-inner">
-          <figure className="eb-cover">
-            <img src="/education/ebook-cover.webp" srcSet="/education/ebook-cover-560.webp 560w, /education/ebook-cover.webp 900w" sizes="(max-width: 767px) 92vw, 520px" alt="Cover of Behind the Field by Krish Lalwani: helping you enter the sports industry the right way" width="900" height="746" fetchpriority="high" />
-          </figure>
-          <div className="eb-spread-copy">
-            <p className="rv-eyebrow">E-book by Krish Lalwani</p>
-            <h1 id="eb-title" className="rv-h1 eb-title">Behind the Field</h1>
-            <p className="rv-lede">{EBOOK.desc}</p>
-            <SamplePager />
-            <p className="eb-buyline"><strong>{EBOOK.price}</strong> · Read online · Your personal link arrives by email</p>
-            <a href="#buy" className="rv-btn rv-btn--primary">Read Behind the Field · {EBOOK.price}</a>
-          </div>
+      <div style={{ position: 'relative', overflow: 'hidden', height: '50vh', minHeight: '420px', background: '#000000', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+        <img src={heroCoverImg} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%', display: 'block', zIndex: 0 }} />
+        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.15) 35%, rgba(0,0,0,0.2) 65%, rgba(0,0,0,0.6) 100%)', zIndex: 0 }} />
+        <div style={{ position: 'relative', zIndex: 1, maxWidth: '1200px', margin: '0 auto', padding: '132px 32px 64px' }}>
+          <Reveal>
+            <div style={{ fontSize: '13px', letterSpacing: '0.18em', fontWeight: 700, backgroundImage: 'var(--kore-gradient)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', marginBottom: '20px' }}>E-BOOK</div>
+            <h1 style={{ fontWeight: 900, textTransform: 'uppercase', letterSpacing: '-0.02em', lineHeight: 0.95, fontSize: 'clamp(30px,4.6vw,52px)', color: '#FFFFFF', margin: '0 0 18px' }}>
+              Behind the Field
+            </h1>
+            <p style={{ fontSize: '17px', lineHeight: 1.6, color: 'rgba(255,255,255,0.75)', maxWidth: '620px', margin: 0, textAlign: 'justify' }}>{EBOOK.desc}</p>
+          </Reveal>
         </div>
-      </section>
+      </div>
 
-      <div className="rv-ivory"><div style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 32px 130px', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 380px', gap: '48px', alignItems: 'start' }} className="grid-2col">
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '56px 32px 130px', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 380px', gap: '48px', alignItems: 'start' }} className="grid-2col">
         <div>
           <div style={labelStyle}>FORMAT</div>
           <p style={{ fontSize: '15.5px', lineHeight: 1.6, color: 'var(--text)', margin: '0 0 24px' }}>{d.format}</p>
@@ -143,18 +120,17 @@ export default function Ebook() {
 
           <p style={{ fontSize: '14.5px', lineHeight: 1.6, fontStyle: 'italic', color: 'var(--text-muted)', borderLeft: `2px solid ${ACCENT}`, paddingLeft: '14px', margin: '0 0 36px' }}>{d.outcome}</p>
 
-          <div className="eb-steps">
-            <div style={labelStyle}>HOW BUYING WORKS</div>
-            <ol>
-              <li>Enter your name, email and phone, and tick the terms.</li>
-              <li>Pay {EBOOK.price} securely on Razorpay.</li>
-              <li>Your personal reading link arrives by email, usually within a few minutes. It opens in your browser.</li>
-            </ol>
-            <p>No email after 15 minutes? Check spam, then see <Link to="/education/faq#missing-email">getting your reading link</Link>. Mistyped your email? Contact support with your payment reference and we'll resend it.</p>
-          </div>
+          <figure className="eb-sample" aria-labelledby="eb-sample-title">
+            <figcaption className="eb-sample-cap">A sample from the book · one of the nine departments</figcaption>
+            <h2 id="eb-sample-title" className="eb-sample-role">{SAMPLE.role}</h2>
+            <p><strong>What it handles:</strong> {SAMPLE.handles}</p>
+            <p><strong>On match day:</strong> {SAMPLE.matchDay}</p>
+            <p><strong>How a student starts:</strong> {SAMPLE.start}</p>
+            <p className="eb-sample-src">From <em>Behind the Field</em>, pages 4 and 6. The full book covers all nine departments, entry pay, salary progression and the four ways in.</p>
+          </figure>
         </div>
 
-        <div id="buy" className="desktop-sticky-card" style={{ position: 'sticky', top: '88px', scrollMarginTop: '88px' }}>
+        <div className="desktop-sticky-card" style={{ position: 'sticky', top: '24px' }}>
           <form onSubmit={handleSubmit} style={{ background: 'var(--surface)', border: '1px solid rgba(var(--border-rgb),0.14)', borderRadius: '14px', padding: '22px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
               {EBOOK.promoActive && (
@@ -210,7 +186,6 @@ export default function Ebook() {
             <p style={{ fontSize: '12px', color: 'var(--text-faint)', margin: 0 }}>No email after 15 minutes? See <Link to="/education/faq#missing-email" target="_blank" rel="noopener" style={{ color: 'var(--kore-orange-text)', textDecoration: 'underline' }}>getting your reading link</Link>.</p>
           </form>
         </div>
-      </div>
       </div>
     </>
   );

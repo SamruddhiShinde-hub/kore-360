@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { hasConsent } from '../lib/consent.js';
 
 const SITE_URL = 'https://kore360.in';
 const SITE_NAME = 'KORE 360';
@@ -20,7 +19,7 @@ function setMeta(attr, key, value) {
 // structured data sitting in <head> for the next page.
 // `fullTitle` overrides the usual "<title> · KORE 360" format (homepage).
 // `noindex` adds <meta name="robots" content="noindex">, removed on unmount.
-export default function PageMeta({ title, fullTitle: fullTitleOverride, description, path = '/', type = 'website', jsonLd, noindex = false, image }) {
+export default function PageMeta({ title, fullTitle: fullTitleOverride, description, path = '/', type = 'website', jsonLd, noindex = false }) {
   useEffect(() => {
     const fullTitle = fullTitleOverride || (title ? `${title} · ${SITE_NAME}` : `${SITE_NAME} · Sports Management Careers with Krish Lalwani`);
     document.title = fullTitle;
@@ -34,11 +33,6 @@ export default function PageMeta({ title, fullTitle: fullTitleOverride, descript
     setMeta('property', 'og:title', fullTitle);
     setMeta('name', 'twitter:title', fullTitle);
     setMeta('property', 'og:type', type);
-    if (image) {
-      const abs = image.startsWith('http') ? image : `${SITE_URL}${image}`;
-      setMeta('property', 'og:image', abs);
-      setMeta('name', 'twitter:image', abs);
-    }
 
     const url = `${SITE_URL}${path}`;
     setMeta('property', 'og:url', url);
@@ -76,10 +70,8 @@ export default function PageMeta({ title, fullTitle: fullTitleOverride, descript
     // title is set — a virtual pageview hooked into the router directly
     // (e.g. ScrollToTop) would fire before this effect and report the
     // previous page's title for a moment on every navigation.
-    // Consent first: without analytics consent nothing is queued (a queued
-    // page_view would otherwise be sent retroactively once GTM loads).
-    if (hasConsent('analytics')) window.dataLayer = window.dataLayer || [];
-    if (hasConsent('analytics')) window.dataLayer.push({
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
       event: 'page_view',
       page_location: url,
       page_path: path,
@@ -91,7 +83,7 @@ export default function PageMeta({ title, fullTitle: fullTitleOverride, descript
       robots?.remove();
       setMeta('property', 'og:type', 'website');
     };
-  }, [title, fullTitleOverride, description, path, type, jsonLd, noindex, image]);
+  }, [title, fullTitleOverride, description, path, type, jsonLd, noindex]);
 
   return null;
 }

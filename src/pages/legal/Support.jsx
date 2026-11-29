@@ -85,28 +85,21 @@ export function Contact() {
 }
 
 /* ============================================================ EDUCATION FAQ */
-const FAQ_GROUPS = [
-  { id: 'ebook', label: 'E-book access' },
-  { id: 'booking', label: 'Booking & rescheduling' },
-  { id: 'webinar', label: 'Webinar' },
-  { id: 'careers', label: 'Careers & what to expect' },
-  { id: 'payments', label: 'Payments & support' },
-];
 const FAQS = [
-  { group: 'careers', q: 'What is KORE 360 Education?', a: <>The education side of KORE 360. It shares practical knowledge of the sports and events industry through e-books, paid 1:1 career-guidance calls, webinars and learning resources. See the <Link to="/education">Education overview</Link>.</> },
-  { group: 'ebook', q: 'What will I receive after buying the e-book?', a: <>An email containing a personal link to read <em>Behind the Field</em> in your browser. The e-book is {OPERATIONS.ebookFormat}.</> },
-  { id: 'ebook-access', group: 'ebook', q: 'How do I access my e-book?', a: <>Open the link in the email we send after your payment is confirmed. It works in any modern browser without an app. You can use the same link to come back to the e-book later. The link is personal to you, so please don't share it. More in the <Link to="/digital-delivery-policy">Digital Product Delivery Policy</Link>.</> },
-  { id: 'missing-email', group: 'ebook', q: "What if I don't receive the access email?", a: <>Check your spam and promotions folders and the inbox you used at checkout. If it's still missing, email <a href={mailto('E-book access')}>{BUSINESS.supportEmail}</a> with your name, checkout email and payment reference, and we'll re-send it.</> },
-  { id: 'clarity-call', group: 'booking', q: 'What happens during a 1:1 Clarity Call?', a: <>A 30-minute video call on Google Meet at the time you booked. You talk through your background, the roles that fit it, and what to do first. Once payment is confirmed, you get a Google Calendar invitation with the Meet link.</> },
-  { id: 'missing-invite', group: 'booking', q: "I paid but haven't received my calendar invite", a: <>Invites usually arrive within a few minutes of payment. Check spam, and the inbox you used at checkout. If it hasn't arrived after 15 minutes, email <a href={mailto('Missing Clarity Call invite')}>{BUSINESS.supportEmail}</a> with your name, checkout email and payment reference. Your payment and time are recorded either way.</> },
-  { id: 'payment-problems', group: 'payments', q: 'My payment failed, or I was charged twice', a: <>If a payment fails on Razorpay, the booking isn't made and you can try again. For a double charge, or money taken without a confirmation, email <a href={mailto('Payment problem')}>{BUSINESS.supportEmail}</a> with the payment reference. See <Link to="/refund-policy#payments">Payment problems</Link> in the Cancellation &amp; Refund Policy.</> },
-  { group: 'careers', q: 'Does a consultation guarantee a sports-industry job?', a: <>No. Our e-books, calls and webinars give you guidance and industry knowledge. They don't guarantee a job, internship, admission or placement. See our <Link to="/terms-and-conditions#education-disclaimer">Terms</Link> and <Link to="/disclaimer">Disclaimer</Link>.</> },
-  { id: 'rescheduling', group: 'booking', q: 'Can I reschedule my consultation?', a: <>Contact us as early as you can before the session at <a href={mailto('Reschedule request')}>{BUSINESS.supportEmail}</a> and we'll do our best to find another slot. See the <Link to="/refund-policy#sessions">Cancellation &amp; Refund Policy</Link>.</> },
-  { group: 'booking', q: 'What happens if KORE 360 cancels a session?', a: <>You can choose a new slot or a refund for that session. See the <Link to="/refund-policy#sessions">Cancellation &amp; Refund Policy</Link>.</> },
-  { group: 'webinar', q: 'Will webinars be recorded?', a: <>Unless the webinar page says a recording is included, webinars are live-only and a recording isn't guaranteed.</> },
-  { group: 'payments', q: 'How do I contact support?', a: <>Email <a href={mailto('Education support')}>{BUSINESS.supportEmail}</a>, or see <Link to="/contact">Contact &amp; Support</Link> for all the options.</> },
-  { group: 'payments', q: 'What is the refund policy?', a: <>It depends on the product. The <Link to="/refund-policy">Cancellation &amp; Refund Policy</Link> covers e-books, sessions, webinars, courses and payment problems separately.</> },
-  { group: 'careers', q: 'Does KORE 360 directly hire candidates for listed opportunities?', a: <>Not usually. Many opportunities we share come from other organisations, and those organisations decide who is hired. If KORE 360 is the recruiter for a role, we'll say so clearly. See the <Link to="/disclaimer#jobs">Disclaimer</Link>.</> },
+  { q: 'What is KORE 360 Education?', a: <>The education side of KORE 360. It shares practical knowledge of the sports and events industry through e-books, paid 1:1 career-guidance calls, webinars and learning resources. See the <Link to="/education">Education overview</Link>.</> },
+  { q: 'What will I receive after buying the e-book?', a: <>An email containing a personal link to read <em>Behind the Field</em> in your browser. The e-book is {OPERATIONS.ebookFormat}.</> },
+  { id: 'ebook-access', q: 'How do I access my e-book?', a: <>Open the link in the email we send after your payment is confirmed. It works in any modern browser without an app. You can use the same link to come back to the e-book later. The link is personal to you, so please don't share it. More in the <Link to="/digital-delivery-policy">Digital Product Delivery Policy</Link>.</> },
+  { id: 'missing-email', q: "What if I don't receive the access email?", a: <>Check your spam and promotions folders and the inbox you used at checkout. If it's still missing, email <a href={mailto('E-book access')}>{BUSINESS.supportEmail}</a> with your name, checkout email and payment reference, and we'll re-send it.</> },
+  { id: 'clarity-call', q: 'What happens during a 1:1 Clarity Call?', a: <>A 30-minute video call on Google Meet at the time you booked. You talk through your background, the roles that fit it, and what to do first. Once payment is confirmed, you get a Google Calendar invitation with the Meet link.</> },
+  { id: 'missing-invite', q: "I paid but haven't received my calendar invite", a: <>Invites usually arrive within a few minutes of payment. Check spam, and the inbox you used at checkout. If it hasn't arrived after 15 minutes, email <a href={mailto('Missing Clarity Call invite')}>{BUSINESS.supportEmail}</a> with your name, checkout email and payment reference. Your payment and time are recorded either way.</> },
+  { id: 'payment-problems', q: 'My payment failed, or I was charged twice', a: <>If a payment fails on Razorpay, the booking isn't made and you can try again. For a double charge, or money taken without a confirmation, email <a href={mailto('Payment problem')}>{BUSINESS.supportEmail}</a> with the payment reference. See <Link to="/refund-policy#payments">Payment problems</Link> in the Cancellation &amp; Refund Policy.</> },
+  { q: 'Does a consultation guarantee a sports-industry job?', a: <>No. Our e-books, calls and webinars give you guidance and industry knowledge. They don't guarantee a job, internship, admission or placement. See our <Link to="/terms-and-conditions#education-disclaimer">Terms</Link> and <Link to="/disclaimer">Disclaimer</Link>.</> },
+  { id: 'rescheduling', q: 'Can I reschedule my consultation?', a: <>Contact us as early as you can before the session at <a href={mailto('Reschedule request')}>{BUSINESS.supportEmail}</a> and we'll do our best to find another slot. See the <Link to="/refund-policy#sessions">Cancellation &amp; Refund Policy</Link>.</> },
+  { q: 'What happens if KORE 360 cancels a session?', a: <>You can choose a new slot or a refund for that session. See the <Link to="/refund-policy#sessions">Cancellation &amp; Refund Policy</Link>.</> },
+  { q: 'Will webinars be recorded?', a: <>Unless the webinar page says a recording is included, webinars are live-only and a recording isn't guaranteed.</> },
+  { q: 'How do I contact support?', a: <>Email <a href={mailto('Education support')}>{BUSINESS.supportEmail}</a>, or see <Link to="/contact">Contact &amp; Support</Link> for all the options.</> },
+  { q: 'What is the refund policy?', a: <>It depends on the product. The <Link to="/refund-policy">Cancellation &amp; Refund Policy</Link> covers e-books, sessions, webinars, courses and payment problems separately.</> },
+  { q: 'Does KORE 360 directly hire candidates for listed opportunities?', a: <>Not usually. Many opportunities we share come from other organisations, and those organisations decide who is hired. If KORE 360 is the recruiter for a role, we'll say so clearly. See the <Link to="/disclaimer#jobs">Disclaimer</Link>.</> },
 ];
 
 export function EducationFaq() {
@@ -121,15 +114,8 @@ export function EducationFaq() {
       title="Education FAQs" eyebrow="HELP" path="/education/faq" isPolicy={false} showToc={false}
       description="Answers about KORE 360 e-book access, 1:1 Clarity Calls, webinars, rescheduling, refunds and support."
     >
-      <nav className="lg-faq-groups" aria-label="FAQ topics">
-        {FAQ_GROUPS.map((g) => <a key={g.id} href={`#faq-${g.id}`}>{g.label}</a>)}
-      </nav>
-      {FAQ_GROUPS.map((g) => (
-      <section key={g.id} id={`faq-${g.id}`} className="lg-faq-group" aria-labelledby={`faq-${g.id}-h`}>
-      <h2 id={`faq-${g.id}-h`} className="lg-faq-group-title">{g.label}</h2>
       <div className="lg-faq">
         {FAQS.map((f, i) => {
-          if (f.group !== g.id) return null;
           const isOpen = open === i;
           return (
             <div key={f.q} className="lg-faq-item" id={f.id} style={{ scrollMarginTop: '120px' }}>
@@ -143,8 +129,6 @@ export function EducationFaq() {
           );
         })}
       </div>
-      </section>
-      ))}
     </LegalPageLayout>
   );
 }

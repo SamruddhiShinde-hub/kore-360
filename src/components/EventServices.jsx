@@ -9,8 +9,8 @@ export default function EventServices() {
     <section id="services" className="sv-section" aria-labelledby="sv-heading">
       <div className="ev-shell">
         <Reveal className="sv-head">
-          <h2 id="sv-heading" className="league-h2">What KORE 360 is responsible for</h2>
-          <p className="league-lede">Pick the areas you want KORE 360 to run, from the first budget to the final handover. Every engagement is scoped to the brief.</p>
+          <h2 id="sv-heading" className="league-h2">Event Services</h2>
+          <p className="league-lede">From the first budget to the final handover, choose the areas you want KORE 360 to run.</p>
         </Reveal>
         <ul className="sv-list">
           {EVENT_SERVICES.map((s, i) => (

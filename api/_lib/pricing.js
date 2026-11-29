@@ -20,14 +20,12 @@ export const PRODUCTS = {
   webinar: { name: 'Live Webinar', regularPaise: 49900 },
 };
 
-// Offer codes. Owner decision (revamp brief, 29 Nov 2026): redemption is
-// MANUAL everywhere. No code is ever applied by default — not by links, URL
-// parameters, calendar doors, session state or server order defaults. A
-// code only reduces the price when the buyer types/pastes it and presses
-// Apply, and create-payment-link receives it explicitly. One code per
-// order, never combined. `campaign: true` only means "advertise this code".
+// Offer codes. Stacking rule (unchanged from before this module existed):
+// one code per order, never combined. `public` offers are applied
+// automatically to every eligible visitor while they're live; non-public
+// codes only apply when typed.
 //
-// XMAS500: ₹1,000 off (₹1,999 → ₹999) when entered at checkout. Went live 29 Nov 2026, runs
+// XMAS500: flat 50% off (₹1,999 → ₹999). Went live 29 Nov 2026, runs
 // through the end of 31 Dec 2026 IST (endsAt is the exclusive boundary).
 // The code name predates the 50% framing; it's kept because it's already
 // advertised. Advent doors (1–24 Dec) are a separate
@@ -41,7 +39,7 @@ export const OFFERS = [
     discountPaise: 100000,
     startsAt: null,
     endsAt: '2027-01-01T00:00:00+05:30',
-    campaign: true,
+    public: true,
     label: 'Christmas offer',
   },
   {
@@ -52,7 +50,7 @@ export const OFFERS = [
     discountPaise: 100000,
     startsAt: null,
     endsAt: null,
-    campaign: false,
+    public: false,
     label: 'Partner code',
   },
 ];
@@ -67,10 +65,9 @@ function isLive(offer, now) {
   return true;
 }
 
-// The advertised campaign offer currently running for a product, or null.
-// For display only ("₹999 with XMAS500") — it is never applied by itself.
-export function activeCampaignOffer(productId, now = Date.now()) {
-  return OFFERS.find((o) => o.campaign && o.productId === productId && isLive(o, now)) || null;
+// The public offer currently running for a product, or null.
+export function activePublicOffer(productId, now = Date.now()) {
+  return OFFERS.find((o) => o.public && o.productId === productId && isLive(o, now)) || null;
 }
 
 // Status of a code the buyer typed, independent of any auto-applied offer.
@@ -86,15 +83,18 @@ export function codeStatus(productId, code, now = Date.now()) {
   return 'valid';
 }
 
-// The quote every surface displays and the server charges. Only a valid,
-// explicitly supplied code changes the total. No code (or an invalid,
-// expired or ineligible one) means the regular price.
+// The quote every surface displays and the server charges.
+// Precedence: a valid typed code wins; otherwise the live public offer is
+// applied automatically; an invalid typed code never removes the public
+// offer (the buyer just sees why their code didn't work). Never stacks.
 export function quote({ productId, code, now = Date.now() }) {
   const product = PRODUCTS[productId];
   if (!product) throw new Error(`Unknown product: ${productId}`);
 
   const typedStatus = codeStatus(productId, code, now);
-  const offer = typedStatus === 'valid' ? OFFERS.find((o) => o.code === normaliseCode(code)) : null;
+  const typed = typedStatus === 'valid' ? OFFERS.find((o) => o.code === normaliseCode(code)) : null;
+  const auto = activePublicOffer(productId, now);
+  const offer = typed || auto;
 
   const discountPaise = offer ? Math.min(offer.discountPaise, product.regularPaise) : 0;
   return {
@@ -104,6 +104,7 @@ export function quote({ productId, code, now = Date.now() }) {
     discountPaise,
     totalPaise: product.regularPaise - discountPaise,
     appliedCode: offer ? offer.code : null,
+    autoApplied: Boolean(offer && !typed),
     typedCode: normaliseCode(code) || null,
     typedStatus,
     percentOff: offer ? Math.round((discountPaise / product.regularPaise) * 100) : 0,
