@@ -1093,3 +1093,14 @@ a.xp-org:focus-visible { outline: 2px solid var(--kore-orange); outline-offset: 
   .cg-thanks-body { font-size: 17px; margin-bottom: 28px; }
 }
 @media (max-width: 767px) { .cc-hero-photo { object-position: 50% 15% !important; } }
+
+/* ---- floating WhatsApp: "Chat With Us" pill on desktop, round on phones ---- */
+.fab-wa { transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s; }
+.fab-wa-label { display: none; }
+@media (min-width: 769px) and (hover: hover) {
+  .fab-wa { width: auto !important; padding: 0 20px 0 14px; gap: 10px; border-radius: 999px !important; font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: 0.01em; text-decoration: none; }
+  .fab-wa svg { width: 26px; height: 26px; }
+  .fab-wa-label { display: inline; }
+  .fab-wa:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(37,211,102,0.35) !important; }
+}
+@media (prefers-reduced-motion: reduce) { .fab-wa, .fab-wa:hover { transition: none; transform: none; } }

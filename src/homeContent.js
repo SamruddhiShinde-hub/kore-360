@@ -16,35 +16,31 @@ import { LINKS, WRITTEN_TESTIMONIALS, TESTIMONIALS } from './data.js';
 export const HOME_HERO = {
   eyebrow: 'SPORTS · CORPORATE · BRAND EXPERIENCES',
   title: 'FROM THE GROUNDWORK TO THE GRAND EXPERIENCE.',
+  titleLines: ['FROM THE GROUNDWORK', 'TO THE GRAND EXPERIENCE.'], // two fixed lines
   tagline: 'BEYOND EVERY ANGLE.',
   copy: 'Planning, production, people and on-ground execution — every element brought together.',
   cta: { label: 'Explore Our Events', to: '/events' },
 };
 
-// Hero media. The 15-second showreel has not been produced yet (no
-// approved footage or editing pipeline was available — see the shot list in
-// review/homepage-revamp/HERO-SHOT-LIST.md). Until it exists, the hero plays
-// a still sequence that follows the same storyboard: five frames × 3 s =
-// a 15-second loop. Drop the finished files into public/home/ and set
-// `video` to switch over; the stills then stay as the poster/fallback.
+// Hero media: a 15-second edit of licensed Pexels stock footage (Pexels
+// License — free commercial use). Ground → preparation → operations →
+// production → live experience; the last frame dissolves into the first so
+// the loop is seamless. Source clips and licences:
+// review/homepage-revamp/HERO-VIDEO-MANIFEST.md. No KORE 360 or personal
+// photos are used in the hero. The poster (first frame) is the fallback for
+// reduced-motion / data-saver visitors and before the video starts.
 export const HERO_MEDIA = {
-  video: null, // e.g. { desktop: '/home/showreel-1080.mp4', mobile: '/home/showreel-4x5.mp4', poster: '/home/reel/1-groundwork-1600.webp' }
-  frameMs: 3000,
-  frames: [
-    { id: 'groundwork', desktop: '/home/reel/1-groundwork-1600.webp', mobile: '/home/reel/1-groundwork-m.webp', focal: '50% 45%', source: 'KORE 360 own photo — pitch preparation' },
-    { id: 'operations', desktop: '/home/reel/2-operations-1600.webp', mobile: '/home/reel/2-operations-m.webp', focal: '45% 40%', source: 'KORE 360 own photo — on-ground walkthrough' },
-    { id: 'production', desktop: '/home/reel/3-production-1600.webp', mobile: '/home/reel/3-production-m.webp', focal: '50% 50%', source: 'Unsplash (illustrative) — floodlit stadium, LED boards' },
-    { id: 'people', desktop: '/home/reel/4-people-1600.webp', mobile: '/home/reel/4-people-m.webp', focal: '35% 40%', source: 'KORE 360 own photo — match-day team coordination' },
-    { id: 'experience', desktop: '/home/reel/5-experience-1600.webp', mobile: '/home/reel/5-experience-m.webp', focal: '50% 60%', source: 'KORE 360 own photo — LLC Masters stadium, Doha' },
-  ],
+  desktop: '/home/showreel-v2-1080.mp4',   // 1920×1080, H.264 High@4.0, 25 fps, 15.0 s, no audio
+  mobile: '/home/showreel-v2-mobile.mp4',  // 720×1280 (9:16, re-framed per shot), H.264 Main@3.1
+  poster: '/home/showreel-v2-poster.webp',
+  posterMobile: '/home/showreel-v2-poster-m.webp',
 };
 
 // ---- 02 Experience in numbers ----
 // Values supplied by the business owner. Attribution is NOT yet verified
 // (company vs founder vs combined team, cumulative or not), so the section
 // is titled "Experience behind KORE 360" rather than "KORE 360 projects", the
-// crowd figure is labelled "Audience reached" (not "crowds handled") and the
-// whole strip stays a draft until `approved` is set after sign-off.
+// labels are the owner-supplied ones, and the whole strip stays a draft until `approved` is set after sign-off.
 // `count` drives the count-up; `prefix`/`suffix` keep the final formatting.
 export const HOME_METRICS = {
   approved: false,
@@ -57,7 +53,7 @@ export const HOME_METRICS = {
     { id: 'years', count: 5, prefix: '', suffix: '+', label: 'Years of Experience' },
     { id: 'matches', count: 500, prefix: '', suffix: '+', label: 'Matches Supported' },
     { id: 'budgets', count: 25, prefix: '₹', suffix: ' Cr+', label: 'Event Budgets Handled' },
-    { id: 'audience', count: 1, prefix: '', suffix: ' Lakh+', label: 'Audience Reached' },
+    { id: 'audience', count: 1, prefix: '', suffix: ' Lakh+', label: 'Audience / Crowds Handled' },
   ],
 };
 
@@ -184,20 +180,22 @@ export const BRIEF_EVENT_TYPES = [
 ];
 
 // ---- 05 Founder ----
-// The requested photo (Krish holding a laptop and a ball, from the
-// professional shoot in Google Drive) has not been located in the project
-// assets yet. Until it is supplied, the section uses the portrait already
-// approved for the About page and stays flagged in the QA report.
+// The requested photo: Krish holding a laptop with a ball in mid-air, in the
+// KORE 360 crest sweater from the same shoot as the Drive "krish photoshoot"
+// folder. That folder (250 frames, DSC00001–250) has no laptop frame; this
+// image is the site's existing asset src/assets/sports-marketing.jpg
+// (1800×1404). Square crop only (x 330–1734), no retouching. The original
+// full-resolution file still needs locating — see the QA report.
 export const HOME_FOUNDER = {
   heading: 'THE PERSON BEHIND THE VISION.',
   name: 'KRISH LALWANI',
   role: 'FOUNDER, KORE 360',
-  photo: '/about/founder.webp',
-  photoW: 1000,
-  photoH: 1333,
-  photoAlt: 'Krish Lalwani, founder of KORE 360',
-  focal: 'center 22%',
-  exactPhotoConfirmed: false,
+  photo: '/about/founder-laptop-ball.webp',
+  photoW: 1200,
+  photoH: 1200,
+  photoAlt: 'Krish Lalwani, founder of KORE 360, holding a laptop with a cricket ball in the air',
+  focal: 'center center',
+  exactPhotoConfirmed: true,
   bio: [
     'Krish Lalwani founded KORE 360 with an understanding of what it takes to bring live sporting experiences together — both in front of the audience and behind the scenes.',
     'His professional journey spans sports presenting, league logistics, team coordination and on-ground event operations, shaping an execution-led approach to planning, people and delivery.',

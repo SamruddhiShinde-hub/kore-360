@@ -17,7 +17,7 @@ const SCROLL_THRESHOLD = 0.4; // …or 40% of the page scrolled, whichever is fi
 // Versioned, first-party, no identifiers: it only records the visitor's own
 // "don't show this again" choice, so it is kept as a strictly-necessary
 // preference (same as the cookie-consent record itself).
-export const DISMISS_KEY = 'kore360_education_connect_dismissed_v1';
+export const DISMISS_KEY = 'kore360_education_popup_dismissed_v1';
 
 // Booking, purchase, reader and thank-you screens under /education never get it.
 const EXCLUDED_PREFIXES = [

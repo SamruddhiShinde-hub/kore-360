@@ -29,7 +29,7 @@ const CATEGORY_COOKIES = {
 };
 const CATEGORY_STORAGE = {
   marketing: { session: ['kore-utm', 'kore-fbclid'], local: [] },
-  functional: { session: ['kore-connect-popup-seen'], local: [] }, // legacy key; the Education popup now uses kore360_education_connect_dismissed_v1 (strictly necessary)
+  functional: { session: ['kore-connect-popup-seen'], local: [] }, // legacy key; the Education popup now uses kore360_education_popup_dismissed_v1 (strictly necessary)
   analytics: { session: [], local: [] },
 };
 

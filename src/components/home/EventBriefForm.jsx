@@ -10,7 +10,7 @@ import { getUtm } from '../../lib/attribution.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_VALID_REGEX = /^\+?[0-9][0-9\s\-()]{6,19}$/;
-const EMPTY = { fullName: '', email: '', phone: '', eventType: '', message: '', organization: '', location: '', eventDate: '', budget: '', website: '' };
+const EMPTY = { fullName: '', email: '', phone: '', eventType: '', message: '', organization: '', location: '', eventDate: '', website: '' };
 const FIELD_ORDER = ['fullName', 'email', 'phone', 'eventType', 'message'];
 
 function validate(v) {
@@ -112,7 +112,7 @@ export default function EventBriefForm({ capability, source, onSent }) {
           <span>{capability.num} · {capability.name}</span>
         </p>
       )}
-      <div className="h3-field">{label('fullName', 'Your Name', true)}<input {...fp('fullName', { type: 'text', autoComplete: 'name', required: true })} />{err('fullName')}</div>
+      <div className="h3-field">{label('fullName', 'Full Name', true)}<input {...fp('fullName', { type: 'text', autoComplete: 'name', required: true })} />{err('fullName')}</div>
       <div className="h3-field">{label('email', 'Email Address', true)}<input {...fp('email', { type: 'email', autoComplete: 'email', inputMode: 'email', required: true })} />{err('email')}</div>
       <div className="h3-field">{label('phone', 'Phone / WhatsApp', true)}<input {...fp('phone', { type: 'tel', autoComplete: 'tel', inputMode: 'tel', placeholder: '+91 98765 43210', required: true })} />{err('phone')}</div>
       <div className="h3-field">
@@ -124,8 +124,8 @@ export default function EventBriefForm({ capability, source, onSent }) {
         {err('eventType')}
       </div>
       <div className="h3-field">
-        {label('message', 'Tell Us About Your Event', true)}
-        <textarea {...fp('message', { rows: 4, maxLength: 3000, required: true, placeholder: 'What are you planning? e.g. a 6-team corporate cricket league in Pune, around 400 guests, finals in March.' })} />
+        {label('message', 'Brief Description', true)}
+        <textarea {...fp('message', { rows: 4, maxLength: 3000, required: true, placeholder: 'Tell us about your event: what you’re planning, roughly how many people, and where. e.g. a 6-team corporate cricket league in Pune, finals in March.' })} />
         {err('message')}
       </div>
 
@@ -136,13 +136,6 @@ export default function EventBriefForm({ capability, source, onSent }) {
         <div className="h3-field">{label('organization', 'Company / Organization')}<input {...fp('organization', { type: 'text', autoComplete: 'organization' })} /></div>
         <div className="h3-field">{label('location', 'Event Location')}<input {...fp('location', { type: 'text', placeholder: 'City' })} /></div>
         <div className="h3-field">{label('eventDate', 'Expected Event Date or Month')}<input {...fp('eventDate', { type: 'text', placeholder: 'e.g. March 2027, or “not decided yet”' })} /></div>
-        <div className="h3-field">
-          {label('budget', 'Indicative Budget')}
-          <select {...fp('budget')}>
-            <option value="">Prefer to discuss later</option>
-            {['Under ₹10 lakh', '₹10–25 lakh', '₹25 lakh – ₹1 crore', 'Above ₹1 crore'].map((o) => <option key={o} value={o}>{o}</option>)}
-          </select>
-        </div>
       </div>
 
       {/* Honeypot — off-screen, out of the tab order. */}

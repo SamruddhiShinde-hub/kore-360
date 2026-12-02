@@ -86,11 +86,11 @@
 
     <!-- Preload the homepage hero first frame so the browser's
          preload scanner finds the LCP image before React/JS runs. Path must
-         match the first HERO_MEDIA frame in src/homeContent.js. Other routes show a benign
+         match HERO_MEDIA.poster / posterMobile in src/homeContent.js. Other routes show a benign
          "preloaded but unused" note — an accepted tradeoff for the homepage
          LCP in a single-shell SPA that can't preload per-route. -->
-    <link rel="preload" as="image" href="/home/reel/1-groundwork-1600.webp" media="(min-width: 769px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="/home/reel/1-groundwork-m.webp" media="(max-width: 768px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/home/showreel-v2-poster.webp" media="(min-width: 769px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/home/showreel-v2-poster-m.webp" media="(max-width: 768px)" fetchpriority="high" />
 
     <script>
       // The light/dark toggle was removed — the site is light-only now.

@@ -41,16 +41,26 @@
 /* ============ 01 HERO ============ */
 .h3-hero { position: relative; min-height: 88vh; min-height: 90svh; display: flex; align-items: flex-end; overflow: hidden; background: #000; isolation: isolate; }
 .h3-hero-media { position: absolute; inset: 0; z-index: -2; }
-.h3-hero-frame { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 1.1s ease, transform 4.2s linear; }
-.h3-hero-frame.is-active { opacity: 1; transform: scale(1); }
-.h3-hero-frame.is-video { transform: none; transition: none; }
+.h3-hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.h3-motion .h3-hero-video { animation: h3-fade .9s ease both; }
 .h3-hero-shade { position: absolute; inset: 0; z-index: -1; background:
   linear-gradient(90deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.55) 42%, rgba(0,0,0,0.12) 75%),
   linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0.25) 60%, rgba(10,10,10,1) 100%); }
-.h3-hero-content { width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(120px, 20vh, 200px) clamp(20px, 4vw, 40px) clamp(56px, 10vh, 112px); }
+.h3-hero-content { width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(120px, 20vh, 200px) clamp(16px, 4vw, 40px) clamp(56px, 10vh, 112px); }
 .h3-hero-eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.2em; color: rgba(255,255,255,0.86); margin: 0 0 clamp(16px, 2.6vh, 24px); }
-.h3-hero-title { font-weight: 900; text-transform: uppercase; letter-spacing: -0.03em; line-height: 1; font-size: clamp(40px, min(6.4vw, 10vh), 84px); max-width: 15ch; margin: 0 0 clamp(14px, 2.4vh, 22px); color: #fff; text-wrap: balance; }
-.h3-hero-tagline { font-weight: 900; letter-spacing: 0.08em; font-size: clamp(17px, 1.9vw, 24px); margin: 0 0 clamp(16px, 2.8vh, 26px); background: linear-gradient(90deg, var(--kore-orange) 0%, #ff7a45 55%, var(--kore-magenta-text) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content; }
+/* H1 = exactly two lines at every width. Each line is a no-wrap block and
+   the font size is the container width ÷ 13.8em — the measured width of the
+   longer line ("TO THE GRAND EXPERIENCE." = 13.24em in Lato Black at
+   -0.02em tracking) plus ~4% headroom for the fallback font before Lato
+   loads. Capped at 88px on wide screens and by viewport height on short ones. */
+.h3-hero-inner { container-type: inline-size; }
+.h3-hero-title { font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1.02; margin: 0 0 clamp(14px, 2.4vh, 22px); color: #fff;
+  font-size: min(88px, 13vh, calc((100vw - 32px) / 13.8));
+  font-size: min(88px, 13vh, calc(100cqi / 13.8)); }
+.h3-hero-line { display: block; white-space: nowrap; }
+/* Single solid colour (no gradient): brand orange lifted for contrast on
+   the darkened footage — #FF805B is ≈7.6:1 against the overlay's #0d0d0d. */
+.h3-hero-tagline { font-weight: 700; letter-spacing: 0.06em; font-size: clamp(16px, 1.8vw, 23px); margin: 0 0 clamp(16px, 2.8vh, 26px); color: #FF805B; }
 .h3-hero-copy { font-size: clamp(16px, 1.3vw, 18px); line-height: 1.6; color: rgba(255,255,255,0.86); max-width: 520px; margin: 0 0 clamp(24px, 4vh, 36px); }
 .h3-hero-cue { position: absolute; left: 50%; bottom: 22px; width: 22px; height: 36px; margin-left: -11px; border: 1.5px solid rgba(255,255,255,0.4); border-radius: 12px; }
 .h3-hero-cue span { position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: #fff; animation: h3-cue 2s ease-in-out infinite; }
@@ -139,6 +149,11 @@
 .h3-drawer-list li::before { content: ''; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; border-radius: 1px; background: var(--kore-orange); }
 .h3-drawer-scope { font-size: 13.5px; line-height: 1.55; color: var(--h3-faint); margin: 0 0 26px; }
 .h3-drawer-sent { padding-top: 24px; }
+/* Two CTAs, pinned to the bottom of the drawer so both stay in reach. */
+.h3-drawer-actions { flex: none; display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; padding: 16px 28px calc(16px + env(safe-area-inset-bottom, 0px)); background: #121212; border-top: 1px solid rgba(255,255,255,0.08); }
+.h3-btn--wa { background: #121212; color: #fff; border-color: rgba(255,255,255,0.28); }
+.h3-btn--wa svg { color: #25D366; flex: none; }
+.h3-btn--wa:hover { border-color: #25D366; background: rgba(37,211,102,0.08); }
 .h3-sent-icon { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: var(--kore-orange); margin-bottom: 24px; }
 
 /* ---- event brief form ---- */
@@ -161,12 +176,15 @@ textarea.h3-input { resize: vertical; min-height: 110px; line-height: 1.5; }
 .h3-form-more[hidden] { display: none; }
 .h3-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .h3-server-error { margin: 0; padding: 12px 14px; border-radius: 8px; background: rgba(255,90,60,0.12); border: 1px solid rgba(255,90,60,0.4); font-size: 14px; color: #ffb4a3; }
+.h3-form-alt { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 14.5px; color: var(--h3-muted); text-align: center; }
+.h3-form-alt a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #fff; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(37,211,102,0.6); }
+.h3-form-alt svg { color: #25D366; width: 18px; height: 18px; }
 .h3-form-fine { font-size: 12.5px; line-height: 1.5; color: var(--h3-faint); margin: 0; text-align: center; }
 
 /* ============ 05 FOUNDER ============ */
 .h3-founder-section { background: #111; }
 .h3-founder { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
-.h3-founder-photo { position: relative; margin: 0; aspect-ratio: 4 / 5; border-radius: 6px; overflow: hidden; background: #1a1a1a; }
+.h3-founder-photo { position: relative; margin: 0; aspect-ratio: 1 / 1; border-radius: 6px; overflow: hidden; background: #1a1a1a; }
 .h3-founder-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .h3-motion .h3-founder-photo { clip-path: inset(8% 8% 8% 8% round 6px); opacity: 0; transition: clip-path 1s var(--h3-ease), opacity .8s ease; }
 .h3-motion .h3-founder.is-in .h3-founder-photo { clip-path: inset(0 0 0 0 round 6px); opacity: 1; }
@@ -245,27 +263,28 @@ textarea.h3-input { resize: vertical; min-height: 110px; line-height: 1.5; }
   .h3-hero-content { padding-bottom: 72px; }
   .h3-hero-cue { display: none; }
   .h3-hero-eyebrow { font-size: 11px; letter-spacing: 0.12em; }
+  /* Keep the tagline clearly subordinate to the (width-fitted) H1. */
+  .h3-hero-tagline { font-size: max(13px, calc(100cqi / 26)); letter-spacing: 0.07em; }
+  .h3-hero-copy { font-size: 15px; }
   .h3-brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .h3-drawer { width: 100vw; border-left: 0; }
   .h3-drawer-bar { padding-left: 20px; }
   .h3-drawer-body { padding: 22px 20px calc(40px + env(safe-area-inset-bottom, 0px)); }
   .h3-drawer-list { grid-template-columns: 1fr; }
+  .h3-drawer-actions { grid-template-columns: 1fr; gap: 10px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom, 0px)); }
   .h3-tm-quotes { display: flex; }
 }
 @media (max-width: 640px) {
   .h3-caps { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .h3-cap { aspect-ratio: 4 / 3.4; }
-  .h3-hero-title { font-size: clamp(34px, 10.4vw, 48px); }
   .h3-profile { aspect-ratio: 4 / 5; }
 }
 @media (max-width: 360px) {
-  .h3-hero-title { font-size: 31px; }
   .h3-num-value { font-size: 34px; }
 }
 
 /* ============ REDUCED MOTION ============ */
 @media (prefers-reduced-motion: reduce) {
-  .h3-hero-frame { transition: none; transform: none; }
   .h3-hero-cue span { animation: none; }
   .h3-drawer, .h3-drawer-backdrop, .h3-drawer-view,
   .h3-drawer-root.is-closing .h3-drawer, .h3-drawer-root.is-closing .h3-drawer-backdrop { animation-duration: 1ms; }

@@ -1,4 +1,9 @@
 import { LINKS } from '../data.js';
+import { track } from '../lib/analytics.js';
+import { whatsappHref } from './WhatsAppCta.jsx';
+
+// General intro for the site-wide button; capability drawers send their own.
+const FLOAT_MESSAGE = "Hi KORE 360 team, I'd like to know more about your services.";
 
 function PhoneIcon() {
   return (
@@ -34,13 +39,18 @@ export default function FloatingActions() {
       >
         <PhoneIcon />
       </a>
+      {/* Same verified number as before (LINKS.whatsapp). Desktop shows a
+          "Chat With Us" label; phones keep the compact round button. */}
       <a
-        href={LINKS.whatsapp}
-        target="_blank" rel="noreferrer"
-        aria-label={`Message ${LINKS.phone} on WhatsApp`}
+        href={whatsappHref(FLOAT_MESSAGE)}
+        target="_blank" rel="noopener noreferrer"
+        aria-label="Chat with us on WhatsApp (opens WhatsApp)"
+        className="fab-wa"
+        onClick={() => track('whatsapp_float_click', { page_path: window.location.pathname })}
         style={{ ...fabBase, right: '20px', background: '#25D366', color: '#FFFFFF' }}
       >
         <WhatsAppIcon />
+        <span className="fab-wa-label" aria-hidden="true">Chat With Us</span>
       </a>
     </>
   );
