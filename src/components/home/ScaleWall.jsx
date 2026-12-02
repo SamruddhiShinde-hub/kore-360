@@ -14,28 +14,31 @@ export default function ScaleWall() {
   const [inView, setInView] = useState(false);
   const [active, setActive] = useState(null);
 
+  // Observe the (never clipped) section, not the wall itself: the wall
+  // starts clipped for its reveal, and a fully clipped element never reports
+  // as intersecting. A timed fallback guarantees the wall is never left hidden.
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
     if (!('IntersectionObserver' in window)) { setInView(true); return undefined; }
     const obs = new IntersectionObserver(([e]) => {
       if (e.isIntersecting) { setInView(true); obs.disconnect(); }
-    }, { threshold: 0.3 });
+    }, { threshold: 0.15 });
     obs.observe(el);
-    return () => obs.disconnect();
+    const fallback = setTimeout(() => setInView(true), 2500);
+    return () => { obs.disconnect(); clearTimeout(fallback); };
   }, []);
 
   if (!HOME_METRICS.approved && !SHOW_DRAFTS) return null;
   const items = HOME_METRICS.items;
 
   return (
-    <section className="h3-scale" aria-labelledby="h3-scale-title">
+    <section ref={ref} className="h3-scale" aria-labelledby="h3-scale-title">
       <div className="h3-shell h3-scale-head">
         <p className="h3-eyebrow-sm">{HOME_METRICS.eyebrow}</p>
         <h2 id="h3-scale-title" className="h3-scale-title">{HOME_METRICS.heading}</h2>
       </div>
       <div
-        ref={ref}
         className={`h3-wall ${inView ? 'is-in' : ''} ${active ? 'has-active' : ''}`}
         onMouseLeave={() => setActive(null)}
       >
