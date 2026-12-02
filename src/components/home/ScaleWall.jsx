@@ -55,7 +55,7 @@ export default function ScaleWall() {
           >
             <picture>
               <source media="(max-width: 768px)" srcSet={m.imageMobile} />
-              <img src={m.image} alt="" loading="lazy" decoding="async" style={{ objectPosition: m.focal }} />
+              <img src={m.image} alt="" loading="eager" fetchpriority="low" decoding="async" style={{ objectPosition: m.focal }} />
             </picture>
             <span className="h3-wall-shade" aria-hidden="true" />
             <figcaption className="h3-wall-copy" aria-hidden="true">
