@@ -36,24 +36,21 @@ export const HERO_MEDIA = {
   posterMobile: '/home/showreel-v2-poster-m.webp',
 };
 
-// ---- 02 Experience in numbers ----
-// Values supplied by the business owner. Attribution is NOT yet verified
-// (company vs founder vs combined team, cumulative or not), so the section
-// is titled "Experience behind KORE 360" rather than "KORE 360 projects", the
-// labels are the owner-supplied ones, and the whole strip stays a draft until `approved` is set after sign-off.
-// `count` drives the count-up; `prefix`/`suffix` keep the final formatting.
+// ---- 02 The Scale Wall (experience in numbers) ----
+// Figures and labels exactly as supplied by the business owner. Published on
+// the owner's instruction (Dec 2026). The supporting records were not
+// available to verify here: the heading speaks of "the experience" (not
+// "KORE 360 projects") and the budget figure is "managed", never revenue.
+// Panel photos are licensed Pexels stock, shown as illustration only.
 export const HOME_METRICS = {
-  approved: false,
-  heading: 'EXPERIENCE BEHIND KORE 360',
-  // Discreet attribution line under the strip, e.g. "Cumulative figures across
-  // the founder's career, including work before KORE 360." Fill in once the
-  // owner confirms what the figures cover; left empty rather than guessed.
-  note: '',
+  approved: true,
+  eyebrow: 'THE SCALE BEHIND THE EXPERIENCE',
+  heading: 'NOT JUST EVENTS. EXPERIENCES AT SCALE.',
   items: [
-    { id: 'years', count: 5, prefix: '', suffix: '+', label: 'Years of Experience' },
-    { id: 'matches', count: 500, prefix: '', suffix: '+', label: 'Matches Supported' },
-    { id: 'budgets', count: 25, prefix: '₹', suffix: ' Cr+', label: 'Event Budgets Handled' },
-    { id: 'audience', count: 1, prefix: '', suffix: ' Lakh+', label: 'Audience / Crowds Handled' },
+    { id: 'years', count: 5, prefix: '', suffix: '+', label: 'Years of Experience', image: '/home/wall/years-1200.webp', imageMobile: '/home/wall/years-700.webp', focal: '40% 50%', credit: 'Pexels 29775304 — Victor Silva (outdoor event sound & lighting desk)' },
+    { id: 'matches', count: 500, prefix: '', suffix: '+', label: 'Matches Supported', feature: true, image: '/home/wall/matches-1600.webp', imageMobile: '/home/wall/matches-700.webp', focal: '50% 55%', credit: 'Pexels 36741130 — Ajay Parab (floodlit cricket stadium at night)' },
+    { id: 'budget', count: 25, prefix: '₹', suffix: ' Cr+', label: 'Budget Managed', image: '/home/wall/budget-1200.webp', imageMobile: '/home/wall/budget-700.webp', focal: '50% 50%', credit: 'Pexels 30831640 — Faron Brazis (large-scale stage lighting)' },
+    { id: 'crowd', count: 1, prefix: '', suffix: ' Lakh+', label: 'Crowd Handled', image: '/home/wall/crowd-1200.webp', imageMobile: '/home/wall/crowd-700.webp', focal: '50% 40%', credit: 'Pexels 40317556 — Yizi Zeng (packed stadium audience)' },
   ],
 };
 
@@ -225,12 +222,16 @@ export const HOME_SOCIAL = {
     {
       id: 'kore360', name: 'KORE 360', handle: '@kore360.in', url: LINKS.instagram,
       desc: 'Event builds, operations, team moments and the experiences we bring together.',
-      cta: 'Follow KORE 360', image: '/home/hero-mobile.webp', imageAlt: 'KORE 360 event crew together on the field',
+      cta: 'Follow KORE 360', image: '/home/social-kore-v2.webp', focal: '50% 38%', showLogo: true,
+      imageAlt: 'KORE 360 crew marking the pitch on match day',
+      imageSource: 'KORE 360 own photo (ECL match-day pitch preparation)',
     },
     {
       id: 'krish', name: 'KRISH LALWANI', handle: '@krishlalwaniofficial', url: LINKS.krishInstagram,
       desc: 'Sports presenting, industry experiences and moments from behind the scenes.',
-      cta: 'Follow Krish', image: '/about/hero-v2-mobile.webp', imageAlt: 'Krish Lalwani presenting at a league ceremony',
+      cta: 'Follow Krish', image: '/home/social-krish-v2.webp', focal: '55% 16%',
+      imageAlt: 'Krish Lalwani in cricket whites with bat and gloves, professional portrait',
+      imageSource: 'Krish Lalwani professional photoshoot, DSC00205 (Drive folder "krish photoshoot"); same shoot as his Instagram profile picture',
     },
   ],
 };

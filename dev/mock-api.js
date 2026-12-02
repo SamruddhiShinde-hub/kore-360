@@ -3,6 +3,7 @@
 // Enabled only with `MOCK_API=1 npm run dev`; never part of a build.
 // Scenarios: fetch('/api/__mock?scenario=slot_taken|price_changed|server_error|no_slots|webhook_delayed|invite_failed|none')
 import { quote, PRODUCTS } from '../api/_lib/pricing.js';
+import { offeredClarityHours } from '../api/_lib/config.js';
 
 const FIXED_HOURS = [9, 11, 15, 19, 21];
 const holds = new Map();
@@ -42,9 +43,17 @@ export default function mockApi() {
           const days = [];
           for (let i = 0; i < Number(q.days || 21); i++) {
             const date = new Date(start + i * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-            const slots = scenario === 'no_slots' ? [] : FIXED_HOURS.map((h) => istDate(date, h)).filter((d) => d.getTime() > Date.now() + 3600000).map((d) => d.toISOString());
-            const held = [...holds.values()].filter((h) => h.status === 'hold' || h.status === 'paid').map((h) => h.slotStart);
-            days.push({ date, slots: slots.filter((s) => !held.includes(s)), bookedSlots: slots.filter((s) => held.includes(s)) });
+            const all = scenario === 'no_slots' ? [] : FIXED_HOURS.map((h) => ({ h, iso: istDate(date, h).toISOString() })).filter((x) => new Date(x.iso).getTime() > Date.now() + 2 * 3600000);
+            const offered = offeredClarityHours(date);
+            const paid = [...holds.values()].filter((h) => h.status === 'paid').map((h) => h.slotStart);
+            const pending = [...holds.values()].filter((h) => h.status === 'hold').map((h) => h.slotStart);
+            const stateOf = (x) => (paid.includes(x.iso) ? 'booked' : !offered.includes(x.h) || pending.includes(x.iso) ? 'unavailable' : 'available');
+            days.push({
+              date,
+              slots: all.filter((x) => stateOf(x) === 'available').map((x) => x.iso),
+              bookedSlots: all.filter((x) => stateOf(x) === 'booked').map((x) => x.iso),
+              unavailableSlots: all.filter((x) => stateOf(x) === 'unavailable').map((x) => x.iso),
+            });
           }
           return json(res, 200, { days });
         }

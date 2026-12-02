@@ -39,8 +39,27 @@ export const AVAILABILITY = {
 };
 
 // The Clarity Call no longer offers a rolling 30-min grid — just these fixed
-// IST start times per day (see generateDaySlots in slots.js).
+// IST start times per day (see generateDaySlots in slots.js). This is the
+// full pool of times Krish can take a call; only some are offered each day.
 export const CLARITY_FIXED_HOURS = [9, 11, 15, 19, 21]; // 9am, 11am, 3pm, 7pm, 9pm
+
+// Limited, honest availability (Clarity Call only):
+//  - Each day offers at most CLARITY_MAX_OFFERED_PER_DAY of the pool above,
+//    one per period, picked deterministically from the date — the same for
+//    every visitor and every reload, but varying naturally day to day.
+//  - Times in the pool that aren't offered show as "unavailable", never
+//    "booked". "Booked" = a paid booking in the sheet, nothing else.
+//  - Once CLARITY_MAX_BOOKINGS_PER_DAY bookings (paid + live holds) exist for
+//    a date, its remaining offered times become unavailable.
+//  - The owner can open or close specific times without a code change in the
+//    booking sheet's "Availability Overrides" tab (AVAILABILITY_OVERRIDES_RANGE):
+//    columns  date (YYYY-MM-DD) | time (HH:MM, IST, or * for the whole day) | action (open|close)
+//    "open" offers that time even if the rotation skipped it (and lifts the
+//    daily cap by one); "close" takes it off sale.
+export const CLARITY_PERIODS = [[9, 11], [15], [19, 21]]; // morning, afternoon, evening
+export const CLARITY_MAX_OFFERED_PER_DAY = 3;
+export const CLARITY_MAX_BOOKINGS_PER_DAY = 3;
+export const AVAILABILITY_OVERRIDES_RANGE = "'Availability Overrides'!A:C";
 
 // IST calendar dates with zero bookable slots for any non-fixed session
 // (Clarity Call) — e.g. Krish is unavailable, or a date is deliberately
@@ -48,10 +67,10 @@ export const CLARITY_FIXED_HOURS = [9, 11, 15, 19, 21]; // 9am, 11am, 3pm, 7pm, 
 // unaffected (it's a single fixedStart slot, not this rolling grid).
 export const BLOCKED_DATES = ['2026-08-03'];
 
-// Tiny deterministic PRNG seeded from a string — same seed always produces
+// Tiny deterministic PRNG seeded from a string (exported for slots.js) — same seed always produces
 // the same sequence, so "randomly booked" hours stay stable across repeat
 // requests/reloads for a given date instead of reshuffling every time.
-function seededRandom(seed) {
+export function seededRandom(seed) {
   let h = 0;
   for (let i = 0; i < seed.length; i++) {
     h = (Math.imul(31, h) + seed.charCodeAt(i)) | 0;
@@ -60,6 +79,15 @@ function seededRandom(seed) {
     h = (Math.imul(1103515245, h) + 12345) | 0;
     return ((h >>> 0) % 100000) / 100000;
   };
+}
+
+// Which pool hours are offered on a date: one per period (morning /
+// afternoon / evening), chosen by a PRNG seeded with the date, so it is
+// identical for every visitor and reload but varies from day to day.
+export function offeredClarityHours(dateStr) {
+  const rand = seededRandom(`offer:${dateStr}`);
+  const picks = CLARITY_PERIODS.map((hours) => hours[Math.floor(rand() * hours.length)]);
+  return picks.slice(0, CLARITY_MAX_OFFERED_PER_DAY).sort((a, b) => a - b);
 }
 
 // Fake "already booked" hours shown on the Clarity Call grid for social

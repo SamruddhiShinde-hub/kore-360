@@ -23,8 +23,9 @@ export default async function handler(req, res) {
     // just hiding them.
     const days = results.map(({ date, slots }) => ({
       date,
-      slots: slots.filter((s) => !s.booked).map((s) => s.time),
-      bookedSlots: slots.filter((s) => s.booked).map((s) => s.time),
+      slots: slots.filter((s) => s.state === 'available').map((s) => s.time),
+      bookedSlots: slots.filter((s) => s.state === 'booked').map((s) => s.time),
+      unavailableSlots: slots.filter((s) => s.state === 'unavailable').map((s) => s.time),
     }));
     res.status(200).json({ days });
   } catch (err) {

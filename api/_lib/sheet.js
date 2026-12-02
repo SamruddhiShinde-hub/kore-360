@@ -1,6 +1,6 @@
 import { google } from 'googleapis';
 import { getGoogleAuth } from './googleAuth.js';
-import { SHEET_ID, SHEET_RANGE, CONNECT_LEADS_SHEET_ID, CONNECT_LEADS_SHEET_RANGE, LEAGUE_LEADS_SHEET_ID, LEAGUE_LEADS_SHEET_RANGE, EVENT_LEADS_SHEET_RANGE } from './config.js';
+import { AVAILABILITY_OVERRIDES_RANGE, SHEET_ID, SHEET_RANGE, CONNECT_LEADS_SHEET_ID, CONNECT_LEADS_SHEET_RANGE, LEAGUE_LEADS_SHEET_ID, LEAGUE_LEADS_SHEET_RANGE, EVENT_LEADS_SHEET_RANGE } from './config.js';
 
 // Column order matches the sheet header row:
 // holdId | sessionId | sessionName | slotStart | slotEnd | userName | userEmail | status | paymentLinkId | createdAt | userPhone
@@ -91,6 +91,26 @@ export async function findBookingByPaymentLinkId(paymentLinkId) {
 export async function getActiveHolds() {
   const bookings = await getAllBookings();
   return bookings.filter((b) => b.status === 'hold' || b.status === 'paid');
+}
+
+// Owner-managed availability overrides (booking sheet, "Availability
+// Overrides" tab — see config.js). A missing tab simply means no overrides.
+// Cached briefly so a burst of availability requests reads the sheet once.
+let overridesCache = null;
+export async function getAvailabilityOverrides() {
+  if (overridesCache && Date.now() - overridesCache.at < 60 * 1000) return overridesCache.rows;
+  let rows = [];
+  try {
+    const sheets = sheetsClient();
+    const res = await sheets.spreadsheets.values.get({ spreadsheetId: SHEET_ID, range: AVAILABILITY_OVERRIDES_RANGE });
+    rows = (res.data.values || [])
+      .map(([date, time, action]) => ({ date: String(date || '').trim(), time: String(time || '').trim(), action: String(action || '').trim().toLowerCase() }))
+      .filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.date) && (r.time === '*' || /^\d{1,2}:\d{2}$/.test(r.time)) && (r.action === 'open' || r.action === 'close'));
+  } catch (err) {
+    console.warn('availability overrides unavailable:', err.message);
+  }
+  overridesCache = { at: Date.now(), rows };
+  return rows;
 }
 
 // The "Let's connect" WhatsApp popup — a separate spreadsheet from the

@@ -12,11 +12,12 @@ export default async function handler(req, res) {
     const detailed = await computeSlotsDetailed(sessionId, date);
     // `slots` stays available-only for back-compat; `bookedSlots` lets the
     // frontend show already-taken times instead of just hiding them.
-    const slots = detailed.filter((s) => !s.booked).map((s) => s.time);
-    const bookedSlots = detailed.filter((s) => s.booked).map((s) => s.time);
+    const slots = detailed.filter((s) => s.state === 'available').map((s) => s.time);
+    const bookedSlots = detailed.filter((s) => s.state === 'booked').map((s) => s.time);
+    const unavailableSlots = detailed.filter((s) => s.state === 'unavailable').map((s) => s.time);
     // Tells the frontend to skip the day/time picker and just show the one
     // slot as read-only (see SESSIONS[sessionId].fixedStart in config.js).
-    res.status(200).json({ slots, bookedSlots, fixed: Boolean(SESSIONS[sessionId].fixedStart) });
+    res.status(200).json({ slots, bookedSlots, unavailableSlots, fixed: Boolean(SESSIONS[sessionId].fixedStart) });
   } catch (err) {
     console.error('availability error', err);
     res.status(500).json({ error: 'Failed to compute availability' });

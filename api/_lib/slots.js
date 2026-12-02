@@ -1,6 +1,6 @@
-import { AVAILABILITY, BLOCKED_DATES, CLARITY_FIXED_HOURS, HOLD_TTL_MINUTES, getFakeBookedHours, getSession, getSlotStepMinutes } from './config.js';
+import { AVAILABILITY, BLOCKED_DATES, CLARITY_FIXED_HOURS, CLARITY_MAX_BOOKINGS_PER_DAY, HOLD_TTL_MINUTES, getSession, getSlotStepMinutes, offeredClarityHours } from './config.js';
 import { getBusyIntervals } from './calendar.js';
-import { getActiveHolds } from './sheet.js';
+import { getActiveHolds, getAvailabilityOverrides } from './sheet.js';
 
 const IST_OFFSET = '+05:30';
 const MIN_NOTICE_MINUTES = 120; // don't offer slots starting within the next 2 hours
@@ -33,42 +33,79 @@ function istHour(ms) {
   return parseInt(hourStr, 10) % 24;
 }
 
+export { offeredClarityHours };
+
+const hhmm = (h, m = 0) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+const toMinutes = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+
+// Clarity Call day plan with three honest states per time:
+//   available   — offered and free; the only state that can be booked
+//   booked      — a paid booking in the sheet occupies it
+//   unavailable — not offered today, closed by the owner, Krish is busy in
+//                 Calendar, someone's payment is in progress, or the day has
+//                 reached its booking cap
+export function clarityDayPlan({ dateStr, busy, activeHolds, overrides = [], earliestStart, durationMs }) {
+  const today = overrides.filter((o) => o.date === dateStr);
+  const dayClosed = today.some((o) => o.time === '*' && o.action === 'close');
+  // Opened times must sit inside the hours the Calendar busy check covers.
+  const inWindow = (t) => { const mins = toMinutes(t); return mins >= AVAILABILITY.startHour * 60 && mins + durationMs / 60000 <= AVAILABILITY.endHour * 60; };
+  const opened = today.filter((o) => o.action === 'open' && o.time !== '*').map((o) => o.time.padStart(5, '0')).filter(inWindow);
+  const closed = new Set(today.filter((o) => o.action === 'close' && o.time !== '*').map((o) => o.time.padStart(5, '0')));
+
+  const offered = new Set(offeredClarityHours(dateStr).map((h) => hhmm(h)));
+  opened.forEach((t) => offered.add(t));
+  closed.forEach((t) => offered.delete(t));
+
+  const candidates = [...new Set([...CLARITY_FIXED_HOURS.map((h) => hhmm(h)), ...opened])].sort((a, b) => toMinutes(a) - toMinutes(b));
+
+  const dayStart = istDate(dateStr, 0, 0).getTime();
+  const dayEnd = dayStart + 24 * 60 * 60 * 1000;
+  const dayBookings = activeHolds.filter((h) => { const t = new Date(h.slotStart).getTime(); return t >= dayStart && t < dayEnd; });
+  const cap = CLARITY_MAX_BOOKINGS_PER_DAY + opened.length;
+  const capReached = dayBookings.length >= cap;
+
+  const slots = [];
+  for (const t of candidates) {
+    const [h, m] = t.split(':').map(Number);
+    const start = istDate(dateStr, h, m).getTime();
+    const end = start + durationMs;
+    if (start < earliestStart) continue; // inside the notice window: never offered
+
+    const hit = (list) => list.find((x) => overlaps(start, end, new Date(x.slotStart).getTime(), new Date(x.slotEnd).getTime()));
+    const holder = hit(activeHolds);
+    let state;
+    if (holder && holder.status === 'paid') state = 'booked';
+    else if (dayClosed || !offered.has(t)) state = 'unavailable';
+    else if (holder) state = 'unavailable'; // a payment is in progress
+    else if (busy.some((b) => overlaps(start, end, new Date(b.start).getTime(), new Date(b.end).getTime()))) state = 'unavailable';
+    else if (capReached) state = 'unavailable';
+    else state = 'available';
+    slots.push({ time: new Date(start).toISOString(), state, booked: state === 'booked' });
+  }
+  return slots;
+}
+
 // Shared by both the single-day and range computations below, once busy/hold
-// data has already been fetched for whatever window covers dateStr. Returns
-// every candidate slot with a `booked` flag rather than silently dropping
-// taken ones, so the frontend can show them (greyed out) instead of hiding
-// them — slots within the minimum-notice window are still omitted entirely
-// since those were never offered to begin with.
-function generateDaySlotsDetailed({ dateStr, sessionId, session, busy, activeHolds, earliestStart }) {
+// data has already been fetched for whatever window covers dateStr. Each slot
+// carries `state` ('available' | 'booked' | 'unavailable'); `booked` is kept
+// for older callers. Slots within the minimum-notice window are omitted.
+function generateDaySlotsDetailed({ dateStr, sessionId, session, busy, activeHolds, overrides, earliestStart }) {
   if (BLOCKED_DATES.includes(dateStr)) return [];
   if (!AVAILABILITY.workingDays.includes(dayOfWeek(dateStr))) return [];
 
   const durationMs = session.durationMinutes * 60 * 1000;
+  if (sessionId === 'clarity') return clarityDayPlan({ dateStr, busy, activeHolds, overrides, earliestStart, durationMs });
 
-  let candidateStarts;
-  if (sessionId === 'clarity') {
-    candidateStarts = CLARITY_FIXED_HOURS.map((h) => istDate(dateStr, h, 0).getTime());
-  } else {
-    const windowStart = istDate(dateStr, AVAILABILITY.startHour, 0).getTime();
-    const windowEnd = istDate(dateStr, AVAILABILITY.endHour, 0).getTime();
-    const stepMs = (getSlotStepMinutes(sessionId) + AVAILABILITY.bufferMinutes) * 60 * 1000;
-    candidateStarts = [];
-    for (let start = windowStart; start + durationMs <= windowEnd; start += stepMs) candidateStarts.push(start);
-  }
-
-  // Fake "already booked" hours for social proof — Clarity Call only.
-  const fakeBookedHours = sessionId === 'clarity' ? getFakeBookedHours(dateStr) : [];
-
+  const windowStart = istDate(dateStr, AVAILABILITY.startHour, 0).getTime();
+  const windowEnd = istDate(dateStr, AVAILABILITY.endHour, 0).getTime();
+  const stepMs = (getSlotStepMinutes(sessionId) + AVAILABILITY.bufferMinutes) * 60 * 1000;
   const slots = [];
-  for (const start of candidateStarts) {
+  for (let start = windowStart; start + durationMs <= windowEnd; start += stepMs) {
     const end = start + durationMs;
     if (start < earliestStart) continue;
-
-    const blockedByCalendar = busy.some((b) => overlaps(start, end, new Date(b.start).getTime(), new Date(b.end).getTime()));
-    const blockedByHold = !blockedByCalendar && activeHolds.some((h) => overlaps(start, end, new Date(h.slotStart).getTime(), new Date(h.slotEnd).getTime()));
-    const blockedByFakeBooking = fakeBookedHours.includes(istHour(start));
-
-    slots.push({ time: new Date(start).toISOString(), booked: blockedByCalendar || blockedByHold || blockedByFakeBooking });
+    const taken = busy.some((b) => overlaps(start, end, new Date(b.start).getTime(), new Date(b.end).getTime()))
+      || activeHolds.some((h) => overlaps(start, end, new Date(h.slotStart).getTime(), new Date(h.slotEnd).getTime()));
+    slots.push({ time: new Date(start).toISOString(), state: taken ? 'booked' : 'available', booked: taken });
   }
   return slots;
 }
@@ -77,7 +114,7 @@ function generateDaySlotsDetailed({ dateStr, sessionId, session, busy, activeHol
 // validation on hold creation, the day-strip "does this day have openings"
 // check).
 function generateDaySlots(args) {
-  return generateDaySlotsDetailed(args).filter((s) => !s.booked).map((s) => s.time);
+  return generateDaySlotsDetailed(args).filter((s) => s.state === 'available').map((s) => s.time);
 }
 
 // Returns an array of ISO start-time strings available for the given session on the given date.
@@ -100,14 +137,15 @@ export async function computeAvailableSlots(sessionId, dateStr) {
   const windowStart = istDate(dateStr, AVAILABILITY.startHour, 0);
   const windowEnd = istDate(dateStr, AVAILABILITY.endHour, 0);
 
-  const [busy, holds] = await Promise.all([
+  const [busy, holds, overrides] = await Promise.all([
     getBusyIntervals(windowStart.toISOString(), windowEnd.toISOString()),
     getActiveHolds(),
+    sessionId === 'clarity' ? getAvailabilityOverrides() : [],
   ]);
   const activeHolds = holds.filter((h) => h.status === 'paid' || !isHoldExpired(h));
   const earliestStart = Date.now() + MIN_NOTICE_MINUTES * 60 * 1000;
 
-  return generateDaySlots({ dateStr, sessionId, session, busy, activeHolds, earliestStart });
+  return generateDaySlots({ dateStr, sessionId, session, busy, activeHolds, overrides, earliestStart });
 }
 
 // Detailed variants of the two functions above, for the frontend pickers —
@@ -120,20 +158,21 @@ export async function computeSlotsDetailed(sessionId, dateStr) {
 
   if (session.fixedStart) {
     const slots = await computeAvailableSlots(sessionId, dateStr);
-    return slots.map((time) => ({ time, booked: false }));
+    return slots.map((time) => ({ time, state: 'available', booked: false }));
   }
 
   const windowStart = istDate(dateStr, AVAILABILITY.startHour, 0);
   const windowEnd = istDate(dateStr, AVAILABILITY.endHour, 0);
 
-  const [busy, holds] = await Promise.all([
+  const [busy, holds, overrides] = await Promise.all([
     getBusyIntervals(windowStart.toISOString(), windowEnd.toISOString()),
     getActiveHolds(),
+    sessionId === 'clarity' ? getAvailabilityOverrides() : [],
   ]);
   const activeHolds = holds.filter((h) => h.status === 'paid' || !isHoldExpired(h));
   const earliestStart = Date.now() + MIN_NOTICE_MINUTES * 60 * 1000;
 
-  return generateDaySlotsDetailed({ dateStr, sessionId, session, busy, activeHolds, earliestStart });
+  return generateDaySlotsDetailed({ dateStr, sessionId, session, busy, activeHolds, overrides, earliestStart });
 }
 
 export async function computeSlotsRangeDetailed(sessionId, dateStrs) {
@@ -142,21 +181,22 @@ export async function computeSlotsRangeDetailed(sessionId, dateStrs) {
 
   if (session.fixedStart) {
     const perDay = await Promise.all(dateStrs.map((d) => computeAvailableSlots(sessionId, d)));
-    return dateStrs.map((date, i) => ({ date, slots: perDay[i].map((time) => ({ time, booked: false })) }));
+    return dateStrs.map((date, i) => ({ date, slots: perDay[i].map((time) => ({ time, state: 'available', booked: false })) }));
   }
 
   const overallStart = istDate(dateStrs[0], AVAILABILITY.startHour, 0);
   const overallEnd = istDate(dateStrs[dateStrs.length - 1], AVAILABILITY.endHour, 0);
 
-  const [busy, holds] = await Promise.all([
+  const [busy, holds, overrides] = await Promise.all([
     getBusyIntervals(overallStart.toISOString(), overallEnd.toISOString()),
     getActiveHolds(),
+    sessionId === 'clarity' ? getAvailabilityOverrides() : [],
   ]);
   const activeHolds = holds.filter((h) => h.status === 'paid' || !isHoldExpired(h));
   const earliestStart = Date.now() + MIN_NOTICE_MINUTES * 60 * 1000;
 
   return dateStrs.map((dateStr) => ({
     date: dateStr,
-    slots: generateDaySlotsDetailed({ dateStr, sessionId, session, busy, activeHolds, earliestStart }),
+    slots: generateDaySlotsDetailed({ dateStr, sessionId, session, busy, activeHolds, overrides, earliestStart }),
   }));
 }

@@ -2,6 +2,7 @@ import { HOME_SOCIAL } from '../../homeContent.js';
 import { track } from '../../lib/analytics.js';
 import Reveal from '../Reveal.jsx';
 import InView from './InView.jsx';
+import logo from '../../assets/Final - white logo-14.png';
 
 function InstagramIcon() {
   return (
@@ -25,11 +26,12 @@ export default function StayConnected() {
           {s.profiles.map((p, i) => (
             <li key={p.id} className="h3-stagger" style={{ '--i': i }}>
               <a
-                href={p.url} target="_blank" rel="noopener noreferrer" className="h3-profile"
+                href={p.url} target="_blank" rel="noopener noreferrer" className={`h3-profile h3-profile--${p.id}`}
                 onClick={() => track('homepage_instagram_click', { profile: p.id })}
               >
-                <span className="h3-profile-img"><img src={p.image} alt={p.imageAlt} loading="lazy" decoding="async" /></span>
+                <span className="h3-profile-img"><img src={p.image} alt={p.imageAlt} loading="lazy" decoding="async" style={{ objectPosition: p.focal }} /></span>
                 <span className="h3-profile-shade" aria-hidden="true" />
+                {p.showLogo && <img className="h3-profile-logo" src={logo} alt="KORE 360" width="261" height="250" loading="lazy" decoding="async" />}
                 <span className="h3-profile-body">
                   <span className="h3-profile-handle"><InstagramIcon /> {p.handle}</span>
                   <span className="h3-profile-name">{p.name}</span>

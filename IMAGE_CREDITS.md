@@ -48,3 +48,21 @@ All from Pexels (Pexels License: free commercial use, no attribution required).
 ## Homepage hero film (`public/home/showreel-v2-*.mp4`)
 
 Pexels footage; full clip list in the project review notes (HERO-VIDEO-MANIFEST.md).
+
+## Homepage Scale Wall (`public/home/wall/`)
+
+Pexels (Pexels License), shown as illustration; a caption on the page says so.
+
+| Panel | Pexels photo | Photographer |
+|---|---|---|
+| 5+ Years of Experience | https://www.pexels.com/photo/29775304/ | Victor Silva |
+| 500+ Matches Supported | https://www.pexels.com/photo/36741130/ (cropped to the stadium bowl) | Ajay Parab |
+| ₹25 Cr+ Budget Managed | https://www.pexels.com/photo/30831640/ | Faron Brazis |
+| 1 Lakh+ Crowd Handled | https://www.pexels.com/photo/40317556/ | Yizi Zeng |
+
+## Homepage Instagram cards
+
+| File | Source |
+|---|---|
+| home/social-kore-v2.webp | KORE 360's own photo (ECL match-day pitch preparation) |
+| home/social-krish-v2.webp | Krish Lalwani's professional photoshoot, DSC00205 (cropped, exposure only) |

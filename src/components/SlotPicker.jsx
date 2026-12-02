@@ -60,15 +60,17 @@ export default function SlotPicker({ sessionId, heading = 'When should we connec
     return () => { cancelled = true; };
   }, [sessionId]);
 
-  // Combine available + already-booked slots into one time-sorted list so
-  // booked times still show up (greyed out, unselectable) instead of just
-  // vanishing from the grid.
+  // One time-sorted list with three honest states: available (bookable),
+  // booked (a confirmed booking) and unavailable (not offered that day).
   const daySlots = useMemo(() => {
     const day = daysData?.find((d) => d.date === selectedDate);
     if (!day) return [];
-    const available = (day.slots || []).map((time) => ({ time, booked: false }));
-    const booked = (day.bookedSlots || []).map((time) => ({ time, booked: true }));
-    return [...available, ...booked].sort((a, b) => new Date(a.time) - new Date(b.time));
+    const available = (day.slots || []).map((time) => ({ time, state: 'available' }));
+    const booked = (day.bookedSlots || []).map((time) => ({ time, state: 'booked' }));
+    const unavailable = (day.unavailableSlots || []).map((time) => ({ time, state: 'unavailable' }));
+    return [...available, ...booked, ...unavailable]
+      .map((x) => ({ ...x, booked: x.state !== 'available' }))
+      .sort((a, b) => new Date(a.time) - new Date(b.time));
   }, [daysData, selectedDate]);
 
   const buckets = useMemo(() => {
@@ -83,7 +85,7 @@ export default function SlotPicker({ sessionId, heading = 'When should we connec
     // Prefer a period that actually has something bookable; only fall back
     // to a booked-only period (still worth showing, just nothing to pick)
     // if every period is fully taken.
-    const hasAvailable = (p) => buckets[p].some((s) => !s.booked);
+    const hasAvailable = (p) => buckets[p].some((s) => s.state === 'available');
     if (hasAvailable('morning')) setSelectedPeriod('morning');
     else if (hasAvailable('midday')) setSelectedPeriod('midday');
     else if (hasAvailable('evening')) setSelectedPeriod('evening');
@@ -102,9 +104,8 @@ export default function SlotPicker({ sessionId, heading = 'When should we connec
         <div>
           <div style={{ fontWeight: 800, fontSize: '16px' }}>{heading}</div>
           {sessionId === 'clarity' && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', fontWeight: 700, color: '#ef4444', marginTop: '4px' }}>
-              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#ef4444', display: 'inline-block' }} />
-              Limited slots remaining
+            <div style={{ fontSize: '11.5px', fontWeight: 600, color: 'var(--text-muted)', marginTop: '4px' }}>
+              A few calls a day, so each one gets proper time
             </div>
           )}
         </div>
@@ -124,7 +125,8 @@ export default function SlotPicker({ sessionId, heading = 'When should we connec
               const isSelected = d.date === selectedDate;
               const hasSlots = d.slots.length > 0;
               const hasBookedSlots = (d.bookedSlots?.length || 0) > 0;
-              const hasAnySlots = hasSlots || hasBookedSlots;
+              const hasAnySlots = hasSlots || hasBookedSlots || (d.unavailableSlots?.length || 0) > 0;
+              // Only call a day "booked" when its offered times really are taken.
               const fullyBooked = !hasSlots && hasBookedSlots;
               return (
                 <button
@@ -148,8 +150,8 @@ export default function SlotPicker({ sessionId, heading = 'When should we connec
                     <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.04em', whiteSpace: 'nowrap', padding: '1px 6px', borderRadius: '999px', background: isSelected ? 'rgba(255,255,255,0.28)' : 'rgba(var(--border-rgb),0.1)', color: isSelected ? '#FFFFFF' : 'var(--text-faint)' }}>BOOKED</span>
                   )}
                   {hasSlots && (
-                    <span style={{ fontSize: '9px', fontWeight: 700, whiteSpace: 'nowrap', color: isSelected ? '#FFD1D1' : '#ef4444' }}>
-                      {d.slots.length} slot{d.slots.length === 1 ? '' : 's'} left
+                    <span style={{ fontSize: '9px', fontWeight: 700, whiteSpace: 'nowrap', color: isSelected ? '#FFFFFF' : 'var(--kore-orange-text)' }}>
+                      {d.slots.length} available
                     </span>
                   )}
                 </button>
@@ -187,27 +189,32 @@ export default function SlotPicker({ sessionId, heading = 'When should we connec
             <div style={{ fontSize: '13.5px', color: 'var(--text-muted)', padding: '10px 0', marginBottom: '18px' }}>No slots in this window — try another day or time of day.</div>
           ) : (
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(78px,1fr))', gap: '8px', marginBottom: '18px' }}>
-              {visibleSlots.map(({ time, booked }) => {
+              {visibleSlots.map(({ time, state }) => {
                 const isSelected = selectedSlot === time;
+                const isAvailable = state === 'available';
+                const isBooked = state === 'booked';
+                const label = new Date(time).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
                 return (
                   <button
                     key={time}
                     type="button"
-                    disabled={booked}
+                    disabled={!isAvailable}
                     onClick={() => setSelectedSlot(time)}
-                    title={booked ? 'Already booked' : undefined}
+                    title={isBooked ? 'Already booked' : !isAvailable ? 'Not offered at this time' : undefined}
+                    aria-label={isAvailable ? `${label}, available` : isBooked ? `${label}, booked` : `${label}, unavailable`}
                     style={{
                       display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px',
-                      padding: '9px 6px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, cursor: booked ? 'not-allowed' : 'pointer',
-                      border: isSelected ? '1px solid transparent' : '1px solid rgba(var(--border-rgb),0.16)',
-                      background: isSelected ? 'var(--kore-gradient)' : booked ? 'rgba(var(--border-rgb),0.06)' : 'transparent',
-                      color: isSelected ? '#FFFFFF' : booked ? 'var(--text-faint)' : 'var(--text)',
-                      opacity: booked ? 0.6 : 1,
-                      textDecoration: booked ? 'line-through' : 'none',
+                      padding: '9px 6px', borderRadius: '8px', fontSize: '13px', fontWeight: isAvailable ? 700 : 500, cursor: isAvailable ? 'pointer' : 'not-allowed',
+                      border: isSelected ? '1px solid transparent' : isAvailable ? '1px solid var(--kore-orange)' : '1px dashed rgba(var(--border-rgb),0.14)',
+                      background: isSelected ? 'var(--kore-gradient)' : isAvailable ? 'rgba(240,81,35,0.08)' : 'transparent',
+                      color: isSelected ? '#FFFFFF' : isAvailable ? 'var(--text)' : 'var(--text-faint)',
+                      opacity: isAvailable ? 1 : isBooked ? 0.7 : 0.45,
+                      textDecoration: isBooked ? 'line-through' : 'none',
                     }}
                   >
-                    {new Date(time).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' })}
-                    {booked && <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.04em', textDecoration: 'none' }}>BOOKED</span>}
+                    {label}
+                    {isBooked && <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.04em', textDecoration: 'none' }}>BOOKED</span>}
+                    {!isAvailable && !isBooked && <span style={{ fontSize: '9px', fontWeight: 600, letterSpacing: '0.02em' }}>Unavailable</span>}
                   </button>
                 );
               })}

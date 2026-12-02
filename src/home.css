@@ -76,20 +76,35 @@
 .h3-motion .h3-in { opacity: 0; transform: translateY(20px); animation: h3-rise .8s var(--h3-ease) forwards; animation-delay: var(--d, 0ms); }
 @keyframes h3-rise { to { opacity: 1; transform: none; } }
 
-/* ============ 02 NUMBERS ============ */
-.h3-numbers { background: linear-gradient(180deg, #0A0A0A 0%, #111 100%); padding: clamp(56px, 7vw, 88px) 0 clamp(64px, 8vw, 96px); }
-.h3-numbers-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-bottom: clamp(28px, 4vw, 44px); }
-.h3-numbers-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.h3-num { display: flex; flex-direction: column; gap: 12px; padding: 4px clamp(16px, 2.4vw, 36px); border-left: 1px solid var(--h3-line); }
-.h3-num:first-child { padding-left: 0; border-left: none; }
-.h3-num-value { position: relative; display: inline-block; font-weight: 900; letter-spacing: -0.03em; line-height: 1; font-size: clamp(38px, 4.8vw, 68px); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.h3-num-sizer { visibility: hidden; }
-.h3-num-live { position: absolute; left: 0; top: 0; }
-.h3-num-label { font-size: 13.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--h3-muted); }
-.h3-num::before { content: ''; display: block; width: 28px; height: 2px; background: var(--kore-orange); margin-bottom: 6px; }
-.h3-motion .h3-num { opacity: 0; transform: translateY(16px); transition: opacity .6s var(--h3-ease), transform .6s var(--h3-ease); transition-delay: calc(var(--i) * 80ms); }
-.h3-motion .h3-num.is-in { opacity: 1; transform: none; }
-.h3-numbers-note { font-size: 13px; color: var(--h3-faint); margin: 28px 0 0; }
+/* ============ 02 THE SCALE WALL ============ */
+.h3-scale { padding: clamp(56px, 7vw, 88px) 0 clamp(40px, 5vw, 64px); background: #0A0A0A; }
+.h3-scale-head { margin-bottom: clamp(22px, 2.6vw, 32px); }
+.h3-scale-title { font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.08; font-size: clamp(22px, 2.2vw, 32px); margin: 0; color: #fff; }
+.h3-wall { position: relative; display: flex; height: clamp(320px, 26vw, 380px); overflow: hidden; background: #000; isolation: isolate; }
+.h3-wall-panel { position: relative; margin: 0; flex: 1 1 0; min-width: 0; overflow: hidden; cursor: default; outline: none; transition: flex-grow .45s cubic-bezier(.2,.7,.2,1); }
+.h3-wall-panel.is-feature { flex-grow: 2; }
+.h3-wall.has-active .h3-wall-panel { flex-grow: .85; }
+.h3-wall.has-active .h3-wall-panel.is-active { flex-grow: 2.15; }
+.h3-wall-panel + .h3-wall-panel { border-left: 1px solid rgba(255,255,255,0.14); }
+.h3-wall-panel img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.06); transition: transform .6s cubic-bezier(.2,.7,.2,1), filter .45s; filter: saturate(.92) brightness(.92); }
+.h3-wall-panel.is-active img { transform: scale(1); filter: saturate(1) brightness(1); }
+.h3-wall-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0.20) 0%, rgba(0,0,0,0.12) 35%, rgba(0,0,0,0.70) 72%, rgba(0,0,0,0.90) 100%); }
+.h3-wall-copy { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 10px; padding: clamp(18px, 2vw, 28px); }
+.h3-wall-num { font-weight: 900; letter-spacing: -0.03em; line-height: .95; font-size: clamp(36px, 3.6vw, 60px); color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.h3-wall-panel.is-feature .h3-wall-num { font-size: clamp(44px, 4.6vw, 76px); }
+.h3-wall-accent { display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--kore-orange); transition: width .45s cubic-bezier(.2,.7,.2,1); }
+.h3-wall-panel.is-active .h3-wall-accent { width: 64px; }
+.h3-wall-label { font-size: 12.5px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(255,255,255,0.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h3-wall-panel:focus-visible { box-shadow: inset 0 0 0 2px var(--kore-orange); }
+.h3-wall-note { font-size: 11.5px; color: rgba(255,255,255,0.4); margin: 10px auto 0; text-align: right; }
+/* entrance: wall reveals, one light sweep, figures in sequence */
+.h3-wall-sweep { position: absolute; inset: -10% auto -10% 0; width: 32%; pointer-events: none; background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,236,214,0.20) 50%, rgba(255,255,255,0) 100%); transform: translateX(-120%); opacity: 0; z-index: 2; }
+.h3-motion .h3-wall { clip-path: inset(0 0 0 100%); transition: clip-path .8s cubic-bezier(.65,0,.35,1); }
+.h3-motion .h3-wall.is-in { clip-path: inset(0 0 0 0); }
+.h3-motion .h3-wall.is-in .h3-wall-sweep { animation: h3-sweep 1.3s .55s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes h3-sweep { 0% { opacity: 0; transform: translateX(-120%); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateX(420%); } }
+.h3-motion .h3-wall-copy { opacity: 0; transform: translateY(14px); transition: opacity .55s ease, transform .55s cubic-bezier(.2,.7,.2,1); transition-delay: calc(.55s + var(--i) * 110ms); }
+.h3-motion .h3-wall.is-in .h3-wall-copy { opacity: 1; transform: none; }
 
 /* ============ shared stagger ============ */
 .h3-motion .h3-stagger { opacity: 0; transform: translateY(22px); transition: opacity .65s var(--h3-ease), transform .65s var(--h3-ease); transition-delay: calc(var(--i, 0) * 80ms); }
@@ -247,7 +262,11 @@ textarea.h3-input { resize: vertical; min-height: 110px; line-height: 1.5; }
 .h3-profile { position: relative; display: block; aspect-ratio: 5 / 4; border-radius: 14px; overflow: hidden; color: #fff; text-decoration: none; isolation: isolate; background: #1a1a1a; }
 .h3-profile-img { position: absolute; inset: 0; z-index: -2; }
 .h3-profile-img img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; display: block; transition: transform .5s var(--h3-ease); }
-.h3-profile-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,0.05) 15%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.92) 75%, rgba(0,0,0,0.96) 100%); }
+.h3-profile-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0.10) 22%, rgba(0,0,0,0.18) 42%, rgba(0,0,0,0.78) 68%, rgba(0,0,0,0.94) 100%); }
+.h3-profile-img img { filter: saturate(.95) contrast(1.04); }
+/* tone-match the bright studio portrait to the darker event photo (exposure only) */
+.h3-profile--krish .h3-profile-img img { filter: brightness(.78) contrast(1.08) saturate(.95); }
+.h3-profile-logo { position: absolute; top: clamp(18px, 2.4vw, 28px); left: clamp(20px, 3vw, 34px); width: auto; height: clamp(40px, 4vw, 56px); object-fit: contain; filter: drop-shadow(0 2px 10px rgba(0,0,0,0.45)); }
 .h3-profile-body { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: 8px; padding: clamp(22px, 3vw, 34px); }
 .h3-profile-handle { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: rgba(255,255,255,0.86); }
 .h3-profile-name { font-weight: 900; font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -0.01em; }
@@ -266,13 +285,21 @@ textarea.h3-input { resize: vertical; min-height: 110px; line-height: 1.5; }
   .h3-tm-layout { grid-template-columns: minmax(0, 1fr); }
   .h3-tm-quotes { display: grid; grid-template-columns: 1fr 1fr; }
 }
+@media (max-width: 768px) {
+  /* 2×2 photo grid on phones: all four figures together, no hover expansion */
+  .h3-wall { display: grid; grid-template-columns: 1fr 1fr; height: auto; gap: 2px; background: #000; }
+  .h3-wall-panel, .h3-wall-panel.is-feature, .h3-wall.has-active .h3-wall-panel, .h3-wall.has-active .h3-wall-panel.is-active { flex: none; aspect-ratio: 1 / 1.08; }
+  .h3-wall-panel + .h3-wall-panel { border-left: 0; }
+  .h3-wall-panel img { transform: none; filter: none; }
+  .h3-wall-num, .h3-wall-panel.is-feature .h3-wall-num { font-size: clamp(30px, 9.2vw, 40px); }
+  .h3-wall-label { font-size: 11px; letter-spacing: 0.1em; white-space: normal; }
+  .h3-wall-copy { gap: 8px; padding: 14px; }
+  .h3-wall-panel.is-active .h3-wall-accent { width: 28px; }
+}
 @media (min-width: 641px) and (max-width: 900px) {
   .h3-caps-rail { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
-  .h3-numbers-grid { grid-template-columns: 1fr 1fr; row-gap: 34px; }
-  .h3-num { padding: 0 0 0 18px; }
-  .h3-num:nth-child(odd) { padding-left: 0; border-left: none; }
   .h3-founder { grid-template-columns: minmax(0, 1fr); }
   .h3-founder-photo { max-width: 520px; }
   .h3-social-grid { grid-template-columns: minmax(0, 1fr); }
@@ -309,12 +336,13 @@ textarea.h3-input { resize: vertical; min-height: 110px; line-height: 1.5; }
   .h3-hero-ctas .h3-btn { flex: 1 1 100%; }
 }
 @media (max-width: 360px) {
-  .h3-num-value { font-size: 34px; }
+  .h3-wall-num, .h3-wall-panel.is-feature .h3-wall-num { font-size: 30px; }
 }
 
 /* ============ REDUCED MOTION ============ */
 @media (prefers-reduced-motion: reduce) {
   .h3-hero-cue span { animation: none; }
+  .h3-wall-panel, .h3-wall-panel img, .h3-wall-accent { transition: none; }
   .h3-drawer, .h3-drawer-backdrop, .h3-drawer-view,
   .h3-drawer-root.is-closing .h3-drawer, .h3-drawer-root.is-closing .h3-drawer-backdrop { animation-duration: 1ms; }
   .h3-cap-img img, .h3-profile-img img, .h3-cap-body { transition: none; }

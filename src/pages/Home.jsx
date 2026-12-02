@@ -1,6 +1,6 @@
 import PageMeta from '../components/PageMeta.jsx';
 import HomeHero from '../components/home/HomeHero.jsx';
-import ExperienceNumbers from '../components/home/ExperienceNumbers.jsx';
+import ScaleWall from '../components/home/ScaleWall.jsx';
 import BrandsGrid from '../components/home/BrandsGrid.jsx';
 import Capabilities from '../components/home/Capabilities.jsx';
 import FounderSection from '../components/home/FounderSection.jsx';
@@ -26,7 +26,7 @@ export default function Home() {
         path="/"
       />
       <HomeHero />
-      <ExperienceNumbers />
+      <ScaleWall />
       <BrandsGrid />
       <Capabilities />
       <FounderSection />
