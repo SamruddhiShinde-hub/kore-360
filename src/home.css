@@ -43,25 +43,31 @@
 .h3-hero-media { position: absolute; inset: 0; z-index: -2; }
 .h3-hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .h3-motion .h3-hero-video { animation: h3-fade .9s ease both; }
-.h3-hero-shade { position: absolute; inset: 0; z-index: -1; background:
-  linear-gradient(90deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.55) 42%, rgba(0,0,0,0.12) 75%),
-  linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0.25) 60%, rgba(10,10,10,1) 100%); }
-.h3-hero-content { width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(120px, 20vh, 200px) clamp(16px, 4vw, 40px) clamp(56px, 10vh, 112px); }
+/* Directional cinematic overlay on the footage (never on the text): the
+   left, where the copy sits, stays consistently dark; the right keeps the
+   video visible. Tuned against every second of the 15 s loop. */
+.h3-hero-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background:
+  linear-gradient(90deg, rgba(0,0,0,0.80) 0%, rgba(0,0,0,0.68) 45%, rgba(0,0,0,0.30) 100%),
+  linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 62%, rgba(10,10,10,0.95) 100%); }
+.h3-hero-content { width: 100%; max-width: 1240px; margin: 0 auto; padding: clamp(120px, 20vh, 200px) clamp(20px, 4vw, 40px) clamp(56px, 10vh, 104px); }
 .h3-hero-eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 0.2em; color: rgba(255,255,255,0.86); margin: 0 0 clamp(16px, 2.6vh, 24px); }
-/* H1 = exactly two lines at every width. Each line is a no-wrap block and
-   the font size is the container width ÷ 13.8em — the measured width of the
-   longer line ("TO THE GRAND EXPERIENCE." = 13.24em in Lato Black at
-   -0.02em tracking) plus ~4% headroom for the fallback font before Lato
-   loads. Capped at 88px on wide screens and by viewport height on short ones. */
-.h3-hero-inner { container-type: inline-size; }
-.h3-hero-title { font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1.02; margin: 0 0 clamp(14px, 2.4vh, 22px); color: #fff;
-  font-size: min(88px, 13vh, calc((100vw - 32px) / 13.8));
-  font-size: min(88px, 13vh, calc(100cqi / 13.8)); }
-.h3-hero-line { display: block; white-space: nowrap; }
-/* Single solid colour (no gradient): brand orange lifted for contrast on
-   the darkened footage — #FF805B is ≈7.6:1 against the overlay's #0d0d0d. */
-.h3-hero-tagline { font-weight: 700; letter-spacing: 0.06em; font-size: clamp(16px, 1.8vw, 23px); margin: 0 0 clamp(16px, 2.8vh, 26px); color: #FF805B; }
-.h3-hero-copy { font-size: clamp(16px, 1.3vw, 18px); line-height: 1.6; color: rgba(255,255,255,0.86); max-width: 520px; margin: 0 0 clamp(24px, 4vh, 36px); }
+/* Editorial scale: clearly dominant, never full-bleed. Two intentional
+   lines on desktop/tablet (each line is its own block); on phones the
+   lines may wrap naturally rather than shrink. */
+.h3-hero-inner { max-width: 1120px; }
+.h3-hero-title { font-weight: 700; text-transform: uppercase; letter-spacing: -0.03em; line-height: 1.06; margin: 0 0 clamp(14px, 2.2vh, 20px); color: #fff;
+  font-size: clamp(42px, 4.2vw, 76px); }
+.h3-hero-line { display: block; }
+@media (min-width: 769px) { .h3-hero-line { white-space: nowrap; } }
+/* Single solid colour, no gradient: warm coral #FF8C66 (≈8:1 on the
+   darkened left side of the hero). */
+.h3-hero-tagline { font-weight: 700; letter-spacing: 0.08em; font-size: clamp(18px, 1.55vw, 23px); margin: 0 0 clamp(14px, 2.4vh, 22px); color: #FF8C66; }
+.h3-hero-copy { font-size: clamp(16px, 1.25vw, 18px); line-height: 1.6; color: rgba(255,255,255,0.88); max-width: 520px; margin: 0 0 clamp(24px, 4vh, 34px); }
+.h3-hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.h3-hero-ctas .h3-btn { font-size: 15.5px; min-height: 50px; padding: 13px 24px; }
+.h3-btn--outline { background: rgba(0,0,0,0.2); color: #fff; border-color: rgba(255,255,255,0.45); }
+.h3-btn--outline:hover { border-color: #fff; background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+.h3-btn--primary svg { flex: none; }
 .h3-hero-cue { position: absolute; left: 50%; bottom: 22px; width: 22px; height: 36px; margin-left: -11px; border: 1.5px solid rgba(255,255,255,0.4); border-radius: 12px; }
 .h3-hero-cue span { position: absolute; left: 50%; top: 7px; width: 3px; height: 7px; margin-left: -1.5px; border-radius: 2px; background: #fff; animation: h3-cue 2s ease-in-out infinite; }
 @keyframes h3-cue { 0% { transform: translateY(0); opacity: 1; } 70% { transform: translateY(10px); opacity: 0; } 100% { opacity: 0; } }
@@ -259,12 +265,13 @@ textarea.h3-input { resize: vertical; min-height: 110px; line-height: 1.5; }
 }
 @media (max-width: 768px) {
   .h3-hero { min-height: 92svh; }
-  .h3-hero-shade { background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.15) 28%, rgba(0,0,0,0.6) 58%, rgba(10,10,10,0.98) 100%); }
+  .h3-hero-shade { background: linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.45) 20%, rgba(0,0,0,0.74) 36%, rgba(0,0,0,0.80) 70%, rgba(10,10,10,0.98) 100%); }
+  .h3-hero-title { font-size: clamp(30px, 8.8vw, 40px); line-height: 1.08; text-wrap: balance; }
   .h3-hero-content { padding-bottom: 72px; }
   .h3-hero-cue { display: none; }
   .h3-hero-eyebrow { font-size: 11px; letter-spacing: 0.12em; }
   /* Keep the tagline clearly subordinate to the (width-fitted) H1. */
-  .h3-hero-tagline { font-size: max(13px, calc(100cqi / 26)); letter-spacing: 0.07em; }
+  .h3-hero-tagline { font-size: 16px; letter-spacing: 0.07em; }
   .h3-hero-copy { font-size: 15px; }
   .h3-brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .h3-drawer { width: 100vw; border-left: 0; }
@@ -278,6 +285,9 @@ textarea.h3-input { resize: vertical; min-height: 110px; line-height: 1.5; }
   .h3-caps { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .h3-cap { aspect-ratio: 4 / 3.4; }
   .h3-profile { aspect-ratio: 4 / 5; }
+}
+@media (max-width: 480px) {
+  .h3-hero-ctas .h3-btn { flex: 1 1 100%; }
 }
 @media (max-width: 360px) {
   .h3-num-value { font-size: 34px; }
