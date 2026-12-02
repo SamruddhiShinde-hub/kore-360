@@ -21,8 +21,8 @@ export default function Home() {
   return (
     <div className={`home h3 ${reduced ? '' : 'h3-motion'}`}>
       <PageMeta
-        fullTitle="KORE 360 | Sports, Corporate & Brand Event Management"
-        description="From the groundwork to the grand experience: KORE 360 plans and delivers sports leagues, corporate events and brand experiences — planning, production, people and on-ground execution."
+        fullTitle="KORE 360 | Sports, Events & Experiences"
+        description="From the groundwork to the grand experience. KORE 360 brings together event planning, production, people and on-ground execution."
         path="/"
       />
       <HomeHero />

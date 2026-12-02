@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { CAPABILITIES, capabilityById } from '../../homeContent.js';
 import { track } from '../../lib/analytics.js';
@@ -46,32 +46,66 @@ export default function Capabilities() {
     setTimeout(() => document.getElementById(`cap-card-${returnTo}`)?.focus({ preventScroll: true }), 340);
   }, [navigate, params, setParams]);
 
+  // Phones: three swipeable pages of four (2×2). Desktop: the same markup
+  // flattens into one 4×3 grid (pages use display: contents in CSS).
+  const pages = [CAPABILITIES.slice(0, 4), CAPABILITIES.slice(4, 8), CAPABILITIES.slice(8, 12)];
+  const railRef = useRef(null);
+  const [page, setPage] = useState(0);
+  const onRailScroll = () => {
+    const el = railRef.current;
+    if (!el || !el.clientWidth) return;
+    setPage(Math.round(el.scrollLeft / el.clientWidth));
+  };
+  const goTo = (i) => {
+    const el = railRef.current;
+    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
+  };
+
   return (
     <section id="services" className="h3-section h3-caps-section" aria-labelledby="h3-caps-title">
       <div className="h3-shell">
-        <Reveal className="h3-head">
-          <h2 id="h3-caps-title" className="h3-h2 h3-h2--xl">WHAT WE DELIVER</h2>
+        <Reveal className="h3-head h3-head--caps">
+          <p className="h3-eyebrow-sm">FROM BRIEF TO EXECUTION</p>
+          <h2 id="h3-caps-title" className="h3-h2 h3-h2--caps">WHAT WE DELIVER</h2>
         </Reveal>
-        <InView as="ul" className="h3-caps" threshold={0.05}>
-          {CAPABILITIES.map((c, i) => (
-            <li key={c.id} className="h3-stagger" style={{ '--i': i % 3 }}>
-              <button
-                type="button" id={`cap-card-${c.id}`} className="h3-cap"
-                onClick={() => open(c)} aria-haspopup="dialog"
-              >
-                <span className="h3-cap-img">
-                  <img src={c.image} alt="" width="800" height="600" loading="lazy" decoding="async" />
-                </span>
-                <span className="h3-cap-shade" aria-hidden="true" />
-                <span className="h3-cap-body">
-                  <span className="h3-cap-num">{c.num}</span>
-                  <span className="h3-cap-name">{c.name}</span>
-                  <span className="h3-cap-desc">{c.short}</span>
-                  <span className="h3-cap-cue">Explore scope <span aria-hidden="true" className="h3-arrow">→</span></span>
-                </span>
-              </button>
-            </li>
-          ))}
+        <InView className="h3-caps" threshold={0.05}>
+          <div className="h3-caps-rail" ref={railRef} onScroll={onRailScroll} data-lenis-prevent-touch>
+            {pages.map((group, p) => (
+              <div key={p} className="h3-caps-page" role="group" aria-label={`Capabilities ${p * 4 + 1}–${p * 4 + group.length} of 12`}>
+                {group.map((c, j) => (
+                  <button
+                    key={c.id} type="button" id={`cap-card-${c.id}`} className="h3-cap h3-stagger" style={{ '--i': (p * 4 + j) % 4 }}
+                    onClick={() => open(c)} aria-haspopup="dialog"
+                  >
+                    <span className="h3-cap-img">
+                      <img src={c.image} alt="" width="800" height="800" loading="lazy" decoding="async" />
+                    </span>
+                    <span className="h3-cap-shade" aria-hidden="true" />
+                    <span className="h3-cap-body">
+                      <span className="h3-cap-num">{c.num}</span>
+                      <span className="h3-cap-row">
+                        <span className="h3-cap-name">{c.name}</span>
+                        <span aria-hidden="true" className="h3-cap-arrow">→</span>
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ))}
+          </div>
+          <div className="h3-caps-pager">
+            <button type="button" className="h3-icon-btn" onClick={() => goTo(Math.max(0, page - 1))} disabled={page === 0} aria-label="Previous capabilities">←</button>
+            <div className="h3-dots" role="tablist" aria-label="Capability pages">
+              {pages.map((_, i) => (
+                <button
+                  key={i} type="button" role="tab" aria-selected={page === i}
+                  className={`h3-dot ${page === i ? 'is-active' : ''}`} onClick={() => goTo(i)}
+                  aria-label={`Page ${i + 1} of 3`}
+                />
+              ))}
+            </div>
+            <button type="button" className="h3-icon-btn" onClick={() => goTo(Math.min(2, page + 1))} disabled={page === 2} aria-label="Next capabilities">→</button>
+          </div>
         </InView>
       </div>
       <CapabilityDrawer capability={active} onClose={close} />

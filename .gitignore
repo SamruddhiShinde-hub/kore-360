@@ -9,3 +9,10 @@ dist
 
 .vercel
 .env*
+
+# Paid e-book and raw source media: never commit (repo is public).
+# The e-book is served from private Vercel Blob storage.
+*.pdf
+*.PDF
+*.MOV
+*.mov

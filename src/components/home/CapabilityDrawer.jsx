@@ -107,7 +107,7 @@ export default function CapabilityDrawer({ capability, onClose }) {
           {view === 'detail' && (
             <article className="h3-drawer-view">
               <div className="h3-drawer-img">
-                <img src={c.image} alt={c.imageAlt} width="800" height="600" decoding="async" />
+                <img src={c.image} alt={c.imageAlt} width="800" height="800" decoding="async" />
               </div>
               <p className="h3-drawer-num">{c.num}</p>
               <h2 id={titleId} className="h3-drawer-title" tabIndex={-1} data-drawer-focus>{c.name}</h2>

@@ -24,4 +24,27 @@ All other photos on the site are KORE 360's own.
 |---|---|
 | about/stadium-night.webp | https://images.unsplash.com/photo-1750716413341-fd5d93296a76 |
 | hero-bg-v2-desktop.webp, hero-bg-v2-mobile.webp | Generated: https://images.unsplash.com/photo-1750716413756-b66624b64ce4 blurred and tinted in brand colours |
-| og-image-v2.jpg | Generated from KORE 360's own ECL photo with the logo and tagline |
+| og/kore360-hero-2026.jpg | First frame of the homepage hero film (Pexels 38481434, Prashant Kumar; Pexels License) |
+
+## Homepage capability cards (`public/home/cap/*-v2.webp`)
+
+All from Pexels (Pexels License: free commercial use, no attribution required).
+
+| Card | Pexels photo | Photographer |
+|---|---|---|
+| 01 Strategy & Event Planning | https://www.pexels.com/photo/7581110/ | RDNE Stock project |
+| 02 League & Competition Operations | https://www.pexels.com/photo/30671896/ | Anil Sharma |
+| 03 Venue & Infrastructure | https://www.pexels.com/photo/2897776/ | Andre Moura |
+| 04 Production & Broadcast | https://www.pexels.com/photo/34516462/ | Caleb Oquendo |
+| 05 Event Branding & Décor | https://www.pexels.com/photo/37975405/ | Luis Morales Torres |
+| 06 Hospitality & Logistics | https://www.pexels.com/photo/15511266/ | Radubradu |
+| 07 Manpower & Operations | https://www.pexels.com/photo/6565756/ | cottonbro studio |
+| 08 Sponsorships & Partnerships | https://www.pexels.com/photo/4963357/ | Ketut Subiyanto |
+| 09 Marketing & PR | https://www.pexels.com/photo/6593773/ | Anna Shvets |
+| 10 Talent & Entertainment | https://www.pexels.com/photo/1613240/ | Nandhu Kumar |
+| 11 Security, Medical & Compliance | https://www.pexels.com/photo/38228688/ | Patrick |
+| 12 Reporting & Handover | https://www.pexels.com/photo/669610/ | Lukas Blazek |
+
+## Homepage hero film (`public/home/showreel-v2-*.mp4`)
+
+Pexels footage; full clip list in the project review notes (HERO-VIDEO-MANIFEST.md).
