@@ -1,49 +1,77 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { WEB3FORMS_ACCESS_KEY } from '../data.js';
 import { track } from '../lib/analytics.js';
-import { hasConsent } from '../lib/consent.js';
+import { getConsent, onConsentChange } from '../lib/consent.js';
 
-const SHOW_DELAY_MS = 8000;
+// ---- Automatic "Let's connect" popup: Education only ----
+// The popup can still be opened deliberately from anywhere (openConnectPopup),
+// but it only ever opens BY ITSELF on Education pages, never on the homepage,
+// Events, Work, About, Talent, Contact, legal pages or any purchase/booking
+// screen. Once a visitor closes it (or submits it) it never auto-opens again
+// in this browser profile.
 const OPEN_EVENT = 'kore-open-connect-popup';
-const CLARITY_PATH = '/education/clarity-call';
+const ENGAGED_MS = 7000;      // ~7 s of visible time on an eligible page…
+const SCROLL_THRESHOLD = 0.4; // …or 40% of the page scrolled, whichever is first
 
-// True when the very first page of this browser session is the Clarity Call
-// landing page — i.e. it's where ConnectPopup itself first mounts, since
-// that only happens once per full page load. Deliberately ignores
-// document.referrer entirely: whatever the source (WhatsApp, Instagram, a
-// Google ad, a typed URL, anything), landing straight on this page means the
-// lead-capture popup would compete with the page's own booking CTA.
-function isDirectClarityLanding() {
-  return window.location.pathname.replace(/\/$/, '') === CLARITY_PATH;
+// Versioned, first-party, no identifiers: it only records the visitor's own
+// "don't show this again" choice, so it is kept as a strictly-necessary
+// preference (same as the cookie-consent record itself).
+export const DISMISS_KEY = 'kore360_education_connect_dismissed_v1';
+
+// Booking, purchase, reader and thank-you screens under /education never get it.
+const EXCLUDED_PREFIXES = [
+  '/education/clarity-call',
+  '/education/ebook',
+  '/education/live-webinar',
+  '/education/college-guidance',
+];
+
+export function isAutoPopupRoute(pathname) {
+  const p = (pathname || '').replace(/\/+$/, '') || '/';
+  if (p !== '/education' && !p.startsWith('/education/')) return false;
+  return !EXCLUDED_PREFIXES.some((x) => p === x || p.startsWith(`${x}/`));
+}
+
+let dismissedInMemory = false;
+function isDismissed() {
+  if (dismissedInMemory) return true;
+  try { return localStorage.getItem(DISMISS_KEY) === '1'; } catch { return false; }
+}
+function markDismissed() {
+  dismissedInMemory = true;
+  try { localStorage.setItem(DISMISS_KEY, '1'); } catch { /* storage unavailable: remembered until reload */ }
+}
+
+// Don't interrupt someone mid-form, or stack over another dialog (cookie
+// preferences, an enquiry modal) or the cookie banner.
+function pageIsBusy() {
+  const a = document.activeElement;
+  if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable)) return true;
+  if (document.querySelector('[aria-modal="true"]')) return true;
+  return getConsent() == null; // banner still showing
 }
 
 // Digits, spaces, +, -, and parentheses only — allows "with country code" input like "+91 98765 43210".
 const PHONE_CHARS_REGEX = /^[0-9+\-\s()]*$/;
 const PHONE_VALID_REGEX = /^\+?[0-9][0-9\s\-()]{6,19}$/;
 
-// Lets any button elsewhere in the app (e.g. Events page's "Get in
-// touch" cards) open this same modal on click, without needing to lift its
-// state up through the tree — ConnectPopup is mounted once at the App root.
-// "Already seen this session" is a functional-cookie use: persisted to
-// sessionStorage only with that consent, otherwise remembered in memory
-// until the next full page load.
-let seenInMemory = false;
-function markSeen() {
-  seenInMemory = true;
-  if (!hasConsent('functional')) return;
-  try { sessionStorage.setItem('kore-connect-popup-seen', '1'); } catch { /* storage unavailable */ }
-}
-
+// Lets any button elsewhere in the app open this same modal on click,
+// without lifting state — ConnectPopup is mounted once at the App root.
 export function openConnectPopup() {
   window.dispatchEvent(new CustomEvent(OPEN_EVENT));
 }
 
 export default function ConnectPopup() {
+  const { pathname } = useLocation();
   const [visible, setVisible] = useState(false);
+  const [auto, setAuto] = useState(false);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [whatsapp, setWhatsapp] = useState('');
   const [whatsappError, setWhatsappError] = useState('');
+  const [consentTick, setConsentTick] = useState(0);
+  const panelRef = useRef(null);
 
   const handleWhatsappChange = (e) => {
     const value = e.target.value;
@@ -55,30 +83,82 @@ export default function ConnectPopup() {
     setWhatsapp(value);
   };
 
-  useEffect(() => {
-    let alreadyHandled = seenInMemory;
-    try {
-      alreadyHandled = alreadyHandled || sessionStorage.getItem('kore-connect-popup-seen') === '1';
-    } catch { /* storage unavailable */ }
-    if (alreadyHandled) return;
-    if (isDirectClarityLanding()) return;
+  // Re-arm once the cookie banner is answered.
+  useEffect(() => onConsentChange(() => setConsentTick((n) => n + 1)), []);
 
-    const timer = setTimeout(() => setVisible(true), SHOW_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, []);
-
-  // A deliberate click should always open the modal, even if the ambient
-  // auto-popup already showed (and was dismissed) once this session.
+  // Automatic trigger — eligible routes only, after real engagement.
   useEffect(() => {
-    const onOpen = () => setVisible(true);
+    if (!isAutoPopupRoute(pathname) || isDismissed() || visible) return undefined;
+    let shown = false;
+    let visibleMs = 0;
+    let last = Date.now();
+    const tryShow = () => {
+      if (shown || isDismissed()) return;
+      if (pageIsBusy()) return; // checked again on the next tick
+      shown = true;
+      setAuto(true);
+      setVisible(true);
+      track('connect_popup_auto_shown', { page_path: pathname });
+    };
+    const tick = setInterval(() => {
+      const now = Date.now();
+      if (document.visibilityState === 'visible') visibleMs += now - last;
+      last = now;
+      if (visibleMs >= ENGAGED_MS) tryShow();
+    }, 500);
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      if (max > 0 && window.scrollY / max >= SCROLL_THRESHOLD && visibleMs >= 2000) tryShow();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { clearInterval(tick); window.removeEventListener('scroll', onScroll); };
+  }, [pathname, visible, consentTick]);
+
+  // Leaving Education closes an auto-opened popup the visitor hasn't touched
+  // (without counting as a dismissal).
+  useEffect(() => {
+    if (visible && auto && !isAutoPopupRoute(pathname) && status === 'idle') {
+      setVisible(false);
+      setAuto(false);
+    }
+  }, [pathname, visible, auto, status]);
+
+  // A deliberate click always opens it, on any page, dismissed or not.
+  useEffect(() => {
+    const onOpen = () => { setAuto(false); setVisible(true); };
     window.addEventListener(OPEN_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_EVENT, onOpen);
   }, []);
 
   const close = () => {
     setVisible(false);
-    markSeen();
+    setAuto(false);
+    markDismissed();
   };
+
+  // Escape closes; focus moves in and is kept inside while open.
+  useEffect(() => {
+    if (!visible) return undefined;
+    const opener = document.activeElement;
+    const panel = panelRef.current;
+    panel?.querySelector('input, button')?.focus({ preventScroll: true });
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+      if (e.key !== 'Tab' || !panel) return;
+      const items = [...panel.querySelectorAll('button, input, textarea, a[href]')].filter((el) => !el.disabled);
+      if (!items.length) return;
+      const first = items[0];
+      const lastEl = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
+      else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      if (opener && typeof opener.focus === 'function') opener.focus({ preventScroll: true });
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -114,7 +194,7 @@ export default function ConnectPopup() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ name: form.name.value, whatsapp, reason: form.reason.value }),
         }).catch(() => {});
-        markSeen();
+        markDismissed();
       } else {
         setStatus('error');
         setError(data.message || 'Something went wrong. Please try again.');
@@ -129,10 +209,8 @@ export default function ConnectPopup() {
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Connect with KORE 360"
       onClick={close}
+      data-lenis-prevent
       style={{
         position: 'fixed', inset: 0, zIndex: 200,
         background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)',
@@ -140,6 +218,10 @@ export default function ConnectPopup() {
       }}
     >
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Connect with KORE 360"
         onClick={(e) => e.stopPropagation()}
         style={{
           position: 'relative', width: '100%', maxWidth: '420px', background: 'var(--surface)',
@@ -149,8 +231,9 @@ export default function ConnectPopup() {
       >
         <button
           onClick={close}
+          type="button"
           aria-label="Close"
-          style={{ position: 'absolute', top: '14px', right: '14px', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '20px', lineHeight: 1, padding: '4px' }}
+          style={{ position: 'absolute', top: '8px', right: '8px', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '24px', lineHeight: 1, padding: 0 }}
         >
           ×
         </button>

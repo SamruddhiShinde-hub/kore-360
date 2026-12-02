@@ -82,6 +82,15 @@ export default function mockApi() {
           return json(res, 200, { state: 'paid', productId: h.sessionId, totalPaise: h.amountPaise, slotStart: h.slotStart, fulfilment });
         }
 
+        if (p === 'submit-league-enquiry' || p === 'submit-connect-lead') {
+          const b = await readBody(req);
+          console.log('[mock] enquiry received', { form: b.form, eventType: b.eventType, capability: b.capabilityId, sourceCta: b.sourceCta });
+          if (scenario === 'server_error') return json(res, 502, { error: "We couldn't send your enquiry just now. Please try again." });
+          if (b.form === 'brief' && (!b.fullName || !b.email || !b.phone || !b.eventType || !b.message)) return json(res, 400, { error: 'Please check the highlighted fields.', fields: { message: 'Required' } });
+          await new Promise((r) => setTimeout(r, 600));
+          return json(res, 200, { success: true });
+        }
+
         return json(res, 501, { error: `mock: /api/${p} not implemented` });
       });
     },

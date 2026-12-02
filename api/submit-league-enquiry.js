@@ -21,6 +21,16 @@ const EVENT_OPTIONS = {
   services: ['Décor & Venue Styling', 'Sports & League Management', 'Corporate Events', 'Brand Activations & Experiences', 'Event Production', 'Hospitality & Logistics', 'Sponsorships & Partnerships', 'Entertainment & Talent Coordination'],
 };
 
+// Short event brief (homepage capability drawer). Must match
+// BRIEF_EVENT_TYPES in src/homeContent.js. Stored in the same "Event
+// Enquiries" tab: the capability goes in `services`, the tentative date in
+// `timeline` and the source (route · card · CTA) in `pageUrl`, so the sheet's
+// existing columns need no change.
+const BRIEF_OPTIONS = {
+  eventType: ['Sports League / Tournament', 'Corporate Event', 'Brand Activation', 'Entertainment / Live Event', 'Production or Other Event Support'],
+};
+const BRIEF_LEAD_TYPE = 'Event Brief';
+
 const LEAD_SOURCE = 'KORE 360 Website';
 const LEAD_TYPE = 'Sports & League Management Enquiry';
 const EVENT_LEAD_TYPE = 'Event Enquiry';
@@ -112,6 +122,52 @@ function validateEvent(body) {
   return { lead, errors };
 }
 
+function validateBrief(body) {
+  const lead = {
+    fullName: clean(body.fullName, 120),
+    organization: clean(body.organization, 160),
+    email: clean(body.email, 160),
+    phone: clean(body.phone, 24),
+    eventType: clean(body.eventType, 40),
+    location: clean(body.location, 120),
+    timeline: clean(body.eventDate, 40),
+    budget: clean(body.budget, 40),
+    project: clean(body.message, 3000),
+  };
+  const capabilityId = clean(body.capabilityId, 60).replace(/[^a-z0-9-]/g, '');
+  const capabilityName = clean(body.capabilityName, 80);
+  lead.services = capabilityName ? `${capabilityName}${capabilityId ? ` [${capabilityId}]` : ''}` : 'General event brief';
+  const sourceRoute = clean(body.sourceRoute, 200);
+  const sourceCard = clean(body.sourceCard, 60);
+  const sourceCta = clean(body.sourceCta, 60);
+  lead.pageUrl = [clean(body.pageUrl, 300), sourceRoute && `route=${sourceRoute}`, sourceCard && `card=${sourceCard}`, sourceCta && `cta=${sourceCta}`].filter(Boolean).join(' · ').slice(0, 500);
+  const utm = body.utm && typeof body.utm === 'object' ? body.utm : {};
+  ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((k) => { lead[k] = clean(utm[k], 200); });
+
+  const errors = {};
+  if (!lead.fullName) errors.fullName = 'Required';
+  if (!EMAIL_REGEX.test(lead.email)) errors.email = 'Invalid email';
+  const digits = lead.phone.replace(/\D/g, '');
+  if (!PHONE_REGEX.test(lead.phone) || digits.length < 7 || digits.length > 15) errors.phone = 'Invalid phone';
+  if (!BRIEF_OPTIONS.eventType.includes(lead.eventType)) errors.eventType = 'Required';
+  if (lead.project.length < 10) errors.message = 'Required';
+  return { lead, errors };
+}
+
+// Same visitor re-submitting the same brief within the window (double click,
+// retry after a slow response) is acknowledged without a second row/email.
+const DEDUPE_MS = 10 * 60 * 1000;
+const recentBriefs = new Map();
+const briefKey = (lead) => `${lead.email.toLowerCase()}|${lead.services}|${lead.project.slice(0, 200)}`;
+function isDuplicate(lead) {
+  const key = briefKey(lead);
+  const now = Date.now();
+  for (const [k, t] of recentBriefs) if (now - t > DEDUPE_MS) recentBriefs.delete(k);
+  if (recentBriefs.has(key)) return true;
+  recentBriefs.set(key, now);
+  return false;
+}
+
 function eventNotificationHtml(lead) {
   const rows = [
     ['Full name', lead.fullName],
@@ -120,10 +176,10 @@ function eventNotificationHtml(lead) {
     ['Phone', lead.phone],
     ['Type of event', lead.eventType],
     ['Event location', lead.location],
-    ['Expected timeline', lead.timeline],
+    [lead.leadType === BRIEF_LEAD_TYPE ? 'Expected date / month' : 'Expected timeline', lead.timeline],
     ['Budget range', lead.budget],
-    ['Services required', lead.services],
-    ['Project', lead.project],
+    [lead.leadType === BRIEF_LEAD_TYPE ? 'Capability' : 'Services required', lead.services],
+    [lead.leadType === BRIEF_LEAD_TYPE ? 'About the event' : 'Project', lead.project],
     ['Submitted at', lead.submittedAt],
     ['Page', lead.pageUrl],
     ['UTM', ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].map((k) => lead[k] && `${k}=${lead[k]}`).filter(Boolean).join(' · ')],
@@ -174,14 +230,16 @@ export default async function handler(req, res) {
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket?.remoteAddress || 'unknown';
   if (rateLimited(ip)) return res.status(429).json({ error: 'Too many submissions. Please try again in a few minutes.' });
 
-  const isEvent = body.form === 'event';
-  const { lead, errors } = isEvent ? validateEvent(body) : validate(body);
+  const isBrief = body.form === 'brief';
+  const isEvent = body.form === 'event' || isBrief;
+  const { lead, errors } = isBrief ? validateBrief(body) : isEvent ? validateEvent(body) : validate(body);
   if (Object.keys(errors).length) return res.status(400).json({ error: 'Please check the highlighted fields.', fields: errors });
+  if (isBrief && isDuplicate(lead)) return res.status(200).json({ success: true, duplicate: true });
 
   Object.assign(lead, {
     submittedAt: new Date().toISOString(),
     leadSource: LEAD_SOURCE,
-    leadType: isEvent ? EVENT_LEAD_TYPE : LEAD_TYPE,
+    leadType: isBrief ? BRIEF_LEAD_TYPE : isEvent ? EVENT_LEAD_TYPE : LEAD_TYPE,
     leadCategory: LEAD_CATEGORY,
   });
 
@@ -192,7 +250,7 @@ export default async function handler(req, res) {
     sendNotifyEmail({
       to: LEAGUE_NOTIFY_EMAIL,
       subject: isEvent
-        ? `New event enquiry: ${lead.organization || lead.fullName} (${lead.eventType})`
+        ? `New ${isBrief ? 'event brief' : 'event enquiry'}: ${lead.organization || lead.fullName} (${isBrief ? lead.services : lead.eventType})`
         : `New league enquiry: ${lead.organization || lead.fullName} (${lead.eventType})`,
       html: isEvent ? eventNotificationHtml(lead) : notificationHtml(lead),
     }),
@@ -203,6 +261,8 @@ export default async function handler(req, res) {
   if (notified.status === 'rejected') console.error('submit-league-enquiry: notify email failed', notified.reason?.message);
 
   if (stored.status === 'rejected' && notified.status === 'rejected') {
+    // Nothing landed, so a retry must not be swallowed as a duplicate.
+    if (isBrief) recentBriefs.delete(briefKey(lead));
     return res.status(502).json({ error: "We couldn't send your enquiry just now. Please try again." });
   }
   res.status(200).json({ success: true });

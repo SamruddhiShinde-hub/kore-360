@@ -47,7 +47,9 @@ export default function App() {
   // Meta Pixel PageView: first load and every client-side navigation
   // (deduplicated inside trackPageView; no-op without marketing consent).
   useEffect(() => { captureFbclid(); }, []);
-  useEffect(() => { trackPageView(pathname + search); }, [pathname, search]);
+  // Opening a homepage capability drawer (?capability=…) is not a new page.
+  const pvSearch = search.replace(/([?&])capability=[^&]*&?/, '$1').replace(/[?&]$/, '');
+  useEffect(() => { trackPageView(pathname + pvSearch); }, [pathname, pvSearch]);
   // The protected reader is a distraction-free, full-screen surface —
   // the marketing nav/footer/popups would just sit on top of the watermark
   // overlay and controls.
