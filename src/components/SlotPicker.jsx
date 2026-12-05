@@ -53,7 +53,9 @@ export default function SlotPicker({ sessionId, heading = 'When should we connec
         const firstIdx = days.findIndex((d) => d.slots.length > 0);
         if (firstIdx >= 0) {
           setSelectedDate(days[firstIdx].date);
-          setDayWindowStart(Math.max(0, Math.min(firstIdx, days.length - VISIBLE_DAYS)));
+          // Keep today (and any booked-out days before the first open one)
+          // in view; only jump ahead if the first open day is off-screen.
+          setDayWindowStart(firstIdx < VISIBLE_DAYS ? 0 : Math.max(0, Math.min(firstIdx, days.length - VISIBLE_DAYS)));
         }
       })
       .catch(() => { if (!cancelled) setDaysData([]); });
