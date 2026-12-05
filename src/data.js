@@ -46,7 +46,8 @@ const CLARITY_COUPON_PRICE = '₹999';
 const CLARITY_ORIGINAL_PRICE = '₹1,999';
 
 // XMAS50 also gives the ₹999 rate when typed at checkout, until the end of
-// 31 Dec 2026 IST (no UI of its own). Server twin: api/_lib/pricing.js.
+// 31 Dec 2026 IST, plus a free e-book by email. Tap-to-apply card in
+// BookingModal.jsx. Server twin: api/_lib/pricing.js.
 export const XMAS_COUPON_CODE = 'XMAS50';
 export const XMAS_COUPON_ENDS = '2027-01-01T00:00:00+05:30';
 const XMAS_COUPON_ENDS_AT = Date.parse('2027-01-01T00:00:00+05:30');

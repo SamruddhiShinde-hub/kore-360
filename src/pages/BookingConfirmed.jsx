@@ -29,6 +29,10 @@ export default function BookingConfirmed() {
   const type = searchParams.get('type');
   const holdId = searchParams.get('holdId');
   const copy = COPY[type] || COPY.session;
+  // Set on the Razorpay callback URL by create-payment-link when the order
+  // used a bonus-e-book code (XMAS50). Only shown once Razorpay says paid.
+  const bonusEbook = searchParams.get('bonus') === 'ebook'
+    && searchParams.get('razorpay_payment_link_status') === 'paid';
 
   useEffect(() => {
     // Razorpay appends its own status param to this callback URL — only
@@ -80,6 +84,19 @@ export default function BookingConfirmed() {
       <PageMeta title="Payment Confirmed" description="Your KORE 360 purchase is confirmed." path="/booking-confirmed" />
       <PageHeader eyebrow="CONFIRMED" title={copy.title} intro={copy.intro} />
       <div style={{ maxWidth: '720px', margin: '0 auto', padding: '72px 32px 96px', textAlign: 'center' }}>
+        {bonusEbook && (
+          <div role="status" style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', textAlign: 'left', margin: '0 auto 32px', maxWidth: '560px', padding: '18px 20px', borderRadius: '12px', border: '1px solid rgba(34,197,94,0.45)', background: 'rgba(34,197,94,0.07)' }}>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: 'none', marginTop: '2px' }}>
+              <rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" />
+            </svg>
+            <div>
+              <div style={{ fontSize: '16.5px', fontWeight: 800, color: 'var(--text)', marginBottom: '4px' }}>Your free e-book is in your inbox</div>
+              <div style={{ fontSize: '14.5px', lineHeight: 1.55, color: 'var(--text-muted)' }}>
+                We've emailed you Behind the Field with your XMAS50 booking. It arrives separately from your calendar invite; check spam if you don't see it in a few minutes.
+              </div>
+            </div>
+          </div>
+        )}
         <p style={{ fontSize: '15.5px', lineHeight: 1.6, color: 'var(--text-muted)', margin: '0 0 32px' }}>
           {copy.followUp}
         </p>

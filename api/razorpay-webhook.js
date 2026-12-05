@@ -2,7 +2,8 @@ import { verifyWebhookSignature } from './_lib/razorpay.js';
 import { findBookingByHoldId, updateBookingRow, getAllBookings } from './_lib/sheet.js';
 import { createBookingEvent, ensureWebinarRoom, createAttendeeEvent } from './_lib/calendar.js';
 import { sendNotifyEmail } from './_lib/gmail.js';
-import { deliverEbookPurchase, deliverWebinarBonusEbook } from './_lib/ebook.js';
+import { deliverEbookPurchase, deliverWebinarBonusEbook, deliverCouponBonusEbook } from './_lib/ebook.js';
+import { grantsBonusEbook } from './_lib/pricing.js';
 import { sendPurchase as sendMetaPurchase } from './_lib/metaCapi.js';
 import { AVAILABILITY, NOTIFY_EMAIL, WEBINAR_EVENT_ID } from './_lib/config.js';
 
@@ -215,6 +216,23 @@ export default async function handler(req, res) {
         });
       } catch (err) {
         console.error('failed to send booking notify email', err);
+      }
+
+      // XMAS50 Clarity Call buyers get the e-book free. The code comes from
+      // the payment link's notes (set server-side from the applied quote),
+      // falling back to the sheet. Sent even on a slot conflict: they paid
+      // with the code, so the bonus is theirs either way.
+      if (booking.sessionId === 'clarity' && grantsBonusEbook(notes.couponCode || booking.couponCode)) {
+        try {
+          await deliverCouponBonusEbook({ userName: booking.userName, userEmail: booking.userEmail, holdId });
+          console.log(`coupon bonus e-book sent to ${booking.userEmail}`);
+        } catch (err) {
+          console.error('failed to send coupon bonus e-book', err);
+          await sendNotifyEmail({
+            subject: `ACTION NEEDED — free e-book not sent to ${booking.userName}`,
+            html: `<p style="font-family:Arial">${escapeHtml(booking.userName)} (${escapeHtml(booking.userEmail)}) paid with ${escapeHtml(notes.couponCode || booking.couponCode)} but the free e-book email failed. Send it manually.</p>`,
+          }).catch(() => {});
+        }
       }
 
       // Webinar buyers additionally get the bonus e-book — the join link

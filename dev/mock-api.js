@@ -3,7 +3,7 @@
 // Enabled only with `MOCK_API=1 npm run dev`; never part of a build.
 // Scenarios: fetch('/api/__mock?scenario=slot_taken|price_changed|server_error|no_slots|webhook_delayed|invite_failed|none')
 import { quote, PRODUCTS } from '../api/_lib/pricing.js';
-import { offeredClarityHours } from '../api/_lib/config.js';
+import { offeredClarityHours, simulatedBookedClarityHours } from '../api/_lib/config.js';
 
 const FIXED_HOURS = [9, 11, 15, 19, 21];
 const holds = new Map();
@@ -45,9 +45,10 @@ export default function mockApi() {
             const date = new Date(start + i * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
             const all = scenario === 'no_slots' ? [] : FIXED_HOURS.map((h) => ({ h, iso: istDate(date, h).toISOString() })).filter((x) => new Date(x.iso).getTime() > Date.now() + 2 * 3600000);
             const offered = offeredClarityHours(date);
+            const shownBooked = simulatedBookedClarityHours(date);
             const paid = [...holds.values()].filter((h) => h.status === 'paid').map((h) => h.slotStart);
             const pending = [...holds.values()].filter((h) => h.status === 'hold').map((h) => h.slotStart);
-            const stateOf = (x) => (paid.includes(x.iso) ? 'booked' : !offered.includes(x.h) || pending.includes(x.iso) ? 'unavailable' : 'available');
+            const stateOf = (x) => (paid.includes(x.iso) || (!offered.includes(x.h) && shownBooked.includes(x.h)) ? 'booked' : !offered.includes(x.h) || pending.includes(x.iso) ? 'unavailable' : 'available');
             days.push({
               date,
               slots: all.filter((x) => stateOf(x) === 'available').map((x) => x.iso),
@@ -79,7 +80,7 @@ export default function mockApi() {
             return json(res, 409, { code: 'price_changed', error: 'The price changed.', quote: qt });
           }
           h.amountPaise = qt.totalPaise;
-          return json(res, 200, { url: `/booking-confirmed?holdId=${h.holdId}&type=${h.sessionId}&razorpay_payment_link_status=paid&mock=1`, quote: qt });
+          return json(res, 200, { url: `/booking-confirmed?holdId=${h.holdId}&type=${h.sessionId}${qt.appliedCode === 'XMAS50' ? '&bonus=ebook' : ''}&razorpay_payment_link_status=paid&mock=1`, quote: qt });
         }
 
         if (p === 'order-status') {

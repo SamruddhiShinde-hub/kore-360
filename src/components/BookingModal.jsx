@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { track, priceToNumber } from '../lib/analytics.js';
-import { SESSIONS, getClarityPricing, discountPercent } from '../data.js';
+import { SESSIONS, getClarityPricing, discountPercent, XMAS_COUPON_CODE, XMAS_COUPON_ENDS } from '../data.js';
 import CheckoutConsent from './CheckoutConsent.jsx';
 import { trackInitiateCheckout, metaClickIds } from '../lib/metaPixel.js';
 import { hasConsent } from '../lib/consent.js';
@@ -13,6 +13,40 @@ function metaContext() {
 }
 
 const DAYS_AHEAD = 21;
+
+// Tap-to-apply offers shown under the Clarity Call coupon field. Display
+// only: the server (api/_lib/pricing.js) decides what a code is worth.
+const CLARITY_OFFERS = [
+  {
+    code: XMAS_COUPON_CODE,
+    endsAt: Date.parse(XMAS_COUPON_ENDS),
+    title: 'Flat 50% off + free e-book',
+    detail: 'Pay ₹999. Behind the Field e-book sent to your inbox. Till 31 Dec.',
+  },
+];
+
+function OfferCard({ offer, applied, onApply, onRemove }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '11px 12px', borderRadius: '10px', border: `1px dashed ${applied ? '#22c55e' : 'rgba(var(--border-rgb),0.28)'}`, background: applied ? 'rgba(34,197,94,0.06)' : 'transparent' }}>
+      <div style={{ flex: '1 1 auto', minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '12px', fontWeight: 800, letterSpacing: '0.06em', padding: '2px 7px', borderRadius: '5px', border: '1px solid rgba(var(--border-rgb),0.22)', color: 'var(--text)' }}>{offer.code}</span>
+          <span style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--text)' }}>{offer.title}</span>
+        </div>
+        <div style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px', lineHeight: 1.4 }}>{offer.detail}</div>
+      </div>
+      {applied ? (
+        <button type="button" onClick={onRemove} style={{ flex: 'none', fontFamily: 'inherit', fontSize: '12.5px', fontWeight: 800, letterSpacing: '0.04em', background: 'none', border: 'none', padding: '6px 2px', cursor: 'pointer', color: '#22c55e' }}>
+          APPLIED ✓
+        </button>
+      ) : (
+        <button type="button" onClick={onApply} aria-label={`Apply coupon ${offer.code}`} style={{ flex: 'none', fontFamily: 'inherit', fontSize: '12.5px', fontWeight: 800, letterSpacing: '0.04em', background: 'none', border: 'none', padding: '6px 2px', cursor: 'pointer', color: 'var(--kore-orange-text)' }}>
+          APPLY
+        </button>
+      )}
+    </div>
+  );
+}
 
 function toDateKey(date) {
   return date.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
@@ -350,9 +384,21 @@ export default function BookingModal({ sessionId, sessionName, price, initialSlo
                 />
                 {(clarityPricing?.couponValid || couponAttempted) && couponCode.trim() && (
                   <div style={{ fontSize: '12.5px', marginTop: '5px', color: clarityPricing?.couponValid ? '#22c55e' : 'var(--kore-orange-text)' }}>
-                    {clarityPricing?.couponValid ? `Coupon applied — ${clarityPricing.price}` : 'Invalid coupon code'}
+                    {clarityPricing?.couponValid
+                      ? `Coupon applied — ${clarityPricing.price}${couponCode.trim().toUpperCase() === XMAS_COUPON_CODE ? ' + free e-book by email' : ''}`
+                      : 'Invalid coupon code'}
                   </div>
                 )}
+                {CLARITY_OFFERS.filter((o) => Date.now() < o.endsAt).map((o) => (
+                  <div key={o.code} style={{ marginTop: '10px' }}>
+                    <OfferCard
+                      offer={o}
+                      applied={couponCode.trim().toUpperCase() === o.code}
+                      onApply={() => { setCouponCode(o.code); setCouponAttempted(false); }}
+                      onRemove={() => { setCouponCode(''); setCouponAttempted(false); }}
+                    />
+                  </div>
+                ))}
               </div>
             )}
             <CheckoutConsent kind={sessionId === 'ebook' ? 'ebook' : 'session'} checked={termsAccepted} onChange={setTermsAccepted} />

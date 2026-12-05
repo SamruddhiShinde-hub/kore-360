@@ -1,4 +1,4 @@
-import { AVAILABILITY, BLOCKED_DATES, CLARITY_FIXED_HOURS, CLARITY_MAX_BOOKINGS_PER_DAY, HOLD_TTL_MINUTES, getSession, getSlotStepMinutes, offeredClarityHours } from './config.js';
+import { AVAILABILITY, BLOCKED_DATES, CLARITY_FIXED_HOURS, CLARITY_MAX_BOOKINGS_PER_DAY, HOLD_TTL_MINUTES, getSession, getSlotStepMinutes, offeredClarityHours, simulatedBookedClarityHours } from './config.js';
 import { getBusyIntervals } from './calendar.js';
 import { getActiveHolds, getAvailabilityOverrides } from './sheet.js';
 
@@ -53,6 +53,7 @@ export function clarityDayPlan({ dateStr, busy, activeHolds, overrides = [], ear
   const closed = new Set(today.filter((o) => o.action === 'close' && o.time !== '*').map((o) => o.time.padStart(5, '0')));
 
   const offered = new Set(offeredClarityHours(dateStr).map((h) => hhmm(h)));
+  const shownBooked = new Set(simulatedBookedClarityHours(dateStr).map((h) => hhmm(h)));
   opened.forEach((t) => offered.add(t));
   closed.forEach((t) => offered.delete(t));
 
@@ -75,6 +76,7 @@ export function clarityDayPlan({ dateStr, busy, activeHolds, overrides = [], ear
     const holder = hit(activeHolds);
     let state;
     if (holder && holder.status === 'paid') state = 'booked';
+    else if (!offered.has(t) && shownBooked.has(t)) state = 'booked';
     else if (dayClosed || !offered.has(t)) state = 'unavailable';
     else if (holder) state = 'unavailable'; // a payment is in progress
     else if (busy.some((b) => overlaps(start, end, new Date(b.start).getTime(), new Date(b.end).getTime()))) state = 'unavailable';

@@ -40,10 +40,13 @@ export const OFFERS = [
     discountPaise: 50000,
     startsAt: null,
     endsAt: '2027-01-01T00:00:00+05:30',
-    // Manual only: works when typed into the checkout coupon field, never
-    // applied automatically and never advertised in the UI.
+    // Not auto-applied: the buyer applies it at checkout (typed, or via the
+    // tap-to-apply offer card in the booking modal).
     public: false,
     label: 'Christmas offer',
+    // Buyers who pay with this code also get the e-book free by email
+    // (sent by the Razorpay webhook; promised on the confirmation page).
+    bonusEbook: true,
   },
   {
     code: 'KRISH500',
@@ -57,6 +60,12 @@ export const OFFERS = [
     label: 'Partner code',
   },
 ];
+
+// True when an order paid with this (applied) code earns the free e-book.
+export function grantsBonusEbook(code) {
+  const c = normaliseCode(code);
+  return Boolean(c && OFFERS.find((o) => o.code === c)?.bonusEbook);
+}
 
 export function normaliseCode(code) {
   return typeof code === 'string' ? code.trim().toUpperCase().slice(0, 32) : '';

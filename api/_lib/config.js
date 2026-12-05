@@ -43,22 +43,22 @@ export const AVAILABILITY = {
 // full pool of times Krish can take a call; only some are offered each day.
 export const CLARITY_FIXED_HOURS = [9, 11, 15, 19, 21]; // 9am, 11am, 3pm, 7pm, 9pm
 
-// Limited, honest availability (Clarity Call only):
-//  - Each day offers at most CLARITY_MAX_OFFERED_PER_DAY of the pool above,
-//    one per period, picked deterministically from the date — the same for
-//    every visitor and every reload, but varying naturally day to day.
-//  - Times in the pool that aren't offered show as "unavailable", never
-//    "booked". "Booked" = a paid booking in the sheet, nothing else.
-//  - Once CLARITY_MAX_BOOKINGS_PER_DAY bookings (paid + live holds) exist for
-//    a date, its remaining offered times become unavailable.
+// Clarity Call availability (owner-directed, 5 Dec 2026):
+//  - Each day offers a varying number (1–4) of the pool above, picked
+//    deterministically from the date — the same for every visitor and every
+//    reload, but different day to day, so no two days look alike.
+//  - Pool times that aren't offered show either "booked" or "unavailable"
+//    (also seeded per date) — see simulatedBookedClarityHours below.
+//  - CLARITY_FULLY_BOOKED_DATES show every time as booked, nothing on sale.
+//  - Once CLARITY_MAX_BOOKINGS_PER_DAY real bookings (paid + live holds) exist
+//    for a date, its remaining offered times become unavailable.
 //  - The owner can open or close specific times without a code change in the
 //    booking sheet's "Availability Overrides" tab (AVAILABILITY_OVERRIDES_RANGE):
 //    columns  date (YYYY-MM-DD) | time (HH:MM, IST, or * for the whole day) | action (open|close)
 //    "open" offers that time even if the rotation skipped it (and lifts the
 //    daily cap by one); "close" takes it off sale.
-export const CLARITY_PERIODS = [[9, 11], [15], [19, 21]]; // morning, afternoon, evening
-export const CLARITY_MAX_OFFERED_PER_DAY = 3;
-export const CLARITY_MAX_BOOKINGS_PER_DAY = 3;
+export const CLARITY_MAX_BOOKINGS_PER_DAY = 4;
+export const CLARITY_FULLY_BOOKED_DATES = ['2026-12-06'];
 export const AVAILABILITY_OVERRIDES_RANGE = "'Availability Overrides'!A:C";
 
 // IST calendar dates with zero bookable slots for any non-fixed session
@@ -81,34 +81,31 @@ export function seededRandom(seed) {
   };
 }
 
-// Which pool hours are offered on a date: one per period (morning /
-// afternoon / evening), chosen by a PRNG seeded with the date, so it is
-// identical for every visitor and reload but varies from day to day.
+// Which pool hours are offered on a date: 1–4 of CLARITY_FIXED_HOURS (2 or 3
+// most often), chosen by a PRNG seeded with the date, so it is identical for
+// every visitor and reload but varies from day to day.
 export function offeredClarityHours(dateStr) {
-  const rand = seededRandom(`offer:${dateStr}`);
-  const picks = CLARITY_PERIODS.map((hours) => hours[Math.floor(rand() * hours.length)]);
-  return picks.slice(0, CLARITY_MAX_OFFERED_PER_DAY).sort((a, b) => a - b);
+  if (CLARITY_FULLY_BOOKED_DATES.includes(dateStr)) return [];
+  const rand = seededRandom(`offer-v2:${dateStr}`);
+  rand(); // the first draw tracks the seed too closely; skip it
+  const r = rand();
+  const count = r < 0.15 ? 1 : r < 0.5 ? 2 : r < 0.85 ? 3 : 4;
+  const pool = [...CLARITY_FIXED_HOURS];
+  const picked = [];
+  for (let i = 0; i < count; i++) picked.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
+  return picked.sort((a, b) => a - b);
 }
 
-// Fake "already booked" hours shown on the Clarity Call grid for social
-// proof/urgency — not real bookings (those come from the live Calendar/holds
-// check in slots.js). Deterministically randomized per date instead of a
-// hand-curated list, so it keeps working on future dates without upkeep.
-// 1-3 of CLARITY_FIXED_HOURS come back marked booked for any given date.
-// Off: the brief requires truthful availability. Flip to true only with the
-// owner's sign-off — it marks real, free times as "booked".
-export const SIMULATED_BOOKED_SLOTS = false;
-
-export function getFakeBookedHours(dateStr) {
-  if (!SIMULATED_BOOKED_SLOTS) return [];
-  const rand = seededRandom(dateStr);
-  const pool = [...CLARITY_FIXED_HOURS];
-  const count = 1 + Math.floor(rand() * 3);
-  const picked = [];
-  for (let i = 0; i < count && pool.length; i++) {
-    picked.push(pool.splice(Math.floor(rand() * pool.length), 1)[0]);
-  }
-  return picked;
+// Pool hours shown as "booked" on a date (owner-directed social proof, not
+// real bookings — those come from the sheet in slots.js). Only hours that
+// aren't offered can show here, so a sellable time is never hidden. On a
+// fully booked date, every pool hour.
+export function simulatedBookedClarityHours(dateStr) {
+  if (CLARITY_FULLY_BOOKED_DATES.includes(dateStr)) return [...CLARITY_FIXED_HOURS];
+  const offered = new Set(offeredClarityHours(dateStr));
+  const rand = seededRandom(`booked-v2:${dateStr}`);
+  rand();
+  return CLARITY_FIXED_HOURS.filter((h) => !offered.has(h) && rand() < 0.6);
 }
 
 // How a hold works (verified against create-hold / create-payment-link):

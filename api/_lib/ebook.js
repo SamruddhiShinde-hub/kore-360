@@ -40,6 +40,29 @@ function webinarBonusEbookEmailHtml(userName, url) {
   `;
 }
 
+function couponBonusEbookEmailHtml(userName, url) {
+  return `
+    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1a1a1a;">
+      <h2 style="margin-bottom: 4px;">Your free e-book is here, ${escapeHtml(userName)}!</h2>
+      <p style="margin: 0 0 16px;">Thanks for booking your Clarity Call with the Christmas offer. As promised, Krish's e-book, Behind the Field, is yours free.</p>
+      ${readButtonHtml(url)}
+      <p style="margin: 0 0 12px;">It opens straight in your browser, no app or download needed. Give it a read before your call; it'll help you get more out of it.</p>
+      <p style="margin: 0;">Your calendar invite with the Google Meet link comes separately. Any trouble opening the e-book, just reply to this email.</p>
+    </div>
+  `;
+}
+
+// Free e-book for Clarity Call buyers who paid with a bonusEbook coupon
+// (XMAS50 — see api/_lib/pricing.js). Best-effort, like the webinar bonus.
+export async function deliverCouponBonusEbook({ userName, userEmail, holdId }) {
+  const url = readerUrl({ name: userName, email: userEmail, holdId });
+  await sendNotifyEmail({
+    to: userEmail,
+    subject: 'Your free e-book: Behind the Field',
+    html: couponBonusEbookEmailHtml(userName, url),
+  });
+}
+
 // Must be awaited before the booking is marked paid — this reader link IS
 // the product, there's no fallback delivery path if sending it fails.
 export async function deliverEbookPurchase({ userName, userEmail, holdId }) {

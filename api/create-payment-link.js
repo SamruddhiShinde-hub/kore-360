@@ -1,5 +1,5 @@
 import { getSession, HOLD_LINKABLE_SECONDS, PAYMENT_LINK_TTL_MINUTES } from './_lib/config.js';
-import { quote } from './_lib/pricing.js';
+import { quote, grantsBonusEbook } from './_lib/pricing.js';
 import { findBookingByHoldId, updateBookingRow } from './_lib/sheet.js';
 import { getRazorpayClient } from './_lib/razorpay.js';
 import { metaNotes } from './_lib/metaCapi.js';
@@ -65,7 +65,7 @@ export default async function handler(req, res) {
       // meta_* notes: marketing-consent flag + Meta browser IDs, read back by
       // the webhook for the Conversions API Purchase (see _lib/metaCapi.js).
       notes: { holdId, sessionId: booking.sessionId, totalPaise: String(q.totalPaise), couponCode: q.appliedCode || '', ...(booking.sessionId === 'clarity' ? metaNotes(meta, req) : {}) },
-      callback_url: `${siteUrl}/booking-confirmed?holdId=${holdId}&type=${booking.sessionId}`,
+      callback_url: `${siteUrl}/booking-confirmed?holdId=${holdId}&type=${booking.sessionId}${grantsBonusEbook(q.appliedCode) ? '&bonus=ebook' : ''}`,
       callback_method: 'get',
     });
 
