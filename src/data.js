@@ -342,6 +342,22 @@ export const TESTIMONIALS = [
   { caption: 'The confidence to start taking action.', poster: testimonial5Poster, video: testimonial5Video },
 ];
 
+// Reader reviews of the "Behind the Field" e-book (supplied by the owner,
+// 10 Dec 2026). Add `rating: 1–5` to a review only when the reader actually
+// gave one — the e-book page shows stars only for reviews that have it.
+export const EBOOK_REVIEWS = [
+  { name: 'Aarav Mehta', quote: "A really useful read! It breaks down the sports industry in a way that's easy to understand, especially for someone exploring career opportunities in this field." },
+  { name: 'Ananya Sharma', quote: 'I liked how clearly everything was explained. The eBook gave me a better understanding of the different opportunities available in sports beyond just playing professionally.' },
+  { name: 'Rohan Kulkarni', quote: "Informative, practical and easy to follow. Definitely worth reading if you're interested in understanding how the sports industry works behind the scenes." },
+  { name: 'Priya Nair', quote: "I've always been interested in sports management but wasn't sure where to start. This was a helpful resource to understand the industry and its career possibilities." },
+  { name: 'Aditya Deshmukh', quote: 'What stood out to me was the clarity. It gives you a broader perspective on the sports ecosystem and the different roles that contribute to it.' },
+  { name: 'Ishita Kapoor', quote: 'A great starting point for students who want to explore the business side of sports. I found the content approachable and genuinely interesting.' },
+  { name: 'Karan Malhotra', quote: "The eBook helped me look at the sports industry from a completely different perspective. There's so much happening beyond what we see on the field." },
+  { name: 'Sneha Iyer', quote: 'Well-structured and insightful. I particularly liked that it makes an otherwise unfamiliar industry feel easier to understand.' },
+  { name: 'Siddharth Patil', quote: 'A useful resource for anyone considering a career in sports. It helped me understand the wider ecosystem and think about possible career paths.' },
+  { name: 'Meera Joshi', quote: 'An interesting and informative read. I would recommend it to students who are passionate about sports but want to explore opportunities beyond being an athlete.' },
+];
+
 // Written reviews of the Clarity Call — shown on the homepage testimonials
 // section and on the Clarity Call page's Reviews & Ratings block.
 export const WRITTEN_TESTIMONIALS = [

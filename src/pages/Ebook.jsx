@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { SESSIONS, discountPercent } from '../data.js';
+import { SESSIONS, discountPercent, EBOOK_REVIEWS } from '../data.js';
 import Reveal from '../components/Reveal.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import { track, priceToNumber } from '../lib/analytics.js';
-import heroWideImg from '../assets/ebook-hero-wide-v2.webp';
 import heroMobileImg from '../assets/ebook-hero-mobile-v2.webp';
 import CheckoutConsent from '../components/CheckoutConsent.jsx';
 import EbookFlashOffer, { FLASH_TOTAL_PAISE, storedClaim, clearStoredClaim } from '../components/EbookFlashOffer.jsx';
@@ -105,12 +104,12 @@ export default function Ebook() {
       <PageMeta title="Behind the Field — E-book" description={EBOOK.desc} path="/education/ebook" />
 
       <div className="ebook-hero" style={{ position: 'relative', overflow: 'hidden', height: '50vh', minHeight: '420px', background: '#000000', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-        <picture>
-          <source media="(min-width: 768px)" srcSet={heroWideImg} />
-          <img src={heroMobileImg} alt="" aria-hidden="true" className="ebook-hero-img" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', zIndex: 0 }} />
-        </picture>
+        {/* One real photo, never stretched: full-bleed on mobile; on desktop it
+            sits at its own proportions on the right, edges faded into a
+            background sampled from the photo's night sky. */}
+        <img src={heroMobileImg} alt="" aria-hidden="true" className="ebook-hero-img" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', zIndex: 0 }} />
         <div className="ebook-hero-shade" aria-hidden="true" />
-        <style>{`.ebook-hero-img{object-position:center 0%}.ebook-hero-shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 38%,rgba(0,0,0,0.6) 62%,rgba(0,0,0,0.85) 100%)}@media (max-width:767px){.ebook-hero{height:auto!important;min-height:680px!important}.ebook-hero-content{padding-top:400px!important;padding-bottom:40px!important}}@media (min-width:768px){.ebook-hero-img{object-position:center center}.ebook-hero-shade{display:none}.ebook-hero-desc{max-width:min(440px,36vw)!important}}`}</style>
+        <style>{`.ebook-hero-img{object-position:center 0%}.ebook-hero-shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 38%,rgba(0,0,0,0.6) 62%,rgba(0,0,0,0.85) 100%)}@media (max-width:767px){.ebook-hero{height:auto!important;min-height:680px!important}.ebook-hero-content{padding-top:400px!important;padding-bottom:40px!important}}@media (min-width:768px){.ebook-hero{background:radial-gradient(ellipse 34% 70% at 76% 38%,rgba(98,106,132,0.75) 0%,rgba(98,106,132,0) 100%),linear-gradient(180deg,#3a4152 0%,#30353f 62%,#1e232d 100%)!important}.ebook-hero-img{left:auto!important;right:max(2vw,calc((100vw - 1200px) / 2))!important;width:auto!important;aspect-ratio:0.62;object-position:center 62%!important;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%,#000 66%,transparent 100%),linear-gradient(180deg,transparent 0,#000 20%,#000 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 38%,#000 66%,transparent 100%),linear-gradient(180deg,transparent 0,#000 20%,#000 100%);mask-composite:intersect}.ebook-hero-shade{display:block;background:linear-gradient(180deg,rgba(30,35,45,0.55) 0%,rgba(30,35,45,0) 30%,rgba(30,35,45,0) 70%,rgba(30,35,45,0.6) 100%)}.ebook-hero-desc{max-width:min(440px,36vw)!important}}`}</style>
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.15) 35%, rgba(0,0,0,0.2) 65%, rgba(0,0,0,0.6) 100%)', zIndex: 0 }} />
         <div className="ebook-hero-content" style={{ position: 'relative', zIndex: 1, maxWidth: '1200px', margin: '0 auto', padding: '132px 32px 64px' }}>
           <Reveal>
@@ -141,6 +140,21 @@ export default function Ebook() {
           </ul>
 
           <p style={{ fontSize: '14.5px', lineHeight: 1.6, fontStyle: 'italic', color: 'var(--text-muted)', borderLeft: `2px solid ${ACCENT}`, paddingLeft: '14px', margin: 0 }}>{d.outcome}</p>
+
+          <div style={{ ...labelStyle, marginTop: '40px' }}>WHAT READERS SAY</div>
+          <div style={{ display: 'flex', gap: '14px', overflowX: 'auto', paddingBottom: '6px' }}>
+            {EBOOK_REVIEWS.map((r) => (
+              <div key={r.name} style={{ flex: '0 0 280px', border: '1px solid rgba(var(--border-rgb),0.1)', borderRadius: '12px', padding: '16px 18px', background: 'rgba(var(--border-rgb),0.03)' }}>
+                {r.rating && (
+                  <div aria-label={`${r.rating} out of 5 stars`} style={{ color: ACCENT, fontSize: '14px', letterSpacing: '2px', marginBottom: '8px' }}>
+                    {'★'.repeat(r.rating)}<span style={{ color: 'rgba(var(--border-rgb),0.25)' }}>{'★'.repeat(5 - r.rating)}</span>
+                  </div>
+                )}
+                <p style={{ fontSize: '14px', lineHeight: 1.55, color: 'var(--text)', margin: '0 0 10px' }}>&ldquo;{r.quote}&rdquo;</p>
+                <div style={{ fontSize: '13px', fontWeight: 800 }}>{r.name}</div>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="desktop-sticky-card" style={{ position: 'sticky', top: '24px' }}>
