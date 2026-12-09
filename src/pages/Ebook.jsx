@@ -4,6 +4,7 @@ import Reveal from '../components/Reveal.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import { track, priceToNumber } from '../lib/analytics.js';
 import heroMobileImg from '../assets/ebook-hero-mobile-v2.webp';
+import heroWideImg from '../assets/ebook-hero-wide-v3.webp';
 import CheckoutConsent from '../components/CheckoutConsent.jsx';
 import EbookFlashOffer, { FLASH_TOTAL_PAISE, storedClaim, clearStoredClaim } from '../components/EbookFlashOffer.jsx';
 import { FLASH_OFFER, formatINR } from '../../api/_lib/pricing.js';
@@ -104,12 +105,12 @@ export default function Ebook() {
       <PageMeta title="Behind the Field — E-book" description={EBOOK.desc} path="/education/ebook" />
 
       <div className="ebook-hero" style={{ position: 'relative', overflow: 'hidden', height: '50vh', minHeight: '420px', background: '#000000', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-        {/* One real photo, never stretched: full-bleed on mobile; on desktop it
-            sits at its own proportions on the right, edges faded into a
-            background sampled from the photo's night sky. */}
-        <img src={heroMobileImg} alt="" aria-hidden="true" className="ebook-hero-img" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', zIndex: 0 }} />
+        <picture>
+          <source media="(min-width: 768px)" srcSet={heroWideImg} />
+          <img src={heroMobileImg} alt="" aria-hidden="true" className="ebook-hero-img" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', zIndex: 0 }} />
+        </picture>
         <div className="ebook-hero-shade" aria-hidden="true" />
-        <style>{`.ebook-hero-img{object-position:center 0%}.ebook-hero-shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 38%,rgba(0,0,0,0.6) 62%,rgba(0,0,0,0.85) 100%)}@media (max-width:767px){.ebook-hero{height:auto!important;min-height:680px!important}.ebook-hero-content{padding-top:400px!important;padding-bottom:40px!important}}@media (min-width:768px){.ebook-hero{height:max(560px,62vh)!important;background:radial-gradient(ellipse 30% 55% at 50% 42%,rgba(112,121,146,0.9) 0%,rgba(112,121,146,0.45) 45%,rgba(112,121,146,0) 100%),radial-gradient(ellipse 60% 22% at 50% 92%,rgba(60,52,44,0.85) 0%,rgba(60,52,44,0) 100%),linear-gradient(180deg,#4a5064 0%,#4f566b 30%,#3b4050 58%,#262a34 80%,#1a1d25 100%)!important}.ebook-hero-img{left:50%!important;right:auto!important;transform:translateX(-50%);top:var(--ebook-photo-top,128px)!important;bottom:auto!important;height:calc(100% - var(--ebook-photo-top,128px))!important;width:auto!important;aspect-ratio:0.74;object-position:center 64%!important;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%,#000 84%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 86%,transparent 100%),linear-gradient(180deg,transparent 0,#000 10%,#000 84%,transparent 100%);mask-composite:intersect}.ebook-hero-shade{display:none}.ebook-hero-desc{max-width:min(440px,30vw)!important}.ebook-hero-content h1{max-width:34vw}}`}</style>
+        <style>{`.ebook-hero-img{object-position:center 0%}.ebook-hero-shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 38%,rgba(0,0,0,0.6) 62%,rgba(0,0,0,0.85) 100%)}@media (max-width:767px){.ebook-hero{height:auto!important;min-height:680px!important}.ebook-hero-content{padding-top:400px!important;padding-bottom:40px!important}}@media (min-width:768px){.ebook-hero{height:max(600px,min(42vw,82vh))!important}.ebook-hero-img{object-position:center 18%!important}.ebook-hero-shade{display:block;background:linear-gradient(90deg,rgba(8,12,24,0.72) 0%,rgba(8,12,24,0.45) 30%,rgba(8,12,24,0) 48%),linear-gradient(180deg,rgba(0,0,0,0.35) 0%,rgba(0,0,0,0) 22%)}.ebook-hero-desc{max-width:min(440px,30vw)!important}.ebook-hero-content h1{max-width:34vw}}`}</style>
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.15) 35%, rgba(0,0,0,0.2) 65%, rgba(0,0,0,0.6) 100%)', zIndex: 0 }} />
         <div className="ebook-hero-content" style={{ position: 'relative', zIndex: 1, maxWidth: '1200px', margin: '0 auto', padding: '132px 32px 64px' }}>
           <Reveal>
