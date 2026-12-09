@@ -3,8 +3,7 @@ import { SESSIONS, discountPercent } from '../data.js';
 import Reveal from '../components/Reveal.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import { track, priceToNumber } from '../lib/analytics.js';
-import heroWideImg from '../assets/ebook-hero-wide.webp';
-import heroMobileImg from '../assets/ebook-hero-mobile.webp';
+import heroCoverImg from '../assets/e-book-hero-image.png';
 import CheckoutConsent from '../components/CheckoutConsent.jsx';
 import EbookFlashOffer, { FLASH_TOTAL_PAISE, storedClaim, clearStoredClaim } from '../components/EbookFlashOffer.jsx';
 import { FLASH_OFFER, formatINR } from '../../api/_lib/pricing.js';
@@ -90,12 +89,7 @@ export default function Ebook() {
       <PageMeta title="Behind the Field — E-book" description={EBOOK.desc} path="/education/ebook" />
 
       <div style={{ position: 'relative', overflow: 'hidden', height: '50vh', minHeight: '420px', background: '#000000', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-        <picture>
-          <source media="(min-width: 768px)" srcSet={heroWideImg} />
-          <img src={heroMobileImg} alt="" aria-hidden="true" className="ebook-hero-img" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', zIndex: 0 }} />
-        </picture>
-        <div className="ebook-hero-shade" aria-hidden="true" />
-        <style>{`.ebook-hero-img{object-position:center 0%}.ebook-hero-shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,0.15) 0%,rgba(0,0,0,0.55) 40%,rgba(0,0,0,0.7) 100%)}@media (min-width:768px){.ebook-hero-img{object-position:right center}.ebook-hero-shade{display:none}}`}</style>
+        <img src={heroCoverImg} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%', display: 'block', zIndex: 0 }} />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.15) 35%, rgba(0,0,0,0.2) 65%, rgba(0,0,0,0.6) 100%)', zIndex: 0 }} />
         <div style={{ position: 'relative', zIndex: 1, maxWidth: '1200px', margin: '0 auto', padding: '132px 32px 64px' }}>
           <Reveal>
