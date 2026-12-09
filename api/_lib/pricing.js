@@ -17,7 +17,7 @@ export const PRODUCTS = {
   // (charged with no offer, and again from 1 Jan 2027).
   // ₹1,499 = what the site's Clarity Call UI shows (₹1,999 struck through).
   clarity: { name: 'Clarity Call', regularPaise: 149900 },
-  ebook: { name: 'Behind the Field (E-book)', regularPaise: 9900 },
+  ebook: { name: 'Behind the Field (E-book)', regularPaise: 19900 },
   webinar: { name: 'Live Webinar', regularPaise: 49900 },
 };
 

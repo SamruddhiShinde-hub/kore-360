@@ -107,7 +107,7 @@ export default function Education() {
     <>
       <PageMeta
         title="Education: E-Book, Webinar and Clarity Calls"
-        description="Learn how sports management hiring actually works, from a ₹99 e-book to a 1:1 clarity call with Krish Lalwani. Pick the format that fits how you learn."
+        description="Learn how sports management hiring actually works, from a ₹199 e-book to a 1:1 clarity call with Krish Lalwani. Pick the format that fits how you learn."
         path="/education"
       />
       <PageHero
@@ -117,7 +117,7 @@ export default function Education() {
           <span className="hx-hero-line">Learn how the industry</span>
           <span className="hx-hero-line hx-hero-title-accent">actually works</span>
         </>}
-        intro="From a ₹99 read to a 1:1 game plan with Krish: three ways to get the real picture of how sports management hiring actually works, in as much or as little time as you've got."
+        intro="From a ₹199 read to a 1:1 game plan with Krish: three ways to get the real picture of how sports management hiring actually works, in as much or as little time as you've got."
         image="/education/hero-v2-desktop.webp" imageMobile="/education/hero-v2-mobile.webp" width="1600" height="900" focal="50% 30%"
         alt="Krish Lalwani with his laptop, explaining a point in a studio shoot"
         actions={<WhatsAppCta source="education_hero" label="Ask Krish on WhatsApp" text="Hi Krish, I have a question about KORE 360 Education." />}
