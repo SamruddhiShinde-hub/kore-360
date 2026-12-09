@@ -3,7 +3,8 @@ import { SESSIONS, discountPercent } from '../data.js';
 import Reveal from '../components/Reveal.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import { track, priceToNumber } from '../lib/analytics.js';
-import heroCoverImg from '../assets/e-book-hero-image.png';
+import heroWideImg from '../assets/ebook-hero-wide-v2.webp';
+import heroMobileImg from '../assets/ebook-hero-mobile-v2.webp';
 import CheckoutConsent from '../components/CheckoutConsent.jsx';
 import EbookFlashOffer, { FLASH_TOTAL_PAISE, storedClaim, clearStoredClaim } from '../components/EbookFlashOffer.jsx';
 import { FLASH_OFFER, formatINR } from '../../api/_lib/pricing.js';
@@ -88,16 +89,21 @@ export default function Ebook() {
       <EbookFlashOffer onClaim={setFlashClaim} disabled={Boolean(flashClaim)} />
       <PageMeta title="Behind the Field — E-book" description={EBOOK.desc} path="/education/ebook" />
 
-      <div style={{ position: 'relative', overflow: 'hidden', height: '50vh', minHeight: '420px', background: '#000000', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-        <img src={heroCoverImg} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%', display: 'block', zIndex: 0 }} />
+      <div className="ebook-hero" style={{ position: 'relative', overflow: 'hidden', height: '50vh', minHeight: '420px', background: '#000000', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+        <picture>
+          <source media="(min-width: 768px)" srcSet={heroWideImg} />
+          <img src={heroMobileImg} alt="" aria-hidden="true" className="ebook-hero-img" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', zIndex: 0 }} />
+        </picture>
+        <div className="ebook-hero-shade" aria-hidden="true" />
+        <style>{`.ebook-hero-img{object-position:center 0%}.ebook-hero-shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 38%,rgba(0,0,0,0.6) 62%,rgba(0,0,0,0.85) 100%)}@media (max-width:767px){.ebook-hero{height:auto!important;min-height:680px!important}.ebook-hero-content{padding-top:400px!important;padding-bottom:40px!important}}@media (min-width:768px){.ebook-hero-img{object-position:center center}.ebook-hero-shade{display:none}.ebook-hero-desc{max-width:min(440px,36vw)!important}}`}</style>
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.15) 35%, rgba(0,0,0,0.2) 65%, rgba(0,0,0,0.6) 100%)', zIndex: 0 }} />
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: '1200px', margin: '0 auto', padding: '132px 32px 64px' }}>
+        <div className="ebook-hero-content" style={{ position: 'relative', zIndex: 1, maxWidth: '1200px', margin: '0 auto', padding: '132px 32px 64px' }}>
           <Reveal>
             <div style={{ fontSize: '13px', letterSpacing: '0.18em', fontWeight: 700, backgroundImage: 'var(--kore-gradient)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', marginBottom: '20px' }}>E-BOOK</div>
             <h1 style={{ fontWeight: 900, textTransform: 'uppercase', letterSpacing: '-0.02em', lineHeight: 0.95, fontSize: 'clamp(30px,4.6vw,52px)', color: '#FFFFFF', margin: '0 0 18px' }}>
               Behind the Field
             </h1>
-            <p style={{ fontSize: '17px', lineHeight: 1.6, color: 'rgba(255,255,255,0.75)', maxWidth: '620px', margin: 0, textAlign: 'justify' }}>{EBOOK.desc}</p>
+            <p className="ebook-hero-desc" style={{ fontSize: '17px', lineHeight: 1.6, color: 'rgba(255,255,255,0.75)', maxWidth: '620px', margin: 0, textAlign: 'justify' }}>{EBOOK.desc}</p>
           </Reveal>
         </div>
       </div>
