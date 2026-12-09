@@ -4,7 +4,7 @@ import Reveal from '../components/Reveal.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import { track, priceToNumber } from '../lib/analytics.js';
 import heroMobileImg from '../assets/ebook-hero-mobile-v2.webp';
-import heroWideImg from '../assets/ebook-hero-wide-v3.webp';
+import heroWideImg from '../assets/ebook-hero-wide-v4.webp';
 import CheckoutConsent from '../components/CheckoutConsent.jsx';
 import EbookFlashOffer, { FLASH_TOTAL_PAISE, storedClaim, clearStoredClaim } from '../components/EbookFlashOffer.jsx';
 import { FLASH_OFFER, formatINR } from '../../api/_lib/pricing.js';
@@ -110,7 +110,7 @@ export default function Ebook() {
           <img src={heroMobileImg} alt="" aria-hidden="true" className="ebook-hero-img" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', zIndex: 0 }} />
         </picture>
         <div className="ebook-hero-shade" aria-hidden="true" />
-        <style>{`.ebook-hero-img{object-position:center 0%}.ebook-hero-shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 38%,rgba(0,0,0,0.6) 62%,rgba(0,0,0,0.85) 100%)}@media (max-width:767px){.ebook-hero{height:auto!important;min-height:680px!important}.ebook-hero-content{padding-top:400px!important;padding-bottom:40px!important}}@media (min-width:768px){.ebook-hero{height:max(600px,min(42vw,82vh))!important}.ebook-hero-img{object-position:center 18%!important}.ebook-hero-shade{display:block;background:linear-gradient(90deg,rgba(8,12,24,0.72) 0%,rgba(8,12,24,0.45) 30%,rgba(8,12,24,0) 48%),linear-gradient(180deg,rgba(0,0,0,0.35) 0%,rgba(0,0,0,0) 22%)}.ebook-hero-desc{max-width:min(440px,30vw)!important}.ebook-hero-content h1{max-width:34vw}}`}</style>
+        <style>{`.ebook-hero-img{object-position:center 0%}.ebook-hero-shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,0) 38%,rgba(0,0,0,0.6) 62%,rgba(0,0,0,0.85) 100%)}@media (max-width:767px){.ebook-hero{height:auto!important;min-height:680px!important}.ebook-hero-content{padding-top:400px!important;padding-bottom:40px!important}}@media (min-width:768px){.ebook-hero{height:max(620px,min(46vw,88vh))!important;background:#3c435a!important;display:flex;flex-direction:column;justify-content:flex-end}.ebook-hero-img{object-position:center 0%!important;top:56px!important;height:calc(100% - 56px)!important;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 70px,#000 100%);mask-image:linear-gradient(180deg,transparent 0,#000 70px,#000 100%)}.ebook-hero-shade{display:block;background:linear-gradient(180deg,rgba(0,0,0,0.3) 0%,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 48%,rgba(0,0,0,0.62) 74%,rgba(0,0,0,0.88) 100%)}.ebook-hero-content{width:100%;box-sizing:border-box;padding:0 32px 56px!important}.ebook-hero-desc{max-width:560px!important}}`}</style>
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.15) 35%, rgba(0,0,0,0.2) 65%, rgba(0,0,0,0.6) 100%)', zIndex: 0 }} />
         <div className="ebook-hero-content" style={{ position: 'relative', zIndex: 1, maxWidth: '1200px', margin: '0 auto', padding: '132px 32px 64px' }}>
           <Reveal>
