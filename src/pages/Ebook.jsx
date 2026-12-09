@@ -3,8 +3,11 @@ import { SESSIONS, discountPercent } from '../data.js';
 import Reveal from '../components/Reveal.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import { track, priceToNumber } from '../lib/analytics.js';
-import heroCoverImg from '../assets/e-book-hero-image.png';
+import heroWideImg from '../assets/ebook-hero-wide.webp';
+import heroMobileImg from '../assets/ebook-hero-mobile.webp';
 import CheckoutConsent from '../components/CheckoutConsent.jsx';
+import EbookFlashOffer, { FLASH_TOTAL_PAISE, storedClaim, clearStoredClaim } from '../components/EbookFlashOffer.jsx';
+import { FLASH_OFFER, formatINR } from '../../api/_lib/pricing.js';
 
 const EBOOK = SESSIONS.find((s) => s.sessionId === 'ebook');
 const ACCENT = 'var(--kore-orange-text)';
@@ -17,6 +20,17 @@ export default function Ebook() {
   const [status, setStatus] = useState('idle'); // idle | redirecting
   const [errorMsg, setErrorMsg] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [flashClaim, setFlashClaim] = useState(() => storedClaim());
+
+  // Drop the special price on screen once its checkout window lapses (the
+  // server refuses it after that anyway).
+  useEffect(() => {
+    if (!flashClaim) return undefined;
+    const id = setTimeout(() => { setFlashClaim(null); clearStoredClaim(); }, Math.max(0, flashClaim.expiresAtLocal - Date.now()));
+    return () => clearTimeout(id);
+  }, [flashClaim]);
+
+  const price = flashClaim ? formatINR(FLASH_TOTAL_PAISE) : EBOOK.price;
 
   useEffect(() => {
     track('view_item', {
@@ -42,16 +56,24 @@ export default function Ebook() {
       const linkRes = await fetch('/api/create-payment-link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ holdId: orderData.holdId }),
+        body: JSON.stringify(flashClaim
+          ? { holdId: orderData.holdId, couponCode: FLASH_OFFER.code, flashClaim: flashClaim.claimToken, expectedTotalPaise: FLASH_TOTAL_PAISE }
+          : { holdId: orderData.holdId }),
       });
       const linkData = await linkRes.json();
+      if (linkData.code === 'price_changed') {
+        setFlashClaim(null);
+        clearStoredClaim();
+        throw new Error(`Your special offer has expired. The e-book is ${EBOOK.price} — tap the button again to continue.`);
+      }
       if (!linkRes.ok) throw new Error(linkData.error || 'Could not start payment.');
 
       track('add_payment_info', {
         currency: 'INR',
-        value: priceToNumber(EBOOK.price),
+        value: priceToNumber(price),
         payment_type: 'razorpay',
-        items: [{ item_id: EBOOK.sessionId, item_name: EBOOK.name, item_category: 'session', price: priceToNumber(EBOOK.price) }],
+        ...(flashClaim ? { coupon: FLASH_OFFER.code } : {}),
+        items: [{ item_id: EBOOK.sessionId, item_name: EBOOK.name, item_category: 'session', price: priceToNumber(price) }],
       });
       window.location.href = linkData.url;
     } catch (err) {
@@ -64,10 +86,16 @@ export default function Ebook() {
 
   return (
     <>
+      <EbookFlashOffer onClaim={setFlashClaim} disabled={Boolean(flashClaim)} />
       <PageMeta title="Behind the Field — E-book" description={EBOOK.desc} path="/education/ebook" />
 
       <div style={{ position: 'relative', overflow: 'hidden', height: '50vh', minHeight: '420px', background: '#000000', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-        <img src={heroCoverImg} alt="" aria-hidden="true" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%', display: 'block', zIndex: 0 }} />
+        <picture>
+          <source media="(min-width: 768px)" srcSet={heroWideImg} />
+          <img src={heroMobileImg} alt="" aria-hidden="true" className="ebook-hero-img" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', zIndex: 0 }} />
+        </picture>
+        <div className="ebook-hero-shade" aria-hidden="true" />
+        <style>{`.ebook-hero-img{object-position:center 0%}.ebook-hero-shade{position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(0,0,0,0.15) 0%,rgba(0,0,0,0.55) 40%,rgba(0,0,0,0.7) 100%)}@media (min-width:768px){.ebook-hero-img{object-position:right center}.ebook-hero-shade{display:none}}`}</style>
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0.15) 35%, rgba(0,0,0,0.2) 65%, rgba(0,0,0,0.6) 100%)', zIndex: 0 }} />
         <div style={{ position: 'relative', zIndex: 1, maxWidth: '1200px', margin: '0 auto', padding: '132px 32px 64px' }}>
           <Reveal>
@@ -103,14 +131,19 @@ export default function Ebook() {
         <div className="desktop-sticky-card" style={{ position: 'sticky', top: '24px' }}>
           <form onSubmit={handleSubmit} style={{ background: 'var(--surface)', border: '1px solid rgba(var(--border-rgb),0.14)', borderRadius: '14px', padding: '22px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-              {EBOOK.promoActive && (
-                <span style={{ fontSize: '15px', color: 'var(--text-faint)', textDecoration: 'line-through' }}>{EBOOK.originalPrice}</span>
+              {(EBOOK.promoActive || flashClaim) && (
+                <span style={{ fontSize: '15px', color: 'var(--text-faint)', textDecoration: 'line-through' }}>{flashClaim ? EBOOK.price : EBOOK.originalPrice}</span>
               )}
-              <span style={{ fontWeight: 900, fontSize: '28px' }}>{EBOOK.price}</span>
-              {EBOOK.promoActive && (
-                <span style={{ background: 'var(--kore-gradient)', color: '#FFFFFF', fontSize: '12px', fontWeight: 800, letterSpacing: '0.02em', padding: '4px 10px', borderRadius: '999px' }}>{discountPercent(EBOOK.price, EBOOK.originalPrice)}% OFF</span>
+              <span style={{ fontWeight: 900, fontSize: '28px' }}>{price}</span>
+              {(EBOOK.promoActive || flashClaim) && (
+                <span style={{ background: 'var(--kore-gradient)', color: '#FFFFFF', fontSize: '12px', fontWeight: 800, letterSpacing: '0.02em', padding: '4px 10px', borderRadius: '999px' }}>{discountPercent(price, flashClaim ? EBOOK.price : EBOOK.originalPrice)}% OFF</span>
               )}
             </div>
+            {flashClaim && (
+              <div style={{ fontSize: '13px', lineHeight: 1.5, color: 'var(--text-muted)', marginTop: '-6px' }}>
+                Code <strong style={{ color: 'var(--text)' }}>{flashClaim.code}</strong> applied. Complete payment within {FLASH_OFFER.payMinutes} minutes to keep this price.
+              </div>
+            )}
             <input
               type="text" required placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)}
               style={{ fontFamily: 'inherit', fontSize: '14.5px', padding: '12px 14px', borderRadius: '8px', border: '1px solid rgba(var(--border-rgb),0.2)', background: 'transparent', color: 'var(--text)' }}
@@ -130,7 +163,7 @@ export default function Ebook() {
               type="submit" disabled={status === 'redirecting'} className="btn-accent mobile-inline-cta"
               style={{ width: '100%', fontFamily: 'inherit', fontSize: '15px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', border: 'none', padding: '14px 22px', borderRadius: '8px', cursor: status === 'redirecting' ? 'default' : 'pointer', opacity: status === 'redirecting' ? 0.7 : 1 }}
             >
-              {status === 'redirecting' ? 'Taking you to payment…' : `${EBOOK.cta} — ${EBOOK.price}`}
+              {status === 'redirecting' ? 'Taking you to payment…' : `${EBOOK.cta} — ${price}`}
             </button>
 
             <div className="sticky-cta-mobile">
@@ -139,7 +172,7 @@ export default function Ebook() {
                 type="submit" disabled={status === 'redirecting'} className="btn-accent"
                 style={{ width: '100%', fontFamily: 'inherit', fontSize: '15px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', border: 'none', padding: '14px 22px', borderRadius: '8px', cursor: status === 'redirecting' ? 'default' : 'pointer', opacity: status === 'redirecting' ? 0.7 : 1 }}
               >
-                {status === 'redirecting' ? 'Taking you to payment…' : `${EBOOK.cta} — ${EBOOK.price}`}
+                {status === 'redirecting' ? 'Taking you to payment…' : `${EBOOK.cta} — ${price}`}
               </button>
             </div>
 

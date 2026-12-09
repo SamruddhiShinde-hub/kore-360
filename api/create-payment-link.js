@@ -3,6 +3,7 @@ import { quote, grantsBonusEbook } from './_lib/pricing.js';
 import { findBookingByHoldId, updateBookingRow } from './_lib/sheet.js';
 import { getRazorpayClient } from './_lib/razorpay.js';
 import { metaNotes } from './_lib/metaCapi.js';
+import { isValidClaim } from './_lib/flashOffer.js';
 
 // Turns a hold into a Razorpay payment link. The price is computed here,
 // server-side, from pricing.js — never taken from the client. The client
@@ -15,7 +16,7 @@ import { metaNotes } from './_lib/metaCapi.js';
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const { holdId, couponCode, expectedTotalPaise, meta } = req.body || {};
+  const { holdId, couponCode, expectedTotalPaise, meta, flashClaim } = req.body || {};
   if (!holdId || typeof holdId !== 'string') return res.status(400).json({ error: 'Missing holdId' });
 
   try {
@@ -24,7 +25,9 @@ export default async function handler(req, res) {
     if (booking.status === 'paid') return res.status(409).json({ code: 'already_paid', error: 'This booking is already paid.' });
     if (booking.status !== 'hold') return res.status(409).json({ code: 'hold_expired', error: 'Your hold on this time ended. We\'ll re-check it for you.' });
 
-    const q = quote({ productId: booking.sessionId, code: couponCode });
+    // FLASH99 only prices in with an unexpired server-signed claim.
+    const claimVerified = Boolean(flashClaim) && isValidClaim(flashClaim);
+    const q = quote({ productId: booking.sessionId, code: couponCode, claimVerified });
     if (expectedTotalPaise !== undefined && Number(expectedTotalPaise) !== q.totalPaise) {
       return res.status(409).json({ code: 'price_changed', error: 'The price changed.', quote: q });
     }

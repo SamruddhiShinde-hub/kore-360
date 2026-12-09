@@ -3,6 +3,7 @@
 // Enabled only with `MOCK_API=1 npm run dev`; never part of a build.
 // Scenarios: fetch('/api/__mock?scenario=slot_taken|price_changed|server_error|no_slots|webhook_delayed|invite_failed|none')
 import { quote, PRODUCTS } from '../api/_lib/pricing.js';
+import { issueOffer, claimOffer, isValidClaim } from '../api/_lib/flashOffer.js';
 import { offeredClarityHours, simulatedBookedClarityHours } from '../api/_lib/config.js';
 
 const FIXED_HOURS = [9, 11, 15, 19, 21];
@@ -32,6 +33,15 @@ export default function mockApi() {
         if (p === '__mock') { scenario = q.scenario || 'none'; failOnce = true; return json(res, 200, { scenario }); }
 
         if (p === 'checkout') { if (q.action === 'quote') p = 'quote'; else if (q.action === 'status') p = 'order-status'; }
+
+        if (p === 'checkout' && (q.action === 'flash-offer' || q.action === 'flash-claim')) {
+          process.env.EBOOK_TOKEN_SECRET ||= 'dev-only-flash-secret';
+          if (q.action === 'flash-offer') return json(res, 200, issueOffer());
+          const r = claimOffer((await readBody(req)).offerToken);
+          if (r.error === 'expired') return json(res, 410, { code: 'expired', error: 'Sorry, this offer has expired.' });
+          if (r.error) return json(res, 400, { code: 'invalid', error: 'This offer is not valid.' });
+          return json(res, 200, { ...r, serverTime: Date.now() });
+        }
 
         if (p === 'quote') {
           if (!PRODUCTS[q.product]) return json(res, 400, { error: 'Invalid product' });
@@ -73,7 +83,8 @@ export default function mockApi() {
           const h = holds.get(b.holdId);
           if (!h) return json(res, 404, { code: 'hold_not_found', error: 'Hold not found' });
           if (scenario === 'server_error' && failOnce) { failOnce = false; return json(res, 500, { code: 'server_error', error: 'Could not start payment. Nothing was charged — please try again.' }); }
-          let qt = quote({ productId: h.sessionId, code: b.couponCode });
+          const claimVerified = Boolean(b.flashClaim) && isValidClaim(b.flashClaim);
+          let qt = quote({ productId: h.sessionId, code: b.couponCode, claimVerified });
           if (scenario === 'price_changed' && failOnce) { qt = quote({ productId: h.sessionId, code: b.couponCode, now: Date.parse('2027-01-02T00:00:00+05:30') }); }
           if (b.expectedTotalPaise !== undefined && Number(b.expectedTotalPaise) !== qt.totalPaise) {
             if (scenario === 'price_changed') failOnce = false;
