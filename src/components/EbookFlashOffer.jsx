@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FLASH_OFFER, PRODUCTS, quote, formatINR } from '../../api/_lib/pricing.js';
 import { track } from '../lib/analytics.js';
+import CheckoutConsent from './CheckoutConsent.jsx';
 
 // "Stay a minute" offer on the e-book page. After FLASH_OFFER.showAfterSeconds
 // of visible time, the server issues a signed offer that expires
@@ -32,10 +33,21 @@ export function clearStoredClaim() {
   try { sessionStorage.removeItem(CLAIM_KEY); } catch { /* ignore */ }
 }
 
-export default function EbookFlashOffer({ onClaim, disabled }) {
+const inputStyle = { fontFamily: 'inherit', fontSize: '14.5px', padding: '12px 14px', borderRadius: '8px', border: '1px solid rgba(var(--border-rgb),0.2)', background: 'transparent', color: 'var(--text)' };
+
+function detailsComplete({ name, email, phone, termsAccepted }) {
+  return Boolean(name.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+    && /^\+?[0-9]{7,15}$/.test(phone.replace(/[\s-]/g, '')) && termsAccepted;
+}
+
+// After a successful claim the buyer goes straight to Razorpay: at once if
+// the page form is already filled, otherwise via a short details step here
+// (the claim is already secured server-side, so that step has no countdown).
+export default function EbookFlashOffer({ onClaim, onPay, disabled, details, setDetails }) {
   const [offer, setOffer] = useState(null); // { offerToken, code, deadline }
   const [left, setLeft] = useState(FLASH_OFFER.claimSeconds);
-  const [state, setState] = useState('hidden'); // hidden | open | claiming | expired
+  const [state, setState] = useState('hidden'); // hidden | open | claiming | expired | details | paying
+  const [claimed, setClaimed] = useState(null);
   const [error, setError] = useState('');
   const fetched = useRef(false);
 
@@ -80,7 +92,7 @@ export default function EbookFlashOffer({ onClaim, disabled }) {
     return () => clearInterval(id);
   }, [offer, state]);
 
-  const close = () => setState('hidden');
+  const close = () => { if (state !== 'paying') setState('hidden'); };
 
   const claim = async () => {
     if (state !== 'open' || left <= 0) return;
@@ -103,11 +115,29 @@ export default function EbookFlashOffer({ onClaim, disabled }) {
       try { sessionStorage.setItem(CLAIM_KEY, JSON.stringify(c)); } catch { /* ignore */ }
       track('select_promotion', { promotion_id: FLASH_OFFER.code, promotion_name: 'E-book 1-minute offer' });
       onClaim(c);
-      setState('hidden');
+      setClaimed(c);
+      if (detailsComplete(details)) await pay(c);
+      else setState('details');
     } catch (err) {
       setError(err.message);
       setState('open');
     }
+  };
+
+  const pay = async (c) => {
+    setState('paying');
+    setError('');
+    try {
+      await onPay(c); // navigates away on success
+    } catch (err) {
+      setError(err.message || 'Could not start payment. Please try again.');
+      setState('details');
+    }
+  };
+
+  const submitDetails = (e) => {
+    e.preventDefault();
+    pay(claimed);
   };
 
   if (state === 'hidden' || !offer) return null;
@@ -125,14 +155,33 @@ export default function EbookFlashOffer({ onClaim, disabled }) {
       <div
         role="dialog" aria-modal="true" aria-label="Special e-book offer"
         onClick={(e) => e.stopPropagation()}
-        style={{ position: 'relative', width: '100%', maxWidth: '400px', background: 'var(--surface)', border: '1px solid rgba(var(--border-rgb),0.14)', borderRadius: '16px', padding: '30px 28px 26px', boxShadow: '0 24px 60px rgba(0,0,0,0.5)' }}
+        style={{ position: 'relative', width: '100%', maxWidth: '400px', maxHeight: 'calc(100dvh - 40px)', overflowY: 'auto', boxSizing: 'border-box', background: 'var(--surface)', border: '1px solid rgba(var(--border-rgb),0.14)', borderRadius: '16px', padding: '30px 28px 26px', boxShadow: '0 24px 60px rgba(0,0,0,0.5)' }}
       >
         <button
           onClick={close} type="button" aria-label="Close"
           style={{ position: 'absolute', top: '8px', right: '8px', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '24px', lineHeight: 1, padding: 0 }}
         >×</button>
 
-        {expired ? (
+        {state === 'details' || state === 'paying' ? (
+          <>
+            <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--text-faint)', marginBottom: '10px' }}>OFFER CLAIMED · {claimed?.code}</div>
+            <div style={{ fontWeight: 900, fontSize: '22px', letterSpacing: '-0.01em', lineHeight: 1.2, marginBottom: '8px' }}>Your price: {offerPrice}</div>
+            <p style={{ fontSize: '14px', lineHeight: 1.55, color: 'var(--text-muted)', margin: '0 0 16px' }}>
+              Where should we send your reading link? Pay within {FLASH_OFFER.payMinutes} minutes to keep this price.
+            </p>
+            <form onSubmit={submitDetails} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <input type="text" required placeholder="Your name" autoComplete="name" value={details.name} onChange={(e) => setDetails.setName(e.target.value)} style={inputStyle} />
+              <input type="email" required placeholder="Your email" autoComplete="email" value={details.email} onChange={(e) => setDetails.setEmail(e.target.value)} style={inputStyle} />
+              <input type="tel" required placeholder="Your phone number" autoComplete="tel" value={details.phone} onChange={(e) => setDetails.setPhone(e.target.value)} style={inputStyle} />
+              <CheckoutConsent kind="ebook" checked={details.termsAccepted} onChange={setDetails.setTermsAccepted} />
+              {error && <div style={{ fontSize: '13px', color: 'var(--kore-orange-text)' }}>{error}</div>}
+              <button
+                type="submit" disabled={state === 'paying'} className="btn-accent"
+                style={{ width: '100%', fontFamily: 'inherit', fontSize: '15px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', border: 'none', padding: '14px 22px', borderRadius: '8px', cursor: state === 'paying' ? 'default' : 'pointer', opacity: state === 'paying' ? 0.7 : 1 }}
+              >{state === 'paying' ? 'Taking you to payment…' : `Pay ${offerPrice}`}</button>
+            </form>
+          </>
+        ) : expired ? (
           <>
             <div style={{ fontWeight: 900, fontSize: '21px', letterSpacing: '-0.01em', marginBottom: '8px' }}>This offer has expired</div>
             <p style={{ fontSize: '14.5px', lineHeight: 1.55, color: 'var(--text-muted)', margin: '0 0 20px' }}>
@@ -165,7 +214,7 @@ export default function EbookFlashOffer({ onClaim, disabled }) {
             <button
               type="button" onClick={claim} disabled={state === 'claiming'} className="btn-accent"
               style={{ width: '100%', fontFamily: 'inherit', fontSize: '15px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', border: 'none', padding: '14px 22px', borderRadius: '8px', cursor: state === 'claiming' ? 'default' : 'pointer', opacity: state === 'claiming' ? 0.7 : 1 }}
-            >{state === 'claiming' ? 'Applying…' : `Claim ${offerPrice} offer`}</button>
+            >{state === 'claiming' ? 'Claiming…' : `Claim ${offerPrice} offer`}</button>
             <button
               type="button" onClick={close}
               style={{ display: 'block', margin: '12px auto 0', fontFamily: 'inherit', fontSize: '13px', color: 'var(--text-faint)', background: 'none', border: 'none', cursor: 'pointer', padding: '6px' }}

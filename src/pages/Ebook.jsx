@@ -40,42 +40,51 @@ export default function Ebook() {
     });
   }, []);
 
+  // Creates the order and goes to Razorpay. `claim` is passed in directly
+  // when the offer popup pays straight after a claim (state may not have
+  // updated yet). Throws on failure; callers show the message.
+  const pay = async (claim) => {
+    const orderRes = await fetch('/api/create-ebook-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userName: name, userEmail: email, userPhone: phone }),
+    });
+    const orderData = await orderRes.json();
+    if (!orderRes.ok) throw new Error(orderData.error || 'Could not start order.');
+
+    const linkRes = await fetch('/api/create-payment-link', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(claim
+        ? { holdId: orderData.holdId, couponCode: FLASH_OFFER.code, flashClaim: claim.claimToken, expectedTotalPaise: FLASH_TOTAL_PAISE }
+        : { holdId: orderData.holdId }),
+    });
+    const linkData = await linkRes.json();
+    if (linkData.code === 'price_changed') {
+      setFlashClaim(null);
+      clearStoredClaim();
+      throw new Error(`Your special offer has expired. The e-book is ${EBOOK.price} — tap the button again to continue.`);
+    }
+    if (!linkRes.ok) throw new Error(linkData.error || 'Could not start payment.');
+
+    const paid = claim ? formatINR(FLASH_TOTAL_PAISE) : EBOOK.price;
+    track('add_payment_info', {
+      currency: 'INR',
+      value: priceToNumber(paid),
+      payment_type: 'razorpay',
+      ...(claim ? { coupon: FLASH_OFFER.code } : {}),
+      items: [{ item_id: EBOOK.sessionId, item_name: EBOOK.name, item_category: 'session', price: priceToNumber(paid) }],
+    });
+    setStatus('redirecting');
+    window.location.href = linkData.url;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
     setStatus('redirecting');
     try {
-      const orderRes = await fetch('/api/create-ebook-order', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userName: name, userEmail: email, userPhone: phone }),
-      });
-      const orderData = await orderRes.json();
-      if (!orderRes.ok) throw new Error(orderData.error || 'Could not start order.');
-
-      const linkRes = await fetch('/api/create-payment-link', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(flashClaim
-          ? { holdId: orderData.holdId, couponCode: FLASH_OFFER.code, flashClaim: flashClaim.claimToken, expectedTotalPaise: FLASH_TOTAL_PAISE }
-          : { holdId: orderData.holdId }),
-      });
-      const linkData = await linkRes.json();
-      if (linkData.code === 'price_changed') {
-        setFlashClaim(null);
-        clearStoredClaim();
-        throw new Error(`Your special offer has expired. The e-book is ${EBOOK.price} — tap the button again to continue.`);
-      }
-      if (!linkRes.ok) throw new Error(linkData.error || 'Could not start payment.');
-
-      track('add_payment_info', {
-        currency: 'INR',
-        value: priceToNumber(price),
-        payment_type: 'razorpay',
-        ...(flashClaim ? { coupon: FLASH_OFFER.code } : {}),
-        items: [{ item_id: EBOOK.sessionId, item_name: EBOOK.name, item_category: 'session', price: priceToNumber(price) }],
-      });
-      window.location.href = linkData.url;
+      await pay(flashClaim);
     } catch (err) {
       setErrorMsg(err.message || 'Something went wrong. Please try again.');
       setStatus('idle');
@@ -86,7 +95,13 @@ export default function Ebook() {
 
   return (
     <>
-      <EbookFlashOffer onClaim={setFlashClaim} disabled={Boolean(flashClaim)} />
+      <EbookFlashOffer
+        onClaim={setFlashClaim}
+        onPay={pay}
+        disabled={Boolean(flashClaim)}
+        details={{ name, email, phone, termsAccepted }}
+        setDetails={{ setName, setEmail, setPhone, setTermsAccepted }}
+      />
       <PageMeta title="Behind the Field — E-book" description={EBOOK.desc} path="/education/ebook" />
 
       <div className="ebook-hero" style={{ position: 'relative', overflow: 'hidden', height: '50vh', minHeight: '420px', background: '#000000', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
