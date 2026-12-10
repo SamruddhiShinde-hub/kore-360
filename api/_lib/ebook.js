@@ -1,5 +1,6 @@
 import { sendNotifyEmail } from './gmail.js';
 import { createEbookToken } from './ebookToken.js';
+import { getSiteUrl } from './siteUrl.js';
 
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -9,9 +10,8 @@ function escapeHtml(str) {
 // downloadable file — the token binds it to this specific buyer so the
 // reader can watermark every page with their name/email.
 function readerUrl({ name, email, holdId }) {
-  const siteUrl = process.env.SITE_URL || 'https://kore360.com';
   const token = createEbookToken({ name, email, holdId });
-  return `${siteUrl}/education/ebook/read?token=${encodeURIComponent(token)}`;
+  return `${getSiteUrl()}/education/ebook/read?token=${encodeURIComponent(token)}`;
 }
 
 function readButtonHtml(url) {

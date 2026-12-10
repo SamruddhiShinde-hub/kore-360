@@ -1,3 +1,4 @@
+import { getSiteUrl } from './_lib/siteUrl.js';
 import { getSession, HOLD_LINKABLE_SECONDS, PAYMENT_LINK_TTL_MINUTES } from './_lib/config.js';
 import { quote, grantsBonusEbook, FLASH_OFFER } from './_lib/pricing.js';
 import { findBookingByHoldId, updateBookingRow } from './_lib/sheet.js';
@@ -56,7 +57,7 @@ export default async function handler(req, res) {
     }
 
     const session = getSession(booking.sessionId);
-    const siteUrl = process.env.SITE_URL || 'https://kore360.com';
+    const siteUrl = getSiteUrl();
     const link = await razorpay.paymentLink.create({
       amount: q.totalPaise,
       currency: q.currency,

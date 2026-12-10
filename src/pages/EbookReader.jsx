@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.mjs?url';
+// The legacy build, for both the library and its worker: the standard one
+// needs Promise.withResolvers, which iPhones below iOS 17.4 and older Android
+// browsers don't have, so the book would not open there at all.
+import pdfWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 
 function base64ToUtf8(b64) {
   try {
@@ -13,7 +16,7 @@ function base64ToUtf8(b64) {
 }
 
 // Streams the PDF bytes from our own token-gated endpoint (never the raw
-// storage URL) and reports download progress so a ~70MB file doesn't just
+// storage URL) and reports download progress so a large file doesn't just
 // look frozen on a slow connection.
 async function fetchProtectedPdf(token, onProgress) {
   const res = await fetch(`/api/ebook-file?token=${encodeURIComponent(token)}`);
@@ -131,7 +134,7 @@ export default function EbookReader() {
         if (cancelled) return;
         setWatermark(wm);
 
-        const pdfjsLib = await import('pdfjs-dist');
+        const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs');
         pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
         const pdf = await pdfjsLib.getDocument({ data: buffer }).promise;
