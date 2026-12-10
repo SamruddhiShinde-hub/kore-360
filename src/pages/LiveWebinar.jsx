@@ -178,7 +178,7 @@ export default function LiveWebinar() {
                 }}
                 style={{ background: 'rgba(var(--border-rgb),0.06)', borderRadius: '8px', padding: '10px 14px', fontSize: '13.5px', fontWeight: 600, color: 'var(--text-muted)', textAlign: 'center' }}
               >
-                Limited seats · Session 02
+                Limited seats
               </div>
             )}
             <div className="sticky-cta-mobile" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>

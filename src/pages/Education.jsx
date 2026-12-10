@@ -21,7 +21,11 @@ const COVERS = {
 // page, so each card is a single tab stop. The CTA is a styled span.
 function OfferCard({ s, accent }) {
   const cover = COVERS[s.sessionId];
-  const shortMeta = s.meta.split('·').slice(0, 2).join(' · ');
+  // A dated session (the webinar) shows its day while it's on sale.
+  const day = s.fixedStart && !s.soldOut
+    ? new Date(s.fixedStart).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short' })
+    : null;
+  const shortMeta = s.meta.split('·').slice(0, 2).concat(day || []).map((x) => x.trim()).join(' · ');
   const cta = s.soldOut ? 'View webinar details' : s.cta;
   return (
     <Link to={DEDICATED_PAGES[s.sessionId]} className={`ed-card${s.featured ? ' is-featured' : ''}`}>

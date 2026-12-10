@@ -9,6 +9,7 @@ import { OPERATIONS } from '../legal/config.js';
 const DELIVERY = {
   ebook: 'You’ll receive an email with a personal link to read the e-book online as a view-only PDF on Google Drive once payment is confirmed.',
   session: 'You’ll receive a Google Calendar invitation with a Google Meet link once payment is confirmed.',
+  webinar: 'You’ll receive a Google Calendar invitation for the session once payment is confirmed. The joining link is emailed to you before it starts.',
 };
 
 export default function CheckoutConsent({ kind, checked, onChange }) {

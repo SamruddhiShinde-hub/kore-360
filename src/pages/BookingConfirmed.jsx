@@ -8,6 +8,11 @@ import { trackPurchase } from '../lib/metaPixel.js';
 import { hasConsent } from '../lib/consent.js';
 
 const COPY = {
+  webinar: {
+    title: 'Payment received',
+    intro: 'Your spot is confirmed. A calendar invite for the session is on its way to your email — it can take a couple of minutes to arrive. The joining link will be emailed to you before the session starts.',
+    followUp: `If you don't see the invite within 15 minutes, check your spam folder. Gmail may also flag it as coming from an unknown sender the first time — add ${LINKS.email} to your contacts so it comes through cleanly. Reach out if it still doesn't show up and we'll sort it out.`,
+  },
   ebook: {
     title: 'Payment received',
     intro: "Your e-book is on its way — check your email for your personal reading link. It can take a couple of minutes to arrive.",

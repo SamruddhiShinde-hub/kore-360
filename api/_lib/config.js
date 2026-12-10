@@ -13,7 +13,10 @@ export const SESSIONS = {
   // soldOut: true takes the webinar off sale entirely — computeAvailableSlots
   // and create-hold both refuse it, regardless of what the frontend shows.
   // Flip back to false (or drop the field) to reopen booking.
-  webinar: { name: 'Live Webinar', durationMinutes: 60, amountPaise: PRODUCTS.webinar.regularPaise, fixedStart: '2026-08-08T17:00:00+05:30', soldOut: true },
+  webinar: { name: 'Live Webinar', durationMinutes: 60, amountPaise: PRODUCTS.webinar.regularPaise, fixedStart: '2026-12-20T17:00:00+05:30', soldOut: false,
+    // false: no Meet room is created and no link goes in buyers' invites;
+    // the joining link is sent to attendees separately (owner, Dec 2026).
+    autoMeetLink: false },
   // Regular price lives in pricing.js; offers (XMAS50 etc.) are applied
   // there too — see getAmountPaise below.
   clarity: { name: 'Clarity Call', durationMinutes: 30, amountPaise: PRODUCTS.clarity.regularPaise },

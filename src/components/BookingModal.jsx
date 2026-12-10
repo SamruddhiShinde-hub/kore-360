@@ -401,7 +401,7 @@ export default function BookingModal({ sessionId, sessionName, price, initialSlo
                 ))}
               </div>
             )}
-            <CheckoutConsent kind={sessionId === 'ebook' ? 'ebook' : 'session'} checked={termsAccepted} onChange={setTermsAccepted} />
+            <CheckoutConsent kind={sessionId === 'ebook' || sessionId === 'webinar' ? sessionId : 'session'} checked={termsAccepted} onChange={setTermsAccepted} />
             {errorMsg && <div style={{ fontSize: '13px', color: 'var(--kore-orange-text)' }}>{errorMsg}</div>}
             <button
               type="submit" disabled={step === 'redirecting'} className="btn-accent"

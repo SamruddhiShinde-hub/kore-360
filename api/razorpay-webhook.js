@@ -5,7 +5,7 @@ import { sendNotifyEmail } from './_lib/gmail.js';
 import { deliverEbookPurchase, deliverWebinarBonusEbook, deliverCouponBonusEbook } from './_lib/ebook.js';
 import { grantsBonusEbook } from './_lib/pricing.js';
 import { sendPurchase as sendMetaPurchase } from './_lib/metaCapi.js';
-import { AVAILABILITY, NOTIFY_EMAIL, WEBINAR_EVENT_ID } from './_lib/config.js';
+import { AVAILABILITY, NOTIFY_EMAIL, WEBINAR_EVENT_ID, SESSIONS } from './_lib/config.js';
 
 export const config = { api: { bodyParser: false } };
 
@@ -170,7 +170,9 @@ export default async function handler(req, res) {
           // calendar.js) — a genuine, single-attendee event is the only way
           // Google's native invite email reaches just this buyer and not
           // everyone else already registered.
-          const room = await ensureWebinarRoom({
+          // With autoMeetLink off, buyers get a dated invite with no link;
+          // the joining link is sent to them separately.
+          const room = !SESSIONS.webinar.autoMeetLink ? null : await ensureWebinarRoom({
             eventId: WEBINAR_EVENT_ID,
             summary: `${booking.sessionName} — Krish Lalwani`,
             description: 'Live Webinar Meet room. Individual attendees are invited via their own separate events, not this one.',
@@ -178,10 +180,10 @@ export default async function handler(req, res) {
             endISO: booking.slotEnd,
             timezone: AVAILABILITY.timezone,
           });
-          meetLink = room.hangoutLink;
+          meetLink = room?.hangoutLink;
           event = await createAttendeeEvent({
             summary: `${booking.sessionName} — Krish Lalwani x ${booking.userName}`,
-            description: `Booked via KORE 360.\nAttendee: ${booking.userName}\nPhone: ${phone || 'not captured'}\nEmail: ${booking.userEmail}`,
+            description: `${meetLink ? '' : 'The joining link will be emailed to you before the session starts.\n\n'}Booked via KORE 360.\nAttendee: ${booking.userName}\nPhone: ${phone || 'not captured'}\nEmail: ${booking.userEmail}`,
             startISO: booking.slotStart,
             endISO: booking.slotEnd,
             timezone: AVAILABILITY.timezone,
