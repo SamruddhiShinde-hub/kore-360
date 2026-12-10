@@ -15,42 +15,56 @@ function readerUrl({ name, email, holdId }) {
   return `${getSiteUrl()}/education/ebook/read?token=${encodeURIComponent(token)}`;
 }
 
-function readButtonHtml(url) {
-  return `<p style="margin: 0 0 20px;"><a href="${url}" style="background:#1a73e8;color:#fff;padding:10px 16px;border-radius:4px;text-decoration:none;display:inline-block;">Read the e-book</a></p>`;
+// Images must be absolute, public URLs. Don't rename or remove these two files
+// in public/: emails already sent keep loading them.
+const LOGO_URL = 'https://www.kore360.in/favicon.png';
+const COVER_URL = 'https://www.kore360.in/education/ebook-card.webp';
+
+// Shared layout for every e-book email. Tables and inline styles because
+// email apps ignore most modern CSS. `intro` and `note` are trusted HTML.
+function ebookEmailHtml({ userName, url, heading, intro, note }) {
+  return `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f4f4;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#1a1a1a;">
+<tr><td style="padding:16px 32px;"><img src="${LOGO_URL}" width="48" height="48" alt="KORE 360" style="display:block;border:0;"></td></tr>
+<tr><td><img src="${COVER_URL}" width="560" alt="Behind the Field, by Krish Lalwani" style="display:block;width:100%;max-width:560px;height:auto;border:0;"></td></tr>
+<tr><td style="padding:32px 32px 8px;font-size:24px;line-height:1.3;font-weight:bold;">${heading}</td></tr>
+<tr><td style="padding:8px 32px 0;font-size:16px;line-height:1.6;">Hi ${escapeHtml(userName)},</td></tr>
+<tr><td style="padding:12px 32px 0;font-size:16px;line-height:1.6;">${intro}</td></tr>
+<tr><td style="padding:28px 32px;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#B71E60" style="background:#B71E60;border-radius:6px;"><a href="${url}" style="display:inline-block;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:16px;font-weight:bold;color:#ffffff;text-decoration:none;">Read the e-book</a></td></tr></table></td></tr>
+<tr><td style="padding:0 32px 28px;font-size:14px;line-height:1.6;color:#5b5b5b;">It opens as a view-only PDF on Google Drive, with no app or sign-in needed. This link is personal to you, so please don't share it. ${note}</td></tr>
+<tr><td style="padding:20px 32px;border-top:1px solid #e6e6e6;font-size:13px;line-height:1.6;color:#6e6e6e;">KORE 360 &nbsp;|&nbsp; <a href="https://www.kore360.in" style="color:#6e6e6e;">kore360.in</a></td></tr>
+</table></td></tr></table>`;
 }
 
 function buyerEmailHtml(userName, url) {
-  return `
-    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1a1a1a;">
-      <h2 style="margin-bottom: 4px;">Thanks for buying Behind the Field, ${escapeHtml(userName)}!</h2>
-      <p style="margin: 0 0 16px;">Krish's complete playbook for breaking into sports management is ready for you.</p>
-      ${readButtonHtml(url)}
-      <p style="margin: 0;">It opens as a view-only PDF on Google Drive. No app or sign-in needed. Any trouble opening it, just reply to this email.</p>
-    </div>
-  `;
+  return ebookEmailHtml({
+    userName,
+    url,
+    heading: 'Your e-book is ready',
+    intro: "Thank you for buying <strong>Behind the Field</strong>, Krish Lalwani's complete playbook for breaking into sports management.",
+    note: 'If you have any trouble, just reply to this email.',
+  });
 }
 
 function webinarBonusEbookEmailHtml(userName, url) {
-  return `
-    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1a1a1a;">
-      <h2 style="margin-bottom: 4px;">As promised, here's your free e-book, ${escapeHtml(userName)}!</h2>
-      <p style="margin: 0 0 16px;">Thanks for registering for the Live Webinar — Krish's e-book, Behind the Field, is ready for you.</p>
-      ${readButtonHtml(url)}
-      <p style="margin: 0;">It opens as a view-only PDF on Google Drive. No app or sign-in needed. Any trouble opening it, just reply to this email.</p>
-    </div>
-  `;
+  return ebookEmailHtml({
+    userName,
+    url,
+    heading: 'Your free e-book is ready',
+    intro: "Thank you for registering for the Live Webinar. As promised, here is your free copy of Krish Lalwani's e-book, <strong>Behind the Field</strong>.",
+    note: 'If you have any trouble, just reply to this email.',
+  });
 }
 
 function couponBonusEbookEmailHtml(userName, url) {
-  return `
-    <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #1a1a1a;">
-      <h2 style="margin-bottom: 4px;">Your free e-book is here, ${escapeHtml(userName)}!</h2>
-      <p style="margin: 0 0 16px;">Thanks for booking your Clarity Call with the Christmas offer. As promised, Krish's e-book, Behind the Field, is yours free.</p>
-      ${readButtonHtml(url)}
-      <p style="margin: 0 0 12px;">It opens as a view-only PDF on Google Drive. No app or sign-in needed. Give it a read before your call; it'll help you get more out of it.</p>
-      <p style="margin: 0;">Your calendar invite with the Google Meet link comes separately. Any trouble opening the e-book, just reply to this email.</p>
-    </div>
-  `;
+  return ebookEmailHtml({
+    userName,
+    url,
+    heading: 'Your free e-book is ready',
+    intro: "Thank you for booking your Clarity Call with the Christmas offer. As promised, here is your free copy of Krish Lalwani's e-book, <strong>Behind the Field</strong>. Give it a read before your call; it'll help you get more out of it.",
+    note: 'Your calendar invite with the Google Meet link comes separately. If you have any trouble opening the e-book, just reply to this email.',
+  });
 }
 
 // Free e-book for Clarity Call buyers who paid with a bonusEbook coupon
