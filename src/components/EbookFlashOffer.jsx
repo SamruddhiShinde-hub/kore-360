@@ -39,7 +39,7 @@ function detailsComplete({ name, email, phone, termsAccepted }) {
 
 // After a successful claim the buyer goes straight to Razorpay: at once if
 // the page form is already filled, otherwise via a short details step here
-// (the claim is already secured server-side, so that step has no countdown).
+// with the same countdown still running: one minute covers everything.
 export default function EbookFlashOffer({ onClaim, onPay, disabled, details, setDetails }) {
   const [offer, setOffer] = useState(null); // { offerToken, code, deadline }
   const [left, setLeft] = useState(FLASH_OFFER.claimSeconds);
@@ -86,11 +86,11 @@ export default function EbookFlashOffer({ onClaim, onPay, disabled, details, set
 
   // Countdown.
   useEffect(() => {
-    if (!offer || (state !== 'open' && state !== 'claiming')) return undefined;
+    if (!offer || !['open', 'claiming', 'details'].includes(state)) return undefined;
     const tick = () => {
       const s = Math.max(0, Math.ceil((offer.deadline - performance.now()) / 1000));
       setLeft(s);
-      if (s === 0 && state === 'open') setState('expired');
+      if (s === 0 && state !== 'claiming') { clearStoredClaim(); setState('expired'); }
     };
     tick();
     const id = setInterval(tick, 250);
@@ -148,7 +148,7 @@ export default function EbookFlashOffer({ onClaim, onPay, disabled, details, set
   if (state === 'hidden' || !offer) return null;
 
   const expired = state === 'expired';
-  const mm = `0:${String(left).padStart(2, '0')}`;
+  const mm = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   const pct = (left / FLASH_OFFER.claimSeconds) * 100;
 
   return (
@@ -172,8 +172,14 @@ export default function EbookFlashOffer({ onClaim, onPay, disabled, details, set
             <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--text-faint)', marginBottom: '10px' }}>OFFER CLAIMED · {claimed?.code}</div>
             <div style={{ fontWeight: 900, fontSize: '22px', letterSpacing: '-0.01em', lineHeight: 1.2, marginBottom: '8px' }}>Your price: {offerPrice}</div>
             <p style={{ fontSize: '14px', lineHeight: 1.55, color: 'var(--text-muted)', margin: '0 0 16px' }}>
-              Where should we send your reading link? Pay within {FLASH_OFFER.payMinutes} minutes. If you close or refresh this page, the offer ends.
+              Where should we send your reading link? Tap Pay before the timer ends. Closing or refreshing this page ends the offer.
             </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
+              <div style={{ flex: 1, height: '3px', background: 'rgba(var(--border-rgb),0.12)', borderRadius: '2px', overflow: 'hidden' }}>
+                <div style={{ height: '100%', width: `${pct}%`, background: 'var(--kore-gradient)', transition: 'width 0.25s linear' }} />
+              </div>
+              <span style={{ fontVariantNumeric: 'tabular-nums', fontWeight: 800, fontSize: '15px', color: left <= 10 ? 'var(--kore-orange-text)' : 'var(--text)' }}>{mm}</span>
+            </div>
             <form onSubmit={submitDetails} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <input type="text" required placeholder="Your name" autoComplete="name" value={details.name} onChange={(e) => setDetails.setName(e.target.value)} style={inputStyle} />
               <input type="email" required placeholder="Your email" autoComplete="email" value={details.email} onChange={(e) => setDetails.setEmail(e.target.value)} style={inputStyle} />
@@ -204,7 +210,7 @@ export default function EbookFlashOffer({ onClaim, onPay, disabled, details, set
               Get the e-book for {offerPrice}
             </div>
             <p style={{ fontSize: '14.5px', lineHeight: 1.55, color: 'var(--text-muted)', margin: '0 0 18px' }}>
-              Thanks for taking the time to look around. Here's a code for {offerPrice} instead of {regularPrice}. It's valid for the next 1 minute only.
+              Thanks for taking the time to look around. Here's a code for {offerPrice} instead of {regularPrice}. Claim it and go to payment within 1 minute.
             </p>
 
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', border: '1px dashed rgba(var(--border-rgb),0.35)', borderRadius: '10px', padding: '12px 14px', marginBottom: '14px' }}>

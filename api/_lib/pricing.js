@@ -79,10 +79,10 @@ export const OFFERS = [
 export const FLASH_OFFER = {
   code: 'FLASH99',
   productId: 'ebook',
-  showAfterSeconds: 15, // visible time on the e-book page before the popup
-  claimSeconds: 60, // the popup's countdown; Claim after this is refused
+  showAfterSeconds: 14, // visible time before the popup; with loading it opens within 15 s
+  claimSeconds: 60, // the whole offer: claim, fill details and go to payment
   networkGraceSeconds: 2, // transit allowance for a click made at 0:01
-  payMinutes: 15, // after a valid claim, time to fill the form and pay
+  checkoutGraceSeconds: 10, // server time to create the order for a Pay click made at 0:01
 };
 
 // True when an order paid with this (applied) code earns the free e-book.

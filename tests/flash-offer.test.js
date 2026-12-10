@@ -37,10 +37,12 @@ test('tampered or swapped tokens are rejected', () => {
   assert.equal(isValidClaim(offerToken, T0), false);
 });
 
-test('a claim is good for 15 minutes of checkout, then lapses', () => {
+test('claiming adds no time: checkout must start within the same minute', () => {
   const { offerToken } = issueOffer(T0);
-  const { claimToken } = claimOffer(offerToken, T0 + 30_000);
-  assert.equal(isValidClaim(claimToken, T0 + 30_000 + 14 * 60_000), true);
-  assert.equal(isValidClaim(claimToken, T0 + 30_000 + 16 * 60_000), false);
+  const { claimToken, expiresAt } = claimOffer(offerToken, T0 + 55_000);
+  assert.equal(expiresAt, T0 + 60_000);
+  assert.equal(isValidClaim(claimToken, T0 + 59_000), true);
+  assert.equal(isValidClaim(claimToken, T0 + 69_000), true); // Pay clicked at 0:01, order still being created
+  assert.equal(isValidClaim(claimToken, T0 + 70_001), false);
   assert.equal(isValidClaim('nope', T0), false);
 });

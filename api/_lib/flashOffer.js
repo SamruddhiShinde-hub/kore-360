@@ -9,7 +9,8 @@ import { FLASH_OFFER } from './pricing.js';
 //   1. POST ?action=flash-offer  → offer token, expires claimSeconds from now
 //   2. POST ?action=flash-claim  → only if the offer token is still unexpired
 //                                   (+ a small network grace): claim token,
-//                                   valid payMinutes for checkout
+//                                   ending at the SAME deadline (claiming
+//                                   never buys extra time)
 //   3. create-payment-link       → charges ₹99 only with a valid claim token
 //
 // Signed with EBOOK_TOKEN_SECRET, domain-separated from the ebook reading
@@ -60,13 +61,13 @@ export function claimOffer(offerToken, now = Date.now()) {
   const offer = open(offerToken, 'offer');
   if (!offer) return { error: 'invalid' };
   if (now > offer.exp + FLASH_OFFER.networkGraceSeconds * 1000) return { error: 'expired' };
-  const exp = now + FLASH_OFFER.payMinutes * 60 * 1000;
+  const exp = offer.exp;
   return { claimToken: seal({ t: 'claim', n: offer.n, exp }), expiresAt: exp, code: displayCode(offer.n) };
 }
 
 export function isValidClaim(claimToken, now = Date.now()) {
   const claim = open(claimToken, 'claim');
-  return Boolean(claim && now <= claim.exp);
+  return Boolean(claim && now <= claim.exp + FLASH_OFFER.checkoutGraceSeconds * 1000);
 }
 
 // POST /api/checkout?action=flash-offer | flash-claim

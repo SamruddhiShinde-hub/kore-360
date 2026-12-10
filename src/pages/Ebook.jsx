@@ -21,13 +21,20 @@ export default function Ebook() {
   const [errorMsg, setErrorMsg] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [flashClaim, setFlashClaim] = useState(() => storedClaim());
+  const [flashLeft, setFlashLeft] = useState(0);
 
   // Drop the special price on screen once its checkout window lapses (the
   // server refuses it after that anyway).
   useEffect(() => {
     if (!flashClaim) return undefined;
-    const id = setTimeout(() => { setFlashClaim(null); clearStoredClaim(); }, Math.max(0, flashClaim.expiresAtLocal - Date.now()));
-    return () => clearTimeout(id);
+    const tick = () => {
+      const s = Math.max(0, Math.ceil((flashClaim.expiresAtLocal - Date.now()) / 1000));
+      setFlashLeft(s);
+      if (s === 0) { setFlashClaim(null); clearStoredClaim(); }
+    };
+    tick();
+    const id = setInterval(tick, 250);
+    return () => clearInterval(id);
   }, [flashClaim]);
 
   const price = flashClaim ? formatINR(FLASH_TOTAL_PAISE) : EBOOK.price;
@@ -171,7 +178,7 @@ export default function Ebook() {
             </div>
             {flashClaim && (
               <div style={{ fontSize: '13px', lineHeight: 1.5, color: 'var(--text-muted)', marginTop: '-6px' }}>
-                Code <strong style={{ color: 'var(--text)' }}>{flashClaim.code}</strong> applied. Complete payment within {FLASH_OFFER.payMinutes} minutes to keep this price.
+                Code <strong style={{ color: 'var(--text)' }}>{flashClaim.code}</strong> applied. Go to payment in the next {flashLeft}s to keep this price.
               </div>
             )}
             <input
