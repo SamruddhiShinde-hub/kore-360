@@ -9,7 +9,6 @@ import CheckoutConsent from './CheckoutConsent.jsx';
 // deadline. Claim is checked server-side, so a late click is refused no
 // matter what happens in the browser. Shown at most once per browser.
 const SEEN_KEY = 'kore360_ebook_flash_seen_v1';
-const CLAIM_KEY = 'kore360_ebook_flash_claim_v1';
 
 export const FLASH_TOTAL_PAISE = quote({ productId: FLASH_OFFER.productId, code: FLASH_OFFER.code, claimVerified: true }).totalPaise;
 const offerPrice = formatINR(FLASH_TOTAL_PAISE);
@@ -22,16 +21,14 @@ function markSeen() {
   try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* private mode */ }
 }
 
-// A claim from earlier in this tab (survives reload until it expires).
+// The claim lives only in this page's memory, never in browser storage: it
+// survives moving between pages of the site, but closing the site or browser
+// (or a "reopen closed tab", which looks the same as a refresh) ends it.
+let liveClaim = null;
 export function storedClaim() {
-  try {
-    const c = JSON.parse(sessionStorage.getItem(CLAIM_KEY) || 'null');
-    return c && c.expiresAtLocal > Date.now() ? c : null;
-  } catch { return null; }
+  return liveClaim && liveClaim.expiresAtLocal > Date.now() ? liveClaim : null;
 }
-export function clearStoredClaim() {
-  try { sessionStorage.removeItem(CLAIM_KEY); } catch { /* ignore */ }
-}
+export function clearStoredClaim() { liveClaim = null; }
 
 const inputStyle = { fontFamily: 'inherit', fontSize: '14.5px', padding: '12px 14px', borderRadius: '8px', border: '1px solid rgba(var(--border-rgb),0.2)', background: 'transparent', color: 'var(--text)' };
 
@@ -79,6 +76,14 @@ export default function EbookFlashOffer({ onClaim, onPay, disabled, details, set
     return () => clearInterval(id);
   }, [disabled]);
 
+  // A page brought back whole from the browser's back/forward cache would
+  // still hold the discount in memory, so start it fresh.
+  useEffect(() => {
+    const onShow = (e) => { if (e.persisted && (offer || liveClaim)) window.location.reload(); };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, [offer]);
+
   // Countdown.
   useEffect(() => {
     if (!offer || (state !== 'open' && state !== 'claiming')) return undefined;
@@ -112,7 +117,7 @@ export default function EbookFlashOffer({ onClaim, onPay, disabled, details, set
         code: data.code,
         expiresAtLocal: Date.now() + (data.expiresAt - data.serverTime),
       };
-      try { sessionStorage.setItem(CLAIM_KEY, JSON.stringify(c)); } catch { /* ignore */ }
+      liveClaim = c;
       track('select_promotion', { promotion_id: FLASH_OFFER.code, promotion_name: 'E-book 1-minute offer' });
       onClaim(c);
       setClaimed(c);
@@ -167,7 +172,7 @@ export default function EbookFlashOffer({ onClaim, onPay, disabled, details, set
             <div style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', color: 'var(--text-faint)', marginBottom: '10px' }}>OFFER CLAIMED · {claimed?.code}</div>
             <div style={{ fontWeight: 900, fontSize: '22px', letterSpacing: '-0.01em', lineHeight: 1.2, marginBottom: '8px' }}>Your price: {offerPrice}</div>
             <p style={{ fontSize: '14px', lineHeight: 1.55, color: 'var(--text-muted)', margin: '0 0 16px' }}>
-              Where should we send your reading link? Pay within {FLASH_OFFER.payMinutes} minutes to keep this price.
+              Where should we send your reading link? Pay within {FLASH_OFFER.payMinutes} minutes. If you close or refresh this page, the offer ends.
             </p>
             <form onSubmit={submitDetails} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
               <input type="text" required placeholder="Your name" autoComplete="name" value={details.name} onChange={(e) => setDetails.setName(e.target.value)} style={inputStyle} />

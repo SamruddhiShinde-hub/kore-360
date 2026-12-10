@@ -1,5 +1,5 @@
 import { getSession, HOLD_LINKABLE_SECONDS, PAYMENT_LINK_TTL_MINUTES } from './_lib/config.js';
-import { quote, grantsBonusEbook } from './_lib/pricing.js';
+import { quote, grantsBonusEbook, FLASH_OFFER } from './_lib/pricing.js';
 import { findBookingByHoldId, updateBookingRow } from './_lib/sheet.js';
 import { getRazorpayClient } from './_lib/razorpay.js';
 import { metaNotes } from './_lib/metaCapi.js';
@@ -64,7 +64,9 @@ export default async function handler(req, res) {
       expire_by: Math.floor(Date.now() / 1000) + PAYMENT_LINK_TTL_MINUTES * 60,
       description: `${session.name} — KORE 360`,
       customer: { name: booking.userName, email: booking.userEmail },
-      notify: { sms: false, email: true },
+      // No emailed link for the flash price: it would let the buyer close the
+      // site and still pay the discounted amount from their inbox.
+      notify: { sms: false, email: q.appliedCode !== FLASH_OFFER.code },
       // meta_* notes: marketing-consent flag + Meta browser IDs, read back by
       // the webhook for the Conversions API Purchase (see _lib/metaCapi.js).
       notes: { holdId, sessionId: booking.sessionId, totalPaise: String(q.totalPaise), couponCode: q.appliedCode || '', ...(booking.sessionId === 'clarity' ? metaNotes(meta, req) : {}) },
