@@ -13,7 +13,7 @@ const DEDICATED_PAGES = { webinar: '/education/live-webinar', clarity: '/educati
 // page. ebook-card.webp is separate: the e-book emails link to it.
 const COVERS = {
   ebook: { base: '/education/overview-ebook-banner', alt: 'Behind the Field e-book banner with a batter in cricket whites' },
-  webinar: { base: '/education/overview-webinar-banner', alt: 'Live Webinar banner with a speaker at a desk with a laptop' },
+  webinar: { base: '/education/live-webinar-card', alt: 'Live Webinar banner with a speaker at a desk with a laptop' },
   clarity: { base: '/education/overview-clarity-banner', alt: 'Clarity Call banner with a person smiling at a laptop' },
 };
 
