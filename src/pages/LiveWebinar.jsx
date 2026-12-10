@@ -76,7 +76,8 @@ export default function LiveWebinar() {
         path="/education/live-webinar"
       />
 
-      <div className="webinar-hero">
+      <div className="webinar-hero" style={{ '--webinar-photo': `url("${webinarPhoto}")` }}>
+        <img className="webinar-hero-image" src={webinarPhoto} alt="" fetchPriority="high" />
         <div className="webinar-hero-content">
           <Reveal>
             <div style={{ fontSize: '13px', letterSpacing: '0.18em', fontWeight: 700, backgroundImage: 'var(--kore-gradient)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', marginBottom: '20px' }}>LIVE WEBINAR</div>
@@ -85,7 +86,6 @@ export default function LiveWebinar() {
             </h1>
             <p style={{ fontSize: '17px', lineHeight: 1.6, color: 'rgba(255,255,255,0.75)', maxWidth: '420px', margin: 0 }}>{WEBINAR.desc}</p>
           </Reveal>
-          <img className="webinar-hero-image" src={webinarPhoto} alt="" fetchPriority="high" />
         </div>
       </div>
 
