@@ -9,11 +9,12 @@ import WhatsAppCta from '../components/WhatsAppCta.jsx';
 
 const CARD_COLORS = ['var(--kore-orange-text)', 'var(--kore-magenta-text)', 'var(--kore-orange-text)', 'var(--kore-magenta-text)'];
 const DEDICATED_PAGES = { webinar: '/education/live-webinar', clarity: '/education/clarity-call', ebook: '/education/ebook' };
-// Card-sized crops (public/education/) of the e-book cover and the Clarity
-// Call photo. The webinar has no photo, so it gets a typographic cover.
+// 4:3 banners (public/education/overview-*) used only by the cards on this
+// page. ebook-card.webp is separate: the e-book emails link to it.
 const COVERS = {
-  ebook: { src: '/education/ebook-card.webp', small: '/education/ebook-card-480.webp', alt: 'Cover of the Behind the Field e-book by Krish Lalwani' },
-  clarity: { src: '/education/clarity-card.webp', small: '/education/clarity-card-480.webp', alt: 'Krish Lalwani on a 1:1 video call from his laptop' },
+  ebook: { base: '/education/overview-ebook-banner', alt: 'Behind the Field e-book banner with a batter in cricket whites' },
+  webinar: { base: '/education/overview-webinar-banner', alt: 'Live Webinar banner with a speaker at a desk with a laptop' },
+  clarity: { base: '/education/overview-clarity-banner', alt: 'Clarity Call banner with a person smiling at a laptop' },
 };
 
 // One card = one link: image, title, price and CTA all open the offer's
@@ -26,7 +27,7 @@ function OfferCard({ s, accent }) {
     <Link to={DEDICATED_PAGES[s.sessionId]} className={`ed-card${s.featured ? ' is-featured' : ''}`}>
       <div className="ed-card-media">
         {cover ? (
-          <img src={cover.src} srcSet={`${cover.small} 480w, ${cover.src} 800w`} sizes="(max-width: 640px) 84vw, (max-width: 1023px) 46vw, 380px" alt={cover.alt} width="800" height="600" loading="lazy" decoding="async" />
+          <img src={`${cover.base}.webp`} srcSet={`${cover.base}-480.webp 480w, ${cover.base}.webp 800w, ${cover.base}-1200.webp 1200w`} sizes="(max-width: 640px) 84vw, (max-width: 1023px) 46vw, 380px" alt={cover.alt} width="800" height="600" loading="lazy" decoding="async" />
         ) : (
           <div className="ed-card-type" aria-hidden="true"><span>Live</span><span>Webinar</span></div>
         )}
