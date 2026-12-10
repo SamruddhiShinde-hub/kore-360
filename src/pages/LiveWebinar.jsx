@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { SESSIONS, IMAGES, LINKS } from '../data.js';
+import { SESSIONS, LINKS } from '../data.js';
 import Reveal from '../components/Reveal.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import BookingModal from '../components/BookingModal.jsx';
@@ -90,7 +90,7 @@ export default function LiveWebinar() {
             <p style={{ fontSize: '17px', lineHeight: 1.6, color: 'rgba(255,255,255,0.75)', maxWidth: '560px', margin: 0, textAlign: 'justify' }}>{WEBINAR.desc}</p>
           </Reveal>
           <Reveal delay={1} style={{ borderRadius: '16px 16px 0 0', overflow: 'hidden', aspectRatio: '4/3' }}>
-            <img src={IMAGES.events} alt="On-ground coordination pitch-side at a live cricket event" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+            <img src="/education/live-webinar-hero.webp" alt="Krish Lalwani at a laptop beside the Live Webinar title" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
           </Reveal>
         </div>
         <div style={{ position: 'relative', zIndex: 1, height: '40px' }} />
