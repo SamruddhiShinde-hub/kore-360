@@ -79,7 +79,7 @@ export const OFFERS = [
 export const FLASH_OFFER = {
   code: 'FLASH99',
   productId: 'ebook',
-  showAfterSeconds: 60, // visible time on the e-book page before the popup
+  showAfterSeconds: 15, // visible time on the e-book page before the popup
   claimSeconds: 60, // the popup's countdown; Claim after this is refused
   networkGraceSeconds: 2, // transit allowance for a click made at 0:01
   payMinutes: 15, // after a valid claim, time to fill the form and pay

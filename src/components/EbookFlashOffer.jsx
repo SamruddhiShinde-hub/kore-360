@@ -3,7 +3,7 @@ import { FLASH_OFFER, PRODUCTS, quote, formatINR } from '../../api/_lib/pricing.
 import { track } from '../lib/analytics.js';
 import CheckoutConsent from './CheckoutConsent.jsx';
 
-// "Stay a minute" offer on the e-book page. After FLASH_OFFER.showAfterSeconds
+// Timed ₹99 offer on the e-book page. After FLASH_OFFER.showAfterSeconds
 // of visible time, the server issues a signed offer that expires
 // claimSeconds later; the countdown here is only a display of that server
 // deadline. Claim is checked server-side, so a late click is refused no
