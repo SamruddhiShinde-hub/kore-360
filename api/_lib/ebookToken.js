@@ -7,7 +7,7 @@ function sign(payloadB64) {
 }
 
 // Opaque, tamper-proof link a buyer clicks straight from their purchase
-// email into the read-only ebook viewer (see ebook-file.js). The payload
+// email to open the e-book (see ebook-read.js). The payload
 // rides in cleartext base64 — not encrypted — since it's only ever emailed
 // to the buyer it names, but the HMAC signature stops anyone from forging a
 // token for someone else's name/email or editing an existing one.

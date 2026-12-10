@@ -79,7 +79,7 @@ export function Contact() {
 /* ============================================================ EDUCATION FAQ */
 const FAQS = [
   { q: 'What is KORE 360 Education?', a: <>The education side of KORE 360. It shares practical knowledge of the sports and events industry through e-books, paid 1:1 career-guidance calls, webinars and learning resources. See the <Link to="/education">Education overview</Link>.</> },
-  { q: 'What will I receive after buying the e-book?', a: <>An email containing a personal link to read <em>Behind the Field</em> in your browser. The e-book is {OPERATIONS.ebookFormat}.</> },
+  { q: 'What will I receive after buying the e-book?', a: <>An email containing a personal link to read <em>Behind the Field</em>. The e-book is {OPERATIONS.ebookFormat}.</> },
   { q: 'How do I access my e-book?', a: <>Open the link in the email we send after your payment is confirmed. It works in any modern browser without an app. You can use the same link to come back to the e-book later. The link is personal to you, so please don't share it. More in the <Link to="/digital-delivery-policy">Digital Product Delivery Policy</Link>.</> },
   { q: "What if I don't receive the access email?", a: <>Check your spam and promotions folders and the inbox you used at checkout. If it's still missing, email <a href={mailto('E-book access')}>{BUSINESS.supportEmail}</a> with your name, checkout email and payment reference, and we'll re-send it.</> },
   { q: 'What happens during a 1:1 Clarity Call?', a: <>A 30-minute video call on Google Meet at the time you booked. It covers your background and a route into the industry that fits it, and ends with a short action plan. Once payment is confirmed, you get a Google Calendar invitation with the Meet link.</> },

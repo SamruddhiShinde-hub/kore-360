@@ -10,6 +10,7 @@
     { "source": "/education/college-guidance/thank-you", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
   ],
   "rewrites": [
+    { "source": "/education/ebook/read", "destination": "/api/ebook-read" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "crons": [

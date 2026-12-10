@@ -6,9 +6,10 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// The link points at the in-app reader (src/pages/EbookReader.jsx), not a
-// downloadable file — the token binds it to this specific buyer so the
-// reader can watermark every page with their name/email.
+// The link is checked by api/ebook-read.js, which sends the buyer on to the
+// view-only PDF on Google Drive. Going through our own site (rather than
+// emailing the Drive address) means the Drive file can be replaced later
+// without breaking links already sent.
 function readerUrl({ name, email, holdId }) {
   const token = createEbookToken({ name, email, holdId });
   return `${getSiteUrl()}/education/ebook/read?token=${encodeURIComponent(token)}`;
@@ -24,7 +25,7 @@ function buyerEmailHtml(userName, url) {
       <h2 style="margin-bottom: 4px;">Thanks for buying Behind the Field, ${escapeHtml(userName)}!</h2>
       <p style="margin: 0 0 16px;">Krish's complete playbook for breaking into sports management is ready for you.</p>
       ${readButtonHtml(url)}
-      <p style="margin: 0;">It opens straight in your browser — no app or download needed. Any trouble opening it, just reply to this email.</p>
+      <p style="margin: 0;">It opens as a view-only PDF on Google Drive. No app or sign-in needed. Any trouble opening it, just reply to this email.</p>
     </div>
   `;
 }
@@ -35,7 +36,7 @@ function webinarBonusEbookEmailHtml(userName, url) {
       <h2 style="margin-bottom: 4px;">As promised, here's your free e-book, ${escapeHtml(userName)}!</h2>
       <p style="margin: 0 0 16px;">Thanks for registering for the Live Webinar — Krish's e-book, Behind the Field, is ready for you.</p>
       ${readButtonHtml(url)}
-      <p style="margin: 0;">It opens straight in your browser — no app or download needed. Any trouble opening it, just reply to this email.</p>
+      <p style="margin: 0;">It opens as a view-only PDF on Google Drive. No app or sign-in needed. Any trouble opening it, just reply to this email.</p>
     </div>
   `;
 }
@@ -46,7 +47,7 @@ function couponBonusEbookEmailHtml(userName, url) {
       <h2 style="margin-bottom: 4px;">Your free e-book is here, ${escapeHtml(userName)}!</h2>
       <p style="margin: 0 0 16px;">Thanks for booking your Clarity Call with the Christmas offer. As promised, Krish's e-book, Behind the Field, is yours free.</p>
       ${readButtonHtml(url)}
-      <p style="margin: 0 0 12px;">It opens straight in your browser, no app or download needed. Give it a read before your call; it'll help you get more out of it.</p>
+      <p style="margin: 0 0 12px;">It opens as a view-only PDF on Google Drive. No app or sign-in needed. Give it a read before your call; it'll help you get more out of it.</p>
       <p style="margin: 0;">Your calendar invite with the Google Meet link comes separately. Any trouble opening the e-book, just reply to this email.</p>
     </div>
   `;

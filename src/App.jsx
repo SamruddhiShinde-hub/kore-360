@@ -21,7 +21,6 @@ const BookingConfirmed = lazy(() => import('./pages/BookingConfirmed.jsx'));
 const LiveWebinar = lazy(() => import('./pages/LiveWebinar.jsx'));
 const ClarityCall = lazy(() => import('./pages/ClarityCall.jsx'));
 const Ebook = lazy(() => import('./pages/Ebook.jsx'));
-const EbookReader = lazy(() => import('./pages/EbookReader.jsx'));
 const Blog = lazy(() => import('./pages/Blog.jsx'));
 const CollegeGuidanceThankYou = lazy(() => import('./pages/CollegeGuidanceThankYou.jsx'));
 const legal = (name) => lazy(() => import('./pages/legal/Policies.jsx').then((m) => ({ default: m[name] })));
@@ -50,13 +49,9 @@ export default function App() {
   // Opening a homepage capability drawer (?capability=…) is not a new page.
   const pvSearch = search.replace(/([?&])capability=[^&]*&?/, '$1').replace(/[?&]$/, '');
   useEffect(() => { trackPageView(pathname + pvSearch); }, [pathname, pvSearch]);
-  // The protected reader is a distraction-free, full-screen surface —
-  // the marketing nav/footer/popups would just sit on top of the watermark
-  // overlay and controls.
-  const isEbookReader = pathname === '/education/ebook/read';
   // The college-guidance thank-you is a standalone note from Krish — the
   // visitor is done, so no nav, footer, floating CTAs or popups.
-  const isStandalone = isEbookReader || pathname.replace(/\/+$/, '') === '/education/college-guidance/thank-you';
+  const isStandalone = pathname.replace(/\/+$/, '') === '/education/college-guidance/thank-you';
 
   useEffect(() => {
     document.getElementById('root')?.style.setProperty('--accent', ACCENT);
@@ -82,7 +77,6 @@ export default function App() {
             <Route path="/education/live-webinar" element={<LiveWebinar />} />
             <Route path="/education/clarity-call" element={<ClarityCall />} />
             <Route path="/education/ebook" element={<Ebook />} />
-            <Route path="/education/ebook/read" element={<EbookReader />} />
             <Route path="/education/faq" element={<EducationFaq />} />
             <Route path="/education/college-guidance/thank-you" element={<CollegeGuidanceThankYou />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />

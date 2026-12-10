@@ -7,7 +7,7 @@ import { OPERATIONS } from '../legal/config.js';
 // equivalent, and acceptance isn't recorded server-side. Links open in a
 // new tab so the buyer doesn't lose their place in the form/modal.
 const DELIVERY = {
-  ebook: 'You’ll receive an email with a personal link to read the e-book online (not a downloadable file) once payment is confirmed.',
+  ebook: 'You’ll receive an email with a personal link to read the e-book online as a view-only PDF on Google Drive once payment is confirmed.',
   session: 'You’ll receive a Google Calendar invitation with a Google Meet link once payment is confirmed.',
 };
 

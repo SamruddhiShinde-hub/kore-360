@@ -37,8 +37,8 @@ export const BUSINESS = {
 export const OPERATIONS = {
   paymentGateway: 'Razorpay',
   paymentMethod: 'Razorpay-hosted payment links',
-  ebookDelivery: 'An email, sent once Razorpay confirms the payment, containing a personal link to read the e-book in your browser',
-  ebookFormat: 'read online in the KORE 360 reader (watermarked with the buyer’s name and email; not a downloadable file)',
+  ebookDelivery: 'An email, sent once Razorpay confirms the payment, containing a personal link to read the e-book on Google Drive',
+  ebookFormat: 'a view-only PDF, read online on Google Drive',
   sessionDelivery: 'A Google Calendar invitation with a Google Meet link, sent to the email address used at booking once payment is confirmed',
 };
 
@@ -60,7 +60,7 @@ export const RULES = {
   grievanceResolution: null,
 };
 
-export const POLICY_LAST_UPDATED = '15 October 2026';
+export const POLICY_LAST_UPDATED = '10 December 2026';
 
 export const POLICY_STATUS = {
   approved: false, // flip to true only after owner + legal adviser sign-off

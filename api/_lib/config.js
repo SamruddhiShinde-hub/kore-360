@@ -126,14 +126,6 @@ export const HOLD_TTL_MINUTES = 19;
 export const CALENDAR_ID = process.env.GOOGLE_CALENDAR_ID;
 export const SHEET_ID = process.env.GOOGLE_SHEET_ID;
 
-// Private Vercel Blob URL holding the e-book PDF — access-controlled, only
-// ever fetched server-side with BLOB_READ_WRITE_TOKEN as bearer auth (see
-// ebookSource.js). Purchase/webinar-bonus emails link buyers to the in-app
-// reader instead (see ebook.js), which streams pages from this source
-// rather than handing out a downloadable file. Set in Vercel's env vars, not
-// hardcoded, so the file can be swapped without a code deploy.
-export const EBOOK_BLOB_URL = process.env.EBOOK_BLOB_URL || '';
-
 // Column K holds userPhone, appended after the original A:J layout —
 // appended, not inserted, so historical rows written before phone capture
 // existed stay correctly aligned (see sheet.js COLUMNS).

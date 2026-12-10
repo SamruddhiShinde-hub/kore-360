@@ -58,7 +58,7 @@ export function PrivacyPolicy() {
           <li><strong>Analytics:</strong> pages visited, interactions, approximate location, device and browser information and cookie identifiers, collected by Google Analytics and Microsoft Clarity. Clarity can record how pages are used (clicks, scrolling and mouse movement) to help us find usability problems.</li>
           <li><strong>Campaign attribution:</strong> if you arrive from a link carrying campaign tags (UTM parameters) and allow marketing cookies, we store those tags for your visit and attach them to any enquiry you submit.</li>
         </ul>
-        <p>The e-book reader adds your name and email as a watermark on each page you view, using the details from your purchase.</p>
+        <p>The e-book opens on Google Drive, so Google receives your device and browser information when you read it, and your Google account details if you are signed in.</p>
       </>
     ) },
     { id: 'use', title: '3. Why we use it', body: (
@@ -67,7 +67,7 @@ export function PrivacyPolicy() {
         <li>To schedule consultations and webinars and send calendar invitations and joining links.</li>
         <li>To send purchase and booking confirmations.</li>
         <li>To provide customer support and answer enquiries, including event and partnership enquiries.</li>
-        <li>To keep the website and our products secure and prevent misuse (for example, the e-book watermark discourages unauthorised sharing).</li>
+        <li>To keep the website and our products secure and prevent misuse.</li>
         <li>To understand and improve the website — only with your analytics consent.</li>
         <li>To measure where enquiries come from — only with your marketing consent.</li>
         <li>To meet legal, tax and accounting obligations.</li>
@@ -81,7 +81,7 @@ export function PrivacyPolicy() {
         <p>We share information with these providers only as needed for them to provide their service to us:</p>
         <ul>
           <li><strong>Razorpay</strong> — payment processing.</li>
-          <li><strong>Google Workspace</strong> (Gmail, Google Calendar, Google Meet, Google Sheets) — sending emails, calendar invitations and video calls, and keeping our order, booking and enquiry records.</li>
+          <li><strong>Google Workspace</strong> (Gmail, Google Calendar, Google Meet, Google Sheets, Google Drive) — sending emails, calendar invitations and video calls, hosting the e-book, and keeping our order, booking and enquiry records.</li>
           <li><strong>Vercel</strong> — website hosting and the secure storage the e-book is served from.</li>
           <li><strong>Web3Forms</strong> — delivers messages from the “Connect with us” form to our inbox.</li>
           <li><strong>Google Analytics</strong> (via Google Tag Manager) and <strong>Microsoft Clarity</strong> — website analytics, only with your consent.</li>
@@ -181,7 +181,7 @@ export function Terms() {
       <p>When you buy a digital product you get a personal, non-transferable, non-exclusive licence to access and use it for your own learning. The licence is linked to the name and email address you used at purchase.</p>
     ) },
     { id: 'restrictions', title: '14. Sharing and resale', body: (
-      <p>You may not copy, share, distribute, resell, publish, record or otherwise make our digital products or session content available to others, or remove the watermark from them, without our written permission.</p>
+      <p>You may not copy, share, distribute, resell, publish, record or otherwise make our digital products or session content available to others, without our written permission.</p>
     ) },
     { id: 'education-disclaimer', title: '15. Education and career outcomes', body: (
       <>
@@ -285,7 +285,7 @@ export function DeliveryPolicy() {
   const sections = [
     { id: 'products', title: '1. What we deliver digitally', body: (
       <ul>
-        <li><strong>E-books</strong> — read online in our secure reader.</li>
+        <li><strong>E-books</strong> — read online as a view-only PDF on Google Drive.</li>
         <li><strong>1:1 guidance sessions</strong> — live video calls on Google Meet.</li>
         <li><strong>Webinars</strong> — live online sessions on Google Meet.</li>
         <li><strong>Online courses</strong> — where offered, delivery is described on the course page.</li>
@@ -294,7 +294,7 @@ export function DeliveryPolicy() {
     { id: 'ebooks', title: '2. E-books', body: (
       <>
         <p><strong>How you receive it:</strong> {OPERATIONS.ebookDelivery}.</p>
-        <p><strong>Format:</strong> the e-book is {OPERATIONS.ebookFormat}. It opens in your browser — no app needed.</p>
+        <p><strong>Format:</strong> the e-book is {OPERATIONS.ebookFormat}. No app or sign-in is needed.</p>
         <p><strong>When:</strong> the email is sent automatically once {OPERATIONS.paymentGateway} confirms your payment to us. {RULES.deliveryTimeframe ? <>This usually happens {RULES.deliveryTimeframe}.</> : <>This normally happens shortly after payment, but delays at the payment provider or email service can occur.</>}</p>
         <p><strong>Using the link again:</strong> your link isn't set to expire, and you can use it to come back to the e-book. It's personal to you — please don't share it.</p>
       </>
@@ -302,7 +302,7 @@ export function DeliveryPolicy() {
     { id: 'sessions', title: '3. 1:1 sessions and webinars', body: (
       <>
         <p><strong>Booking confirmation:</strong> {OPERATIONS.sessionDelivery}. {OPERATIONS.paymentGateway} may also email you its own payment receipt.</p>
-        <p><strong>Webinars</strong> work the same way. Webinar bookings that include a bonus e-book receive a separate email with the reader link.</p>
+        <p><strong>Webinars</strong> work the same way. Webinar bookings that include a bonus e-book receive a separate email with the e-book link.</p>
         <p>All times are Indian Standard Time (IST).</p>
       </>
     ) },
