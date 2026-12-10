@@ -4,7 +4,7 @@ import Reveal from '../components/Reveal.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import { track, priceToNumber } from '../lib/analytics.js';
 import heroMobileImg from '../assets/ebook-hero-mobile-v3.webp';
-import heroWideImg from '../assets/ebook-hero-wide-v5.webp';
+import heroWideImg from '../assets/ebook-hero-wide-v6.webp';
 import CheckoutConsent from '../components/CheckoutConsent.jsx';
 import EbookFlashOffer, { FLASH_TOTAL_PAISE, storedClaim, clearStoredClaim } from '../components/EbookFlashOffer.jsx';
 import { FLASH_OFFER, formatINR } from '../../api/_lib/pricing.js';
