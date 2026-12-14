@@ -5,7 +5,7 @@ import PageHeader from '../../components/PageHeader.jsx';
 import PageMeta from '../../components/PageMeta.jsx';
 import coverImage from '../../assets/sports-internships-cover.jpg';
 
-const SITE_URL = 'https://kore360.in';
+const SITE_URL = 'https://www.kore360.in';
 const POST_PATH = '/blogs/sports-management-internships-india';
 const POST_URL = `${SITE_URL}${POST_PATH}`;
 const PUBLISH_DATE = '2026-08-31';

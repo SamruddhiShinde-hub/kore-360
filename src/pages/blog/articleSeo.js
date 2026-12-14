@@ -2,10 +2,9 @@
 // Plain JS (no JSX, no asset imports) so both Article.jsx and the build-time
 // prerender-blog-meta.js script produce exactly the same metadata.
 
-export const SITE_URL = 'https://kore360.in';
-// The apex 308-redirects to www, so images are referenced at www directly
-// (matching index.html's default og:image) to avoid a redirect hop.
-export const ASSET_ORIGIN = 'https://www.kore360.in';
+// www is the canonical host (the apex 308-redirects to it).
+export const SITE_URL = 'https://www.kore360.in';
+export const ASSET_ORIGIN = SITE_URL;
 export const AUTHOR = 'KORE 360 Editorial Team';
 
 // `date` is the editorial date shown to readers; `published` (when later)

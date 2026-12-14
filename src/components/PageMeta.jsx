@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const SITE_URL = 'https://kore360.in';
+const SITE_URL = 'https://www.kore360.in';
 const SITE_NAME = 'KORE 360';
 // The sharing image index.html ships with; pages that pass their own
 // `image` put this back when they unmount.

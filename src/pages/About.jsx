@@ -67,11 +67,11 @@ const ABOUT_JSON_LD = {
   '@context': 'https://schema.org',
   '@type': 'AboutPage',
   name: 'About KORE 360',
-  url: 'https://kore360.in/about',
+  url: 'https://www.kore360.in/about',
   mainEntity: {
     '@type': 'Organization',
     name: 'KORE 360',
-    url: 'https://kore360.in/',
+    url: 'https://www.kore360.in/',
     slogan: 'Beyond Every Angle.',
     founder: { '@type': 'Person', name: 'Krish Lalwani', jobTitle: 'Founder', sameAs: [LINKS.krishInstagram] },
     sameAs: [LINKS.instagram],

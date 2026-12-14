@@ -8,9 +8,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-// Hardcoded rather than read from the SITE_URL env var — that var is set
+// Canonical host is www (the apex 308-redirects to it). Hardcoded rather
+// than read from the SITE_URL env var — that var is set
 // separately (and to a different domain) for the Razorpay callback URL.
-const SITE_URL = 'https://kore360.in';
+const SITE_URL = 'https://www.kore360.in';
 const HOST = new URL(SITE_URL).host;
 
 function findKeyFile() {
