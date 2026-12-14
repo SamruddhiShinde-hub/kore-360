@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { SESSIONS, IMAGES, LINKS, getClarityPricing, discountPercent, TESTIMONIALS, WRITTEN_TESTIMONIALS, XMAS_COUPON_ENDS } from '../data.js';
+import { SESSIONS, IMAGES, LINKS, getClarityPricing, discountPercent, TESTIMONIALS, WRITTEN_TESTIMONIALS } from '../data.js';
 import Reveal from '../components/Reveal.jsx';
 import PageMeta from '../components/PageMeta.jsx';
 import BookingModal from '../components/BookingModal.jsx';
@@ -7,7 +7,7 @@ import SlotPicker from '../components/SlotPicker.jsx';
 import { track, priceToNumber } from '../lib/analytics.js';
 import { trackClarityViewContent } from '../lib/metaPixel.js';
 import { useLocation } from 'react-router-dom';
-import SantaSky from '../components/SantaSky.jsx';
+import ClarityOfferPopup from '../components/ClarityOfferPopup.jsx';
 
 const CLARITY = SESSIONS.find((s) => s.sessionId === 'clarity');
 const ACCENT = 'var(--kore-orange-text)';
@@ -63,6 +63,7 @@ export default function ClarityCall() {
   const [showModal, setShowModal] = useState(false);
   const [shared, setShared] = useState(false);
   const [activeVideo, setActiveVideo] = useState(null);
+  const [claimedCode, setClaimedCode] = useState('');
 
   // The ₹999 rate is coupon-gated (see BookingModal) — this page always
   // shows the full ₹1,999 price up top, before checkout.
@@ -118,7 +119,6 @@ export default function ClarityCall() {
           />
         </picture>
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.15) 35%, rgba(0,0,0,0.25) 65%, rgba(0,0,0,0.75) 100%)', zIndex: 0 }} />
-        {Date.now() < Date.parse(XMAS_COUPON_ENDS) && <SantaSky />}
         {/* Heading sits at the bottom of the photo, over its darker lower edge */}
         <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: '1200px', margin: '0 auto', padding: '200px 32px 48px' }}>
           <Reveal>
@@ -210,14 +210,30 @@ export default function ClarityCall() {
           </div>
         </div>
 
+        <div id="clarity-slots" className="desktop-sticky-card" style={{ position: 'sticky', top: '24px', scrollMarginTop: '90px' }}>
+        {claimedCode && (
+          <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#22c55e', border: '1px dashed #22c55e', background: 'rgba(34,197,94,0.06)', borderRadius: '10px', padding: '10px 12px', marginBottom: '14px' }}>
+            {claimedCode} claimed: pick a time and pay ₹999 at checkout.
+          </div>
+        )}
         <SlotPicker
           sessionId="clarity"
           onConfirm={(slot) => { setSelectedSlot(slot); setShowModal(true); }}
         />
+        </div>
       </div>
+
+      <ClarityOfferPopup
+        paused={showModal || activeVideo !== null}
+        onClaim={(code) => {
+          setClaimedCode(code);
+          document.getElementById('clarity-slots')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
+      />
 
       {showModal && (
         <BookingModal
+          initialCoupon={claimedCode}
           sessionId="clarity"
           sessionName={CLARITY.name}
           price={CLARITY.price}

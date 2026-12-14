@@ -62,7 +62,7 @@ function upcomingDates() {
   return dates;
 }
 
-export default function BookingModal({ sessionId, sessionName, price, initialSlot, onClose }) {
+export default function BookingModal({ sessionId, sessionName, price, initialSlot, initialCoupon = '', onClose }) {
   // Callers that already picked a slot themselves (e.g. the Clarity Call page's
   // own day/time picker) skip straight to the name/email step — no need to
   // re-fetch or re-show a picker for a slot that's already chosen.
@@ -76,7 +76,7 @@ export default function BookingModal({ sessionId, sessionName, price, initialSlo
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [couponCode, setCouponCode] = useState('');
+  const [couponCode, setCouponCode] = useState(initialCoupon);
   const [termsAccepted, setTermsAccepted] = useState(false);
   // Only surface "Invalid coupon code" once they've actually tried to check
   // out with it — not on every keystroke while they're still typing it in.

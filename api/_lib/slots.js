@@ -1,4 +1,4 @@
-import { AVAILABILITY, BLOCKED_DATES, CLARITY_FIXED_HOURS, CLARITY_MAX_BOOKINGS_PER_DAY, HOLD_TTL_MINUTES, getSession, getSlotStepMinutes, offeredClarityHours, simulatedBookedClarityHours } from './config.js';
+import { AVAILABILITY, BLOCKED_DATES, CLARITY_FIXED_HOURS, CLARITY_OPEN_SLOTS, SAME_DAY_NOTICE_MINUTES, CLARITY_MAX_BOOKINGS_PER_DAY, HOLD_TTL_MINUTES, getSession, getSlotStepMinutes, offeredClarityHours, simulatedBookedClarityHours } from './config.js';
 import { getBusyIntervals } from './calendar.js';
 import { getActiveHolds, getAvailabilityOverrides } from './sheet.js';
 
@@ -45,7 +45,10 @@ const toMinutes = (t) => { const [h, m] = t.split(':').map(Number); return h * 6
 //                 Calendar, someone's payment is in progress, or the day has
 //                 reached its booking cap
 export function clarityDayPlan({ dateStr, busy, activeHolds, overrides = [], earliestStart, durationMs }) {
-  const today = overrides.filter((o) => o.date === dateStr);
+  const codeOpened = CLARITY_OPEN_SLOTS.filter((o) => o.date === dateStr);
+  const today = [...overrides, ...codeOpened.map((o) => ({ ...o, action: 'open' }))].filter((o) => o.date === dateStr);
+  const shortNotice = new Set(codeOpened.map((o) => o.time.padStart(5, '0')));
+  const shortNoticeStart = earliestStart - (MIN_NOTICE_MINUTES - SAME_DAY_NOTICE_MINUTES) * 60 * 1000;
   const dayClosed = today.some((o) => o.time === '*' && o.action === 'close');
   // Opened times must sit inside the hours the Calendar busy check covers.
   const inWindow = (t) => { const mins = toMinutes(t); return mins >= AVAILABILITY.startHour * 60 && mins + durationMs / 60000 <= AVAILABILITY.endHour * 60; };
@@ -70,7 +73,7 @@ export function clarityDayPlan({ dateStr, busy, activeHolds, overrides = [], ear
     const [h, m] = t.split(':').map(Number);
     const start = istDate(dateStr, h, m).getTime();
     const end = start + durationMs;
-    if (start < earliestStart) continue; // inside the notice window: never offered
+    if (start < (shortNotice.has(t) ? shortNoticeStart : earliestStart)) continue; // inside the notice window: never offered
 
     const hit = (list) => list.find((x) => overlaps(start, end, new Date(x.slotStart).getTime(), new Date(x.slotEnd).getTime()));
     const holder = hit(activeHolds);

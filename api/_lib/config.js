@@ -62,6 +62,14 @@ export const CLARITY_FIXED_HOURS = [9, 11, 15, 19, 21]; // 9am, 11am, 3pm, 7pm, 
 //    daily cap by one); "close" takes it off sale.
 export const CLARITY_MAX_BOOKINGS_PER_DAY = 4;
 export const CLARITY_FULLY_BOOKED_DATES = ['2026-12-06'];
+// Times opened from code (same effect as an "open" row in the overrides sheet),
+// for same-day openings: these skip the usual 2-hour notice and stay on sale
+// until SAME_DAY_NOTICE_MINUTES before they start. Owner, 14 Dec 2026.
+export const CLARITY_OPEN_SLOTS = [
+  { date: '2026-12-14', time: '19:00' },
+  { date: '2026-12-14', time: '20:00' },
+];
+export const SAME_DAY_NOTICE_MINUTES = 10;
 export const AVAILABILITY_OVERRIDES_RANGE = "'Availability Overrides'!A:C";
 
 // IST calendar dates with zero bookable slots for any non-fixed session
