@@ -7,8 +7,9 @@ import { track } from '../lib/analytics.js';
 // server issues a signed offer with a unique code, claimable for
 // OFFER.claimSeconds. A claim then gives the buyer OFFER.payWithinSeconds to
 // pick a time and reach payment. All deadlines are the server's; the
-// countdowns here only display them. Shown at most once per browser.
-const SEEN_KEY = 'kore360_clarity_flash_seen_v1';
+// countdowns here only display them. Shown once per visit (browser tab
+// session), so every new visit to the page gets it within 10 seconds.
+const SEEN_KEY = 'kore360_clarity_flash_seen_v2';
 
 export const CLARITY_FLASH_TOTAL_PAISE = quote({ productId: 'clarity', code: OFFER.code, claimVerified: true }).totalPaise;
 const offerPrice = formatINR(CLARITY_FLASH_TOTAL_PAISE);
@@ -17,10 +18,10 @@ const offOff = formatINR(PRODUCTS.clarity.regularPaise - CLARITY_FLASH_TOTAL_PAI
 const payMinutes = Math.round(OFFER.payWithinSeconds / 60);
 
 function seen() {
-  try { return localStorage.getItem(SEEN_KEY) === '1'; } catch { return false; }
+  try { return sessionStorage.getItem(SEEN_KEY) === '1'; } catch { return false; }
 }
 function markSeen() {
-  try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* private mode */ }
+  try { sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* private mode */ }
 }
 
 export default function ClarityOfferPopup({ paused, disabled, onClaim }) {
