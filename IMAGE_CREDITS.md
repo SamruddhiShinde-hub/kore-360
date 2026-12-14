@@ -27,7 +27,6 @@ media logos softened out where noted. Stock imagery, not KORE 360 events or staf
 | sports-management-career-india.webp | https://www.pexels.com/photo/4308105/ | Ketut Subiyanto | Crop |
 | cricket-league-career-opportunities.webp | https://www.pexels.com/photo/36293964/ | Arto Suraj | Crop |
 | careers-in-cricket-industry.webp | https://www.pexels.com/photo/37680842/ | Fakhrul Hassan | Crop; camera/lens brand marks blurred |
-| sports-career-without-sports-management-degree.webp | https://www.pexels.com/photo/18067562/ | Biyani Girls College | Crop; laptop sticker blurred |
 
 ## Page backgrounds
 

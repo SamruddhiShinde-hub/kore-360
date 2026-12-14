@@ -16,18 +16,6 @@ export const BLOG_POSTS = [
   // (optional) is when the post actually went live, used for structured
   // data and the sitemap when it differs from the editorial date.
   {
-    slug: 'sports-career-without-sports-management-degree',
-    topic: 'careers',
-    title: "How to Enter the Sports Industry Without a Sports Management Degree",
-    subtitle: "How graduates and working professionals can use their existing qualifications to build a career in sports.",
-    excerpt: "Learn how to enter the sports industry without a sports management degree. Discover career pathways for commerce, engineering, MBA and other graduates.",
-    date: '2026-12-14',
-    published: '2026-12-14',
-    author: 'KORE 360 Editorial Team',
-    cover: '/blog-covers/sports-career-without-sports-management-degree.webp',
-    coverAlt: "Five young Indian women gathered around a laptop with notebooks, working through a project together",
-  },
-  {
     slug: 'careers-in-cricket-industry',
     topic: 'careers',
     title: "12 Careers in the Cricket Industry Beyond Playing Cricket",
