@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "prebuild": "node generate-sitemap.js",
-    "build": "vite build",
+    "build": "vite build && node prerender-blog-meta.js",
     "postbuild": "node push-indexnow.js",
     "preview": "vite preview",
     "test": "node --test --experimental-test-module-mocks tests/*.test.js"

@@ -42,9 +42,12 @@ export function readBlogPosts() {
   const entries = arrayMatch[1].match(/\{[^{}]*\}/g) || [];
   return entries.map((entry) => {
     const slug = entry.match(/slug:\s*'([^']*)'/)?.[1];
-    const date = entry.match(/date:\s*'([^']*)'/)?.[1];
+    const date = entry.match(/\bdate:\s*'([^']*)'/)?.[1];
+    // `published` is the real go-live date when it differs from the editorial
+    // `date`; lastmod must never predate the page actually existing.
+    const published = entry.match(/\bpublished:\s*'([^']*)'/)?.[1];
     if (!slug) throw new Error(`generate-sitemap: blog entry missing slug: ${entry}`);
-    return { slug, date };
+    return { slug, date: published && published > (date || '') ? published : date };
   });
 }
 

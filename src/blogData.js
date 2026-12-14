@@ -12,6 +12,57 @@ import fiveThingsCoverImg from './assets/5-things-I-wish-someone-taugh-me-cover-
 import internshipsCoverImg from './assets/sports-internships-cover.jpg';
 
 export const BLOG_POSTS = [
+  // `date` is the editorial date shown on the card and article. `published`
+  // (optional) is when the post actually went live, used for structured
+  // data and the sitemap when it differs from the editorial date.
+  {
+    slug: 'sports-career-without-sports-management-degree',
+    topic: 'careers',
+    title: "How to Enter the Sports Industry Without a Sports Management Degree",
+    subtitle: "How graduates and working professionals can use their existing qualifications to build a career in sports.",
+    excerpt: "Learn how to enter the sports industry without a sports management degree. Discover career pathways for commerce, engineering, MBA and other graduates.",
+    date: '2026-12-14',
+    published: '2026-12-14',
+    author: 'KORE 360 Editorial Team',
+    cover: '/blog-covers/sports-career-without-sports-management-degree.webp',
+    coverAlt: "Five young Indian women gathered around a laptop with notebooks, working through a project together",
+  },
+  {
+    slug: 'careers-in-cricket-industry',
+    topic: 'careers',
+    title: "12 Careers in the Cricket Industry Beyond Playing Cricket",
+    subtitle: "Discover the business, creative, commercial and technical careers that make professional cricket possible.",
+    excerpt: "Explore 12 careers in the cricket industry beyond playing, including league management, player auctions, sponsorships, analytics, broadcasting and event production.",
+    date: '2026-12-13',
+    published: '2026-12-14',
+    author: 'KORE 360 Editorial Team',
+    cover: '/blog-covers/careers-in-cricket-industry.webp',
+    coverAlt: "A camera operator adjusting a professional cinema camera rig during a production shoot",
+  },
+  {
+    slug: 'how-to-get-job-in-cricket-leagues',
+    topic: 'careers',
+    title: "How to Work in Professional Cricket Leagues Without Being a Cricketer",
+    subtitle: "Understanding the employers, skills and entry-level opportunities behind professional cricket.",
+    excerpt: "Learn how to get a job in professional cricket leagues without being a cricketer. Explore employers, entry-level roles, essential skills and application strategies.",
+    date: '2026-12-12',
+    published: '2026-12-14',
+    author: 'KORE 360 Editorial Team',
+    cover: '/blog-covers/cricket-league-career-opportunities.webp',
+    coverAlt: "Two teams rolling the pitch at a floodlit cricket ground in Delhi as preparations get under way",
+  },
+  {
+    slug: 'sports-management-career-india',
+    topic: 'careers',
+    title: "How to Build a Career in Sports Management in India: A Complete 2027 Guide",
+    subtitle: "Career opportunities, essential skills and a practical roadmap to entering the business of sports.",
+    excerpt: "Explore sports management careers in India in 2027, including job roles, qualifications, essential skills and practical steps to enter the sports industry.",
+    date: '2026-12-11',
+    published: '2026-12-14',
+    author: 'KORE 360 Editorial Team',
+    cover: '/blog-covers/sports-management-career-india.webp',
+    coverAlt: "Two young Indian professionals planning together with a laptop and a notebook",
+  },
   {
     slug: 'sports-management-colleges-india',
     topic: 'careers',

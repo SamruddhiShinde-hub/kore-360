@@ -18,6 +18,17 @@ All other photos on the site are KORE 360's own.
 | corporate-event-management-in.webp | https://images.unsplash.com/photo-1551731409-43eb3e517a1a |
 | event-planning-checklist.webp | https://images.unsplash.com/photo-1754039985008-a15410211b67 |
 
+Sports careers cluster (December 2026) — Pexels (Pexels License: free commercial use,
+modification allowed, no attribution required). Cropped to 1600×900; manufacturer and
+media logos softened out where noted. Stock imagery, not KORE 360 events or staff.
+
+| File | Pexels photo | Photographer | Edits |
+|---|---|---|---|
+| sports-management-career-india.webp | https://www.pexels.com/photo/4308105/ | Ketut Subiyanto | Crop |
+| cricket-league-career-opportunities.webp | https://www.pexels.com/photo/36293964/ | Arto Suraj | Crop |
+| careers-in-cricket-industry.webp | https://www.pexels.com/photo/37680842/ | Fakhrul Hassan | Crop; camera/lens brand marks blurred |
+| sports-career-without-sports-management-degree.webp | https://www.pexels.com/photo/18067562/ | Biyani Girls College | Crop; laptop sticker blurred |
+
 ## Page backgrounds
 
 | File | Source |
