@@ -7,7 +7,8 @@ import SlotPicker from '../components/SlotPicker.jsx';
 import { track, priceToNumber } from '../lib/analytics.js';
 import { trackClarityViewContent } from '../lib/metaPixel.js';
 import { useLocation } from 'react-router-dom';
-import ClarityOfferPopup from '../components/ClarityOfferPopup.jsx';
+import ClarityOfferPopup, { CLARITY_FLASH_TOTAL_PAISE } from '../components/ClarityOfferPopup.jsx';
+import { formatINR } from '../../api/_lib/pricing.js';
 
 const CLARITY = SESSIONS.find((s) => s.sessionId === 'clarity');
 const ACCENT = 'var(--kore-orange-text)';
@@ -63,7 +64,28 @@ export default function ClarityCall() {
   const [showModal, setShowModal] = useState(false);
   const [shared, setShared] = useState(false);
   const [activeVideo, setActiveVideo] = useState(null);
-  const [claimedCode, setClaimedCode] = useState('');
+  // Claimed popup offer: { claimToken, code, deadline (performance.now() clock) }.
+  const [flashClaim, setFlashClaim] = useState(null);
+  const [flashLeft, setFlashLeft] = useState(0);
+
+  useEffect(() => {
+    if (!flashClaim) return undefined;
+    const tick = () => {
+      const s = Math.max(0, Math.ceil((flashClaim.deadline - performance.now()) / 1000));
+      setFlashLeft(s);
+      if (s === 0) setFlashClaim(null);
+    };
+    tick();
+    const id = setInterval(tick, 250);
+    return () => clearInterval(id);
+  }, [flashClaim]);
+
+  // A page restored from the back/forward cache must not keep the discount.
+  useEffect(() => {
+    const onShow = (e) => { if (e.persisted && flashClaim) window.location.reload(); };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, [flashClaim]);
 
   // The ₹999 rate is coupon-gated (see BookingModal) — this page always
   // shows the full ₹1,999 price up top, before checkout.
@@ -145,11 +167,11 @@ export default function ClarityCall() {
             <span style={{ background: 'rgba(var(--border-rgb),0.08)', color: ACCENT, fontSize: '12px', fontWeight: 700, padding: '4px 10px', borderRadius: '999px' }}>Most Popular</span>
           )}
           {pricing.promoActive && (
-            <span style={{ fontSize: '15px', color: 'var(--text-faint)', textDecoration: 'line-through' }}>{pricing.originalPrice}</span>
+            <span style={{ fontSize: '15px', color: 'var(--text-faint)', textDecoration: 'line-through' }}>{flashClaim ? pricing.price : pricing.originalPrice}</span>
           )}
-          <span style={{ fontWeight: 900, fontSize: '24px', color: 'var(--text)' }}>{pricing.price}</span>
+          <span style={{ fontWeight: 900, fontSize: '24px', color: 'var(--text)' }}>{flashClaim ? formatINR(CLARITY_FLASH_TOTAL_PAISE) : pricing.price}</span>
           {pricing.promoActive && (
-            <span style={{ background: 'var(--kore-gradient)', color: '#FFFFFF', fontSize: '12px', fontWeight: 800, letterSpacing: '0.02em', padding: '4px 10px', borderRadius: '999px' }}>{discountPercent(pricing.price, pricing.originalPrice)}% OFF</span>
+            <span style={{ background: 'var(--kore-gradient)', color: '#FFFFFF', fontSize: '12px', fontWeight: 800, letterSpacing: '0.02em', padding: '4px 10px', borderRadius: '999px' }}>{flashClaim ? discountPercent(formatINR(CLARITY_FLASH_TOTAL_PAISE), pricing.price) : discountPercent(pricing.price, pricing.originalPrice)}% OFF</span>
           )}
         </div>
       </div>
@@ -211,9 +233,10 @@ export default function ClarityCall() {
         </div>
 
         <div id="clarity-slots" className="desktop-sticky-card" style={{ position: 'sticky', top: '24px', scrollMarginTop: '90px' }}>
-        {claimedCode && (
-          <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#22c55e', border: '1px dashed #22c55e', background: 'rgba(34,197,94,0.06)', borderRadius: '10px', padding: '10px 12px', marginBottom: '14px' }}>
-            {claimedCode} claimed: pick a time and pay ₹999 at checkout.
+        {flashClaim && (
+          <div aria-live="polite" style={{ fontSize: '13.5px', fontWeight: 600, color: '#22c55e', border: '1px dashed #22c55e', background: 'rgba(34,197,94,0.06)', borderRadius: '10px', padding: '10px 12px', marginBottom: '14px' }}>
+            Code {flashClaim.code} applied: {formatINR(CLARITY_FLASH_TOTAL_PAISE)}. Pick a time and go to payment in the next{' '}
+            <span style={{ fontVariantNumeric: 'tabular-nums' }}>{Math.floor(flashLeft / 60)}:{String(flashLeft % 60).padStart(2, '0')}</span> to keep this price.
           </div>
         )}
         <SlotPicker
@@ -225,15 +248,16 @@ export default function ClarityCall() {
 
       <ClarityOfferPopup
         paused={showModal || activeVideo !== null}
-        onClaim={(code) => {
-          setClaimedCode(code);
+        disabled={Boolean(flashClaim)}
+        onClaim={(claim) => {
+          setFlashClaim(claim);
           document.getElementById('clarity-slots')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }}
       />
 
       {showModal && (
         <BookingModal
-          initialCoupon={claimedCode}
+          flashClaim={flashClaim}
           sessionId="clarity"
           sessionName={CLARITY.name}
           price={CLARITY.price}

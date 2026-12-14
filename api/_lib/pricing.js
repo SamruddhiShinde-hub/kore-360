@@ -63,6 +63,19 @@ export const OFFERS = [
     label: 'Special 1-minute offer',
   },
   {
+    // Clarity Call "stay a moment" offer: ₹1,499 → ₹999. Like FLASH99, only
+    // works with a server-signed claim from the Clarity Call page popup
+    // (claim within 1 minute, then pay within CLARITY_FLASH_OFFER.payWithinSeconds).
+    code: 'CLARITY500',
+    productId: 'clarity',
+    discountPaise: 50000,
+    startsAt: null,
+    endsAt: null,
+    public: false,
+    requiresClaim: true,
+    label: 'Special offer',
+  },
+  {
     code: 'KRISH500',
     productId: 'clarity',
     // Keeps partner-code buyers at the same ₹999 they paid before the
@@ -84,6 +97,32 @@ export const FLASH_OFFER = {
   networkGraceSeconds: 2, // transit allowance for a click made at 0:01
   checkoutGraceSeconds: 10, // server time to create the order for a Pay click made at 0:01
 };
+
+// Timing for the Clarity Call popup offer (CLARITY500 above). Booking needs a
+// time slot and details, so after a claim made inside the 1-minute window the
+// buyer gets payWithinSeconds to reach payment.
+export const CLARITY_FLASH_OFFER = {
+  code: 'CLARITY500',
+  productId: 'clarity',
+  codePrefix: 'KORE500',
+  showAfterSeconds: 8, // visible time; with page load it opens within 10 s
+  claimSeconds: 60,
+  payWithinSeconds: 600,
+  networkGraceSeconds: 2,
+  checkoutGraceSeconds: 10,
+};
+
+// Flash offers by product.
+export const FLASH_OFFERS = {
+  ebook: { ...FLASH_OFFER, codePrefix: 'KORE99' },
+  clarity: CLARITY_FLASH_OFFER,
+};
+
+// True for codes that only ever price in with a signed claim.
+export function requiresClaim(code) {
+  const c = normaliseCode(code);
+  return Boolean(c && OFFERS.find((o) => o.code === c)?.requiresClaim);
+}
 
 // True when an order paid with this (applied) code earns the free e-book.
 export function grantsBonusEbook(code) {

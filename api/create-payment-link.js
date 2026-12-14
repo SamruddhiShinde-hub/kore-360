@@ -1,6 +1,6 @@
 import { getSiteUrl } from './_lib/siteUrl.js';
 import { getSession, HOLD_LINKABLE_SECONDS, PAYMENT_LINK_TTL_MINUTES } from './_lib/config.js';
-import { quote, grantsBonusEbook, FLASH_OFFER } from './_lib/pricing.js';
+import { quote, grantsBonusEbook, requiresClaim } from './_lib/pricing.js';
 import { findBookingByHoldId, updateBookingRow } from './_lib/sheet.js';
 import { getRazorpayClient } from './_lib/razorpay.js';
 import { metaNotes } from './_lib/metaCapi.js';
@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     if (booking.status !== 'hold') return res.status(409).json({ code: 'hold_expired', error: 'Your hold on this time ended. We\'ll re-check it for you.' });
 
     // FLASH99 only prices in with an unexpired server-signed claim.
-    const claimVerified = Boolean(flashClaim) && isValidClaim(flashClaim);
+    const claimVerified = Boolean(flashClaim) && isValidClaim(flashClaim, booking.sessionId);
     const q = quote({ productId: booking.sessionId, code: couponCode, claimVerified });
     if (expectedTotalPaise !== undefined && Number(expectedTotalPaise) !== q.totalPaise) {
       return res.status(409).json({ code: 'price_changed', error: 'The price changed.', quote: q });
@@ -67,7 +67,7 @@ export default async function handler(req, res) {
       customer: { name: booking.userName, email: booking.userEmail },
       // No emailed link for the flash price: it would let the buyer close the
       // site and still pay the discounted amount from their inbox.
-      notify: { sms: false, email: q.appliedCode !== FLASH_OFFER.code },
+      notify: { sms: false, email: !requiresClaim(q.appliedCode) },
       // meta_* notes: marketing-consent flag + Meta browser IDs, read back by
       // the webhook for the Conversions API Purchase (see _lib/metaCapi.js).
       notes: { holdId, sessionId: booking.sessionId, totalPaise: String(q.totalPaise), couponCode: q.appliedCode || '', ...(booking.sessionId === 'clarity' ? metaNotes(meta, req) : {}) },

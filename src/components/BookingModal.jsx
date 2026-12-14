@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { track, priceToNumber } from '../lib/analytics.js';
 import { SESSIONS, getClarityPricing, discountPercent, XMAS_COUPON_CODE, XMAS_COUPON_ENDS } from '../data.js';
 import CheckoutConsent from './CheckoutConsent.jsx';
+import { CLARITY_FLASH_OFFER, formatINR } from '../../api/_lib/pricing.js';
+import { CLARITY_FLASH_TOTAL_PAISE } from './ClarityOfferPopup.jsx';
 import { trackInitiateCheckout, metaClickIds } from '../lib/metaPixel.js';
 import { hasConsent } from '../lib/consent.js';
 
@@ -62,7 +64,7 @@ function upcomingDates() {
   return dates;
 }
 
-export default function BookingModal({ sessionId, sessionName, price, initialSlot, initialCoupon = '', onClose }) {
+export default function BookingModal({ sessionId, sessionName, price, initialSlot, flashClaim = null, onClose }) {
   // Callers that already picked a slot themselves (e.g. the Clarity Call page's
   // own day/time picker) skip straight to the name/email step — no need to
   // re-fetch or re-show a picker for a slot that's already chosen.
@@ -76,7 +78,7 @@ export default function BookingModal({ sessionId, sessionName, price, initialSlo
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
-  const [couponCode, setCouponCode] = useState(initialCoupon);
+  const [couponCode, setCouponCode] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   // Only surface "Invalid coupon code" once they've actually tried to check
   // out with it — not on every keystroke while they're still typing it in.
@@ -100,14 +102,16 @@ export default function BookingModal({ sessionId, sessionName, price, initialSlo
   // it from whatever's currently typed into the coupon field so the price
   // shown here always matches what Razorpay will actually charge.
   const clarityPricing = sessionId === 'clarity' ? getClarityPricing(couponCode) : null;
-  const displayPrice = clarityPricing ? clarityPricing.price : price;
+  // A claimed popup offer (Clarity Call page) replaces the coupon field.
+  const flashActive = sessionId === 'clarity' && Boolean(flashClaim);
+  const displayPrice = flashActive ? formatINR(CLARITY_FLASH_TOTAL_PAISE) : clarityPricing ? clarityPricing.price : price;
 
   // Non-clarity sessions (e-book) carry a static promo on their SESSIONS
   // entry instead of clarity's date-dependent one — fall back to that so the
   // modal shows the same strikethrough/badge as the page it was opened from.
   const staticSession = !clarityPricing ? SESSIONS.find((s) => s.sessionId === sessionId) : null;
   const promoActive = clarityPricing ? clarityPricing.promoActive : Boolean(staticSession?.promoActive);
-  const originalPrice = clarityPricing ? clarityPricing.originalPrice : staticSession?.originalPrice;
+  const originalPrice = flashActive ? clarityPricing.price : clarityPricing ? clarityPricing.originalPrice : staticSession?.originalPrice;
 
   useEffect(() => {
     track('begin_checkout', {
@@ -203,7 +207,7 @@ export default function BookingModal({ sessionId, sessionName, price, initialSlo
     // A coupon was typed but doesn't match — surface "Invalid coupon code"
     // now (this is the one moment we show it) and stop short of booking,
     // rather than silently charging the regular price or booking the slot.
-    if (sessionId === 'clarity' && couponCode.trim() && !clarityPricing.couponValid) {
+    if (sessionId === 'clarity' && !flashActive && couponCode.trim() && !clarityPricing.couponValid) {
       setCouponAttempted(true);
       return;
     }
@@ -221,10 +225,15 @@ export default function BookingModal({ sessionId, sessionName, price, initialSlo
       const linkRes = await fetch('/api/create-payment-link', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ holdId: holdData.holdId, couponCode, meta: metaContext() }),
+        body: JSON.stringify(flashActive
+          ? { holdId: holdData.holdId, couponCode: CLARITY_FLASH_OFFER.code, flashClaim: flashClaim.claimToken, expectedTotalPaise: CLARITY_FLASH_TOTAL_PAISE, meta: metaContext() }
+          : { holdId: holdData.holdId, couponCode, meta: metaContext() }),
       });
       const linkData = await linkRes.json();
-      if (!linkRes.ok) throw new Error(linkData.error || 'Could not start payment.');
+      if (!linkRes.ok) {
+        if (flashActive && linkData.code === 'price_changed') throw new Error('Your special offer has expired. Close this and book at the regular price.');
+        throw new Error(linkData.error || 'Could not start payment.');
+      }
 
       track('add_payment_info', {
         currency: 'INR',
@@ -371,7 +380,12 @@ export default function BookingModal({ sessionId, sessionName, price, initialSlo
               type="tel" required placeholder="Your phone number" value={phone} onChange={(e) => setPhone(e.target.value)}
               style={{ fontFamily: 'inherit', fontSize: '14.5px', padding: '12px 14px', borderRadius: '8px', border: '1px solid rgba(var(--border-rgb),0.2)', background: 'transparent', color: 'var(--text)' }}
             />
-            {sessionId === 'clarity' && (
+            {flashActive && (
+              <div style={{ fontSize: '13px', fontWeight: 600, color: '#22c55e', border: '1px dashed #22c55e', background: 'rgba(34,197,94,0.06)', borderRadius: '10px', padding: '10px 12px' }}>
+                Code {flashClaim.code} applied: {formatINR(CLARITY_FLASH_TOTAL_PAISE)}
+              </div>
+            )}
+            {sessionId === 'clarity' && !flashActive && (
               <div>
                 <input
                   type="text" placeholder="Coupon code (optional)" value={couponCode}

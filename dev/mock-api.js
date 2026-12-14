@@ -36,7 +36,7 @@ export default function mockApi() {
 
         if (p === 'checkout' && (q.action === 'flash-offer' || q.action === 'flash-claim')) {
           process.env.EBOOK_TOKEN_SECRET ||= 'dev-only-flash-secret';
-          if (q.action === 'flash-offer') return json(res, 200, issueOffer());
+          if (q.action === 'flash-offer') return json(res, 200, issueOffer(Date.now(), q.product));
           const r = claimOffer((await readBody(req)).offerToken);
           if (r.error === 'expired') return json(res, 410, { code: 'expired', error: 'Sorry, this offer has expired.' });
           if (r.error) return json(res, 400, { code: 'invalid', error: 'This offer is not valid.' });
@@ -83,7 +83,7 @@ export default function mockApi() {
           const h = holds.get(b.holdId);
           if (!h) return json(res, 404, { code: 'hold_not_found', error: 'Hold not found' });
           if (scenario === 'server_error' && failOnce) { failOnce = false; return json(res, 500, { code: 'server_error', error: 'Could not start payment. Nothing was charged — please try again.' }); }
-          const claimVerified = Boolean(b.flashClaim) && isValidClaim(b.flashClaim);
+          const claimVerified = Boolean(b.flashClaim) && isValidClaim(b.flashClaim, h.sessionId);
           let qt = quote({ productId: h.sessionId, code: b.couponCode, claimVerified });
           if (scenario === 'price_changed' && failOnce) { qt = quote({ productId: h.sessionId, code: b.couponCode, now: Date.parse('2027-01-02T00:00:00+05:30') }); }
           if (b.expectedTotalPaise !== undefined && Number(b.expectedTotalPaise) !== qt.totalPaise) {
