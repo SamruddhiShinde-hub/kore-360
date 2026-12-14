@@ -16,6 +16,18 @@ export const BLOG_POSTS = [
   // (optional) is when the post actually went live, used for structured
   // data and the sitemap when it differs from the editorial date.
   {
+    slug: 'career-opportunities-after-sports-management',
+    topic: 'careers',
+    title: "What Can You Do With a Sports Management Degree in India? Career Opportunities and Skills",
+    subtitle: "Explore the career pathways, practical skills and industry opportunities available to sports management students and graduates.",
+    excerpt: "Discover career opportunities after a sports management degree in India, including league operations, sports marketing, sponsorships, event management and essential industry skills.",
+    date: '2026-12-14',
+    published: '2026-12-14',
+    author: 'KORE 360 Editorial Team',
+    cover: '/blog-covers/career-opportunities-after-sports-management.webp',
+    coverAlt: "A group of Indian college students sitting together outdoors on a campus, smiling and talking",
+  },
+  {
     slug: 'careers-in-cricket-industry',
     topic: 'careers',
     title: "12 Careers in the Cricket Industry Beyond Playing Cricket",
