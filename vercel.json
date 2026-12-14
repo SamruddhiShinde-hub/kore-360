@@ -5,7 +5,7 @@
     { "source": "/management", "destination": "/events", "permanent": true },
     { "source": "/portfolio", "destination": "/work", "permanent": true },
     { "source": "/league-management", "destination": "/events#league-management", "permanent": true },
-    { "source": "/blogs/sports-career-without-sports-management-degree", "destination": "/blogs/career-opportunities-after-sports-management", "permanent": true }
+    { "source": "/blogs/sports-career-without-sports-management-degree", "destination": "/blogs/career-opportunities-after-sports-management", "statusCode": 301 }
   ],
   "headers": [
     { "source": "/education/college-guidance/thank-you", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
