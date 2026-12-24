@@ -16,7 +16,7 @@ mock.module('../api/_lib/sheet.js', {
   },
 });
 
-const { clarityDayPlan, computeAvailableSlots, computeSlotsRangeDetailed } = await import('../api/_lib/slots.js');
+const { clarityDayPlan, publicSlots, computeAvailableSlots, computeSlotsRangeDetailed } = await import('../api/_lib/slots.js');
 const { offeredClarityHours, simulatedBookedClarityHours, CLARITY_FIXED_HOURS, CLARITY_FULLY_BOOKED_DATES, CLARITY_MAX_BOOKINGS_PER_DAY } = await import('../api/_lib/config.js');
 
 const DATE = '2030-03-14';
@@ -120,4 +120,14 @@ test('range endpoint data carries all three states', async () => {
   assert.deepEqual(days.map((d) => d.date), dates);
   const got = new Set(days.flatMap((d) => d.slots.map((x) => x.state)));
   assert.ok(got.has('available') && got.has('booked') && got.has('unavailable'));
+});
+
+test('calendars show every time that cannot be booked as booked', () => {
+  for (let d = 1; d <= 28; d++) {
+    const slots = plan({ dateStr: `2030-03-${String(d).padStart(2, '0')}` });
+    const shown = publicSlots(slots);
+    assert.deepEqual(shown.slots, slots.filter((s) => s.state === 'available').map((s) => s.time));
+    assert.equal(shown.slots.length + shown.bookedSlots.length, slots.length);
+    assert.deepEqual(shown.unavailableSlots, []);
+  }
 });

@@ -1,4 +1,4 @@
-import { computeSlotsRangeDetailed } from './_lib/slots.js';
+import { computeSlotsRangeDetailed, publicSlots } from './_lib/slots.js';
 import { SESSIONS } from './_lib/config.js';
 
 export default async function handler(req, res) {
@@ -21,12 +21,7 @@ export default async function handler(req, res) {
     // `slots` stays available-only (used to decide which days are pickable);
     // `bookedSlots` lets the frontend show already-taken times instead of
     // just hiding them.
-    const days = results.map(({ date, slots }) => ({
-      date,
-      slots: slots.filter((s) => s.state === 'available').map((s) => s.time),
-      bookedSlots: slots.filter((s) => s.state === 'booked').map((s) => s.time),
-      unavailableSlots: slots.filter((s) => s.state === 'unavailable').map((s) => s.time),
-    }));
+    const days = results.map(({ date, slots }) => ({ date, ...publicSlots(slots) }));
     res.status(200).json({ days });
   } catch (err) {
     console.error('availability-range error', err);

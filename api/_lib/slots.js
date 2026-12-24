@@ -117,6 +117,17 @@ function generateDaySlotsDetailed({ dateStr, sessionId, session, busy, activeHol
   return slots;
 }
 
+// What the booking calendars receive. Owner, 24 Dec 2026: times that can't be
+// booked are taken by people who have booked them, so every one shows as
+// booked. `unavailableSlots` stays (always empty) for already-loaded pages.
+export function publicSlots(slots) {
+  return {
+    slots: slots.filter((s) => s.state === 'available').map((s) => s.time),
+    bookedSlots: slots.filter((s) => s.state !== 'available').map((s) => s.time),
+    unavailableSlots: [],
+  };
+}
+
 // Available-only view, for callers that just need bookable start times (slot
 // validation on hold creation, the day-strip "does this day have openings"
 // check).
