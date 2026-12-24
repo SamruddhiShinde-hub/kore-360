@@ -1,6 +1,6 @@
 export default {
   slug: 'sports-event-management-company-india',
-  publishAt: '2026-12-30T10:00:00+05:30',
+  publishAt: '2026-12-24T12:45:07+05:30',
   card: {
     topic: 'events',
     title: 'How to Choose a Sports Event Management Company in India',

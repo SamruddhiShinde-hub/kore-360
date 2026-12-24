@@ -1,6 +1,6 @@
 export default {
   slug: 'cricket-tournament-cost-india',
-  publishAt: '2026-12-29T10:00:00+05:30',
+  publishAt: '2026-12-24T12:45:06+05:30',
   card: {
     topic: 'events',
     title: 'How Much Does It Cost to Organise a Cricket Tournament in India?',

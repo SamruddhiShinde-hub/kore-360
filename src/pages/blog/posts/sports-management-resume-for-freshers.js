@@ -1,6 +1,6 @@
 export default {
   slug: 'sports-management-resume-for-freshers',
-  publishAt: '2026-12-26T10:00:00+05:30',
+  publishAt: '2026-12-24T12:45:02+05:30',
   card: {
     topic: 'careers',
     title: 'How to Build a Sports Management Resume With No Experience',

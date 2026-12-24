@@ -1,6 +1,6 @@
 export default {
   slug: 'sports-management-salary-india',
-  publishAt: '2026-12-24T17:00:00+05:30',
+  publishAt: '2026-12-24T12:45:00+05:30',
   card: {
     topic: 'careers',
     title: 'Sports Management Salary in India: Roles, Skills and Career Growth',

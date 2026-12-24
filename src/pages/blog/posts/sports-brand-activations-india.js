@@ -1,6 +1,6 @@
 export default {
   slug: 'sports-brand-activations-india',
-  publishAt: '2026-12-31T10:00:00+05:30',
+  publishAt: '2026-12-24T12:45:09+05:30',
   card: {
     topic: 'events',
     title: 'Sports Brand Activations: How Brands Can Engage Fans Beyond the Game',

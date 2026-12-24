@@ -1,6 +1,6 @@
 export default {
   slug: 'corporate-sports-day-planning-checklist',
-  publishAt: '2026-12-30T17:00:00+05:30',
+  publishAt: '2026-12-24T12:45:08+05:30',
   card: {
     topic: 'events',
     title: 'Corporate Sports Day Planning Checklist: A Complete Timeline for HR Teams',
