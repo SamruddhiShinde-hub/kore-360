@@ -1,6 +1,7 @@
 export default {
   slug: 'sports-event-manager-responsibilities',
   publishAt: '2026-12-24T12:45:01+05:30',
+  date: '2026-12-18',
   card: {
     topic: 'careers',
     title: 'What Does a Sports Event Manager Actually Do?',

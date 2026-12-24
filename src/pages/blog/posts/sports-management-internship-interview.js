@@ -1,6 +1,7 @@
 export default {
   slug: 'sports-management-internship-interview',
   publishAt: '2026-12-24T12:13:00+05:30',
+  date: '2026-12-15',
   card: {
     topic: 'careers',
     title: 'How to Prepare for a Sports Management Internship Interview in India',

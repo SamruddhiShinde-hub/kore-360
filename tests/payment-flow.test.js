@@ -101,7 +101,7 @@ test('expired/released and paid holds are refused', async () => {
 test('e-book never gets the Christmas discount', async () => {
   hold({ sessionId: 'ebook' });
   const r = res();
-  await createPaymentLink({ method: 'POST', body: { holdId: 'h1', couponCode: 'XMAS50', expectedTotalPaise: 9900 } }, r);
+  await createPaymentLink({ method: 'POST', body: { holdId: 'h1', couponCode: 'XMAS50', expectedTotalPaise: 19900 } }, r);
   assert.equal(r.code, 200, JSON.stringify(r.body));
-  assert.equal(created[0].amount, 9900);
+  assert.equal(created[0].amount, 19900);
 });

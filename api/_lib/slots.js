@@ -38,9 +38,11 @@ export { offeredClarityHours };
 const hhmm = (h, m = 0) => `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 const toMinutes = (t) => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
 
-// Clarity Call day plan with three honest states per time:
+// Clarity Call day plan with three display states per time:
 //   available   — offered and free; the only state that can be booked
-//   booked      — a paid booking in the sheet occupies it
+//   booked      — a paid booking in the sheet occupies it, or it isn't
+//                 offered and is displayed as booked (see
+//                 simulatedBookedClarityHours in config.js)
 //   unavailable — not offered today, closed by the owner, Krish is busy in
 //                 Calendar, someone's payment is in progress, or the day has
 //                 reached its booking cap

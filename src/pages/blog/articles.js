@@ -331,10 +331,6 @@ Create a common comparison sheet with five columns: deliverable, quantity, speci
 
 For the wider planning process, see our [guide to corporate event management in India](/blogs/corporate-event-management-india).
 
-## A useful warning about local SEO
-
-A page about Pune or Mumbai should contain real local expertise and service relevance. Avoid creating dozens of near-identical pages that only replace the city name. For each city you genuinely serve, add appropriate examples, venue considerations, original photographs and contact details.
-
 ## Speak to KORE 360 about your event
 
 KORE 360's positioning brings together sports, events and related services under one brand. If you're exploring an event in Pune or Mumbai, the most useful first step is to share a defined brief for a scope assessment.

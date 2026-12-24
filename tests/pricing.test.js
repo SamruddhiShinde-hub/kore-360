@@ -29,7 +29,7 @@ test('XMAS50 works through 31 Dec IST and stops at midnight', () => {
 
 test('KRISH500 still gives ₹999; codes never reach the e-book; invalid = regular', () => {
   assert.equal(quote({ productId: 'clarity', code: 'KRISH500', now: NOV30 }).totalPaise, 99900);
-  assert.equal(quote({ productId: 'ebook', code: 'XMAS50', now: NOV30 }).totalPaise, 9900);
+  assert.equal(quote({ productId: 'ebook', code: 'XMAS50', now: NOV30 }).totalPaise, 19900);
   assert.equal(quote({ productId: 'clarity', code: 'XMAS5', now: NOV30 }).totalPaise, 149900);
 });
 

@@ -1,5 +1,6 @@
-// Clarity Call availability: limited, deterministic, three honest states,
-// enforced on the backend. Calendar and sheet are mocked.
+// Clarity Call availability: limited, deterministic, three display states,
+// enforced on the backend. Times that aren't offered may display as booked
+// (owner-directed, 5 Dec 2026; simulatedBookedClarityHours in config.js). Calendar and sheet are mocked.
 // Run: npm test   (node --test --experimental-test-module-mocks)
 import { test, mock, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,7 +17,7 @@ mock.module('../api/_lib/sheet.js', {
 });
 
 const { clarityDayPlan, computeAvailableSlots, computeSlotsRangeDetailed } = await import('../api/_lib/slots.js');
-const { offeredClarityHours, CLARITY_FIXED_HOURS, CLARITY_PERIODS } = await import('../api/_lib/config.js');
+const { offeredClarityHours, simulatedBookedClarityHours, CLARITY_FIXED_HOURS, CLARITY_FULLY_BOOKED_DATES, CLARITY_MAX_BOOKINGS_PER_DAY } = await import('../api/_lib/config.js');
 
 const DATE = '2030-03-14';
 const at = (h, m = 0) => new Date(`${DATE}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00+05:30`).toISOString();
@@ -27,11 +28,21 @@ const states = (slots) => Object.fromEntries(slots.map((s) => [hourOf(s.time), s
 
 beforeEach(() => { busy = []; holds = []; overrides = []; });
 
-test('offers at most three times a day, one per period, the same on every call', () => {
-  const a = offeredClarityHours(DATE);
-  assert.deepEqual(a, offeredClarityHours(DATE));
-  assert.ok(a.length <= 3);
-  CLARITY_PERIODS.forEach((period) => assert.equal(a.filter((h) => period.includes(h)).length, 1));
+test('offers one to four pool times a day, the same on every call', () => {
+  for (let d = 1; d <= 28; d++) {
+    const date = `2030-03-${String(d).padStart(2, '0')}`;
+    const a = offeredClarityHours(date);
+    assert.deepEqual(a, offeredClarityHours(date));
+    assert.ok(a.length >= 1 && a.length <= 4);
+    assert.ok(a.every((h) => CLARITY_FIXED_HOURS.includes(h)));
+  }
+});
+
+test('a fully booked date sells nothing', () => {
+  for (const date of CLARITY_FULLY_BOOKED_DATES) {
+    assert.deepEqual(offeredClarityHours(date), []);
+    assert.ok(plan({ dateStr: date }).every((s) => s.state === 'booked'));
+  }
 });
 
 test('offered times vary across dates', () => {
@@ -40,14 +51,15 @@ test('offered times vary across dates', () => {
   assert.ok(seen.size > 1);
 });
 
-test('pool times that are not offered are "unavailable", never "booked"', () => {
+test('an offered time is always sellable; other pool times never are', () => {
   const s = states(plan());
   const offered = offeredClarityHours(DATE);
-  CLARITY_FIXED_HOURS.forEach((h) => assert.equal(s[h], offered.includes(h) ? 'available' : 'unavailable'));
-  assert.ok(!Object.values(s).includes('booked'));
+  const shownBooked = simulatedBookedClarityHours(DATE);
+  assert.ok(shownBooked.every((h) => !offered.includes(h)));
+  CLARITY_FIXED_HOURS.forEach((h) => assert.equal(s[h], offered.includes(h) ? 'available' : shownBooked.includes(h) ? 'booked' : 'unavailable'));
 });
 
-test('only a paid booking shows as booked; an in-progress hold or Calendar busy time is unavailable', () => {
+test('an offered time shows as booked only once paid; an in-progress hold or Calendar busy time is unavailable', () => {
   const [h1, h2, h3] = offeredClarityHours(DATE);
   const s = states(plan({
     activeHolds: [
@@ -64,10 +76,14 @@ test('only a paid booking shows as booked; an in-progress hold or Calendar busy 
 test('daily booking cap: once reached, remaining offered times become unavailable', () => {
   const offered = offeredClarityHours(DATE);
   const notOffered = CLARITY_FIXED_HOURS.filter((h) => !offered.includes(h));
-  // three paid bookings on the day (e.g. two made before an owner closed times)
-  const activeHolds = [...notOffered.slice(0, 2), offered[0]].map((h) => ({ slotStart: at(h), slotEnd: plus30(at(h)), status: 'paid' }));
+  // the day's cap in paid bookings (some made before an owner closed times)
+  const taken = [...notOffered, ...offered].slice(0, CLARITY_MAX_BOOKINGS_PER_DAY);
+  assert.equal(taken.length, CLARITY_MAX_BOOKINGS_PER_DAY);
+  const activeHolds = taken.map((h) => ({ slotStart: at(h), slotEnd: plus30(at(h)), status: 'paid' }));
   const s = states(plan({ activeHolds }));
-  offered.slice(1).forEach((h) => assert.equal(s[h], 'unavailable'));
+  const left = offered.filter((h) => !taken.includes(h));
+  assert.ok(left.length > 0);
+  left.forEach((h) => assert.equal(s[h], 'unavailable'));
 });
 
 test('owner overrides: open adds a time, close removes one, * closes the day', () => {
@@ -82,7 +98,7 @@ test('owner overrides: open adds a time, close removes one, * closes the day', (
   assert.equal(s[offered[0]], 'unavailable');
   assert.equal(s[17], 'available');
   s = states(plan({ overrides: [{ date: DATE, time: '*', action: 'close' }] }));
-  assert.ok(Object.values(s).every((v) => v === 'unavailable'));
+  assert.ok(!Object.values(s).includes('available'));
   // opening outside the Calendar-checked window is ignored
   s = states(plan({ overrides: [{ date: DATE, time: '06:00', action: 'open' }] }));
   assert.equal(s[6], undefined);
@@ -99,7 +115,9 @@ test('backend enforcement: computeAvailableSlots (used by create-hold) returns o
 test('range endpoint data carries all three states', async () => {
   const offered = offeredClarityHours(DATE);
   holds = [{ slotStart: at(offered[0]), slotEnd: plus30(at(offered[0])), status: 'paid' }];
-  const [day] = await computeSlotsRangeDetailed('clarity', [DATE]);
-  const got = new Set(day.slots.map((x) => x.state));
+  const dates = Array.from({ length: 14 }, (_, i) => `2030-03-${14 + i}`);
+  const days = await computeSlotsRangeDetailed('clarity', dates);
+  assert.deepEqual(days.map((d) => d.date), dates);
+  const got = new Set(days.flatMap((d) => d.slots.map((x) => x.state)));
   assert.ok(got.has('available') && got.has('booked') && got.has('unavailable'));
 });

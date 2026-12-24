@@ -34,15 +34,17 @@ test('tampered or swapped tokens are rejected', () => {
   assert.equal(claimOffer(`${longer}.${sig}`, T0 + 120_000).error, 'invalid');
   assert.equal(claimOffer('garbage', T0).error, 'invalid');
   // An offer token is not a claim token.
-  assert.equal(isValidClaim(offerToken, T0), false);
+  assert.equal(isValidClaim(offerToken, 'ebook', T0), false);
 });
 
 test('claiming adds no time: checkout must start within the same minute', () => {
   const { offerToken } = issueOffer(T0);
   const { claimToken, expiresAt } = claimOffer(offerToken, T0 + 55_000);
   assert.equal(expiresAt, T0 + 60_000);
-  assert.equal(isValidClaim(claimToken, T0 + 59_000), true);
-  assert.equal(isValidClaim(claimToken, T0 + 69_000), true); // Pay clicked at 0:01, order still being created
-  assert.equal(isValidClaim(claimToken, T0 + 70_001), false);
-  assert.equal(isValidClaim('nope', T0), false);
+  assert.equal(isValidClaim(claimToken, 'ebook', T0 + 59_000), true);
+  assert.equal(isValidClaim(claimToken, 'ebook', T0 + 69_000), true); // Pay clicked at 0:01, order still being created
+  assert.equal(isValidClaim(claimToken, 'ebook', T0 + 70_001), false);
+  assert.equal(isValidClaim('nope', 'ebook', T0), false);
+  // An e-book claim never unlocks the Clarity Call offer.
+  assert.equal(isValidClaim(claimToken, 'clarity', T0 + 59_000), false);
 });

@@ -67,6 +67,7 @@ export async function readScheduledPosts() {
     const post = (await load(path.join(POSTS_DIR, f))).default;
     if (`${post.slug}.js` !== f) throw new Error(`blog-build: ${f} has slug "${post.slug}"`);
     if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\+05:30$/.test(post.publishAt)) throw new Error(`blog-build: ${f} needs publishAt like 2026-12-24T10:00:00+05:30`);
+    if (post.date && !(/^\d{4}-\d\d-\d\d$/.test(post.date) && post.date <= post.publishAt.slice(0, 10))) throw new Error(`blog-build: ${f} has a date later than publishAt`);
     return post;
   }));
   return posts.sort((a, b) => Date.parse(b.publishAt) - Date.parse(a.publishAt));
@@ -128,9 +129,11 @@ export async function buildBlog(now = blogNow()) {
     slug: p.slug,
     author: 'KORE 360 Editorial Team',
     ...p.card,
-    date: p.publishAt.slice(0, 10),
+    // Optional editorial `date` shown to readers; structured data and the
+    // sitemap always use the real go-live time (`published`).
+    date: p.date ?? p.publishAt.slice(0, 10),
     published: p.publishAt,
-  }));
+  })).sort((a, b) => b.date.localeCompare(a.date));
   const cards = [...dueCards, ...readBaseCards()];
   const live = new Set(cards.map((c) => c.slug));
   if (live.size !== cards.length) throw new Error('blog-build: two posts share a slug');

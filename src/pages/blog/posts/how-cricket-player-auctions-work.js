@@ -1,6 +1,7 @@
 export default {
   slug: 'how-cricket-player-auctions-work',
   publishAt: '2026-12-24T12:45:04+05:30',
+  date: '2026-12-20',
   card: {
     topic: 'events',
     title: 'How Cricket Player Auctions Work: A Behind-the-Scenes Guide',

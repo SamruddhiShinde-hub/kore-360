@@ -1,6 +1,7 @@
 export default {
   slug: 'how-to-get-cricket-tournament-sponsors',
   publishAt: '2026-12-24T12:45:05+05:30',
+  date: '2026-12-20',
   card: {
     topic: 'events',
     title: 'How to Get Sponsors for a Cricket Tournament in India',

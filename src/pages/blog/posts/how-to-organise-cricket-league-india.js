@@ -1,6 +1,7 @@
 export default {
   slug: 'how-to-organise-cricket-league-india',
   publishAt: '2026-12-24T12:45:03+05:30',
+  date: '2026-12-16',
   card: {
     topic: 'events',
     title: 'How to Organise a Professional Cricket League in India',
