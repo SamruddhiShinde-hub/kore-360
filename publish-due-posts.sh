@@ -26,7 +26,7 @@ if git log -1 --format=%s "$base" | grep -q '^publish: ' && [ "$age" -lt 480 ]; 
   echo "A publish deployment is already on its way."
 else
   commit=$(git commit-tree "$base^{tree}" -p "$base" -m "publish: ${status#Due but not live: }")
-  git push -q origin "$commit:refs/heads/main"
+  git push -q origin "${commit}:refs/heads/main"
   echo "Pushed $commit"
 fi
 
