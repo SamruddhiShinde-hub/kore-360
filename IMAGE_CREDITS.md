@@ -29,6 +29,22 @@ media logos softened out where noted. Stock imagery, not KORE 360 events or staf
 | careers-in-cricket-industry.webp | https://www.pexels.com/photo/37680842/ | Fakhrul Hassan | Crop; camera/lens brand marks blurred |
 | career-opportunities-after-sports-management.webp | https://www.pexels.com/photo/39006532/ | Arto Suraj | Crop; soft-drink logo blurred |
 
+Scheduled posts (24–31 December 2026) — Pexels (Pexels License). Cropped to 1600×900.
+
+| File | Pexels photo | Photographer | Edits |
+|---|---|---|---|
+| sports-management-internship-interview.webp | https://www.pexels.com/photo/7580651/ | RDNE Stock project | Crop |
+| sports-management-salary-india.webp | https://www.pexels.com/photo/7581131/ | RDNE Stock project | Crop |
+| sports-event-manager-responsibilities.webp | https://www.pexels.com/photo/37668809/ | SHOX ART | Crop |
+| sports-management-resume-for-freshers.webp | https://www.pexels.com/photo/40062245/ | Jatin Chaudhary | Crop |
+| how-to-organise-cricket-league-india.webp | https://www.pexels.com/photo/39432879/ | Harsh Khandelwal | Crop |
+| how-cricket-player-auctions-work.webp | https://www.pexels.com/photo/17056962/ | Matheus Bertelli | Crop |
+| how-to-get-cricket-tournament-sponsors.webp | https://www.pexels.com/photo/17628715/ | B M Rauf | Crop |
+| cricket-tournament-cost-india.webp | https://www.pexels.com/photo/16098005/ | Jakub Zerdzicki | Crop |
+| sports-event-management-company-india.webp | https://www.pexels.com/photo/5269770/ | Rahul Agrawal | Crop |
+| corporate-sports-day-planning-checklist.webp | https://www.pexels.com/photo/20417700/ | Renjith Ponnappan | Crop |
+| sports-brand-activations-india.webp | https://www.pexels.com/photo/28819497/ | Naveed Basapur | Crop; shirt crests and lanyard blurred |
+
 ## Page backgrounds
 
 | File | Source |

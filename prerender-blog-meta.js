@@ -10,37 +10,19 @@
 // serves the static file before the SPA rewrite in vercel.json applies; the
 // page then boots exactly as before, and PageMeta takes over the tags.
 //
-// blogData.js is parsed as text (like generate-sitemap.js) because it also
-// imports image assets a plain Node process can't resolve.
+// Only posts that are live right now are written (blog-build.js).
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ARTICLES } from './src/pages/blog/articles.js';
-import { SITE_URL, articleJsonLd, coverUrl, publishedDate } from './src/pages/blog/articleSeo.js';
+import { buildBlog } from './blog-build.js';
+import { SITE_URL, articleJsonLd, coverUrl, modifiedDate, publishedDate } from './src/pages/blog/articleSeo.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Optional argument: a different build output folder (for local test builds).
 const DIST = path.resolve(__dirname, process.argv[2] || 'dist');
 
 const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-function readPosts() {
-  const src = fs.readFileSync(path.join(__dirname, 'src/blogData.js'), 'utf8');
-  const body = src.match(/BLOG_POSTS\s*=\s*\[([\s\S]*)\];/)?.[1];
-  if (!body) throw new Error('prerender-blog-meta: could not find BLOG_POSTS in src/blogData.js');
-  const field = (entry, key) => {
-    const m = entry.match(new RegExp(`\\b${key}:\\s*(?:'((?:[^'\\\\]|\\\\.)*)'|"((?:[^"\\\\]|\\\\.)*)")`));
-    return m ? (m[1] ?? m[2]).replace(/\\(.)/g, '$1') : undefined;
-  };
-  return (body.match(/\{[^{}]*\}/g) || []).map((e) => ({
-    slug: field(e, 'slug'),
-    date: field(e, 'date'),
-    published: field(e, 'published'),
-    cover: field(e, 'cover'),
-    coverAlt: field(e, 'coverAlt'),
-  }));
-}
 
 function setTag(html, pattern, replacement, label, slug) {
   if (!pattern.test(html)) throw new Error(`prerender-blog-meta: ${label} not found in dist/index.html (${slug})`);
@@ -49,9 +31,10 @@ function setTag(html, pattern, replacement, label, slug) {
 
 const shell = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 let count = 0;
+const { cards, articles } = await buildBlog();
 
-for (const post of readPosts()) {
-  const article = ARTICLES[post.slug];
+for (const post of cards) {
+  const article = articles[post.slug];
   if (!article || !post.date) continue; // hand-written posts have their own pages
 
   const url = `${SITE_URL}/blogs/${post.slug}`;
@@ -86,7 +69,7 @@ for (const post of readPosts()) {
   const ld = articleJsonLd(post.slug, post, article)
     .map((item) => `    <script type="application/ld+json" data-prerendered>${JSON.stringify(item).replace(/</g, '\\u003c')}</script>`)
     .join('\n');
-  const extra = `    <meta property="article:published_time" content="${esc(publishedDate(post))}" data-prerendered />\n${ld}\n`;
+  const extra = `    <meta property="article:published_time" content="${esc(publishedDate(post))}" data-prerendered />\n    <meta property="article:modified_time" content="${esc(modifiedDate(post))}" data-prerendered />\n${ld}\n`;
   html = setTag(html, /<\/head>/, `${extra}  </head>`, '</head>', post.slug);
 
   const dir = path.join(DIST, 'blogs', post.slug);

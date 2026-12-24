@@ -2,14 +2,19 @@
 //  Data-driven blog articles (rendered by Article.jsx at
 //  /blogs/:slug). Each also needs a card entry in src/blogData.js.
 //
+//  New articles go in posts/<slug>.js instead (same `article` fields plus
+//  a publish time); this file holds the earlier ones.
+//
 //  `body` is a tiny markdown subset parsed in Article.jsx:
 //  "## " h2, "### " h3, "- " bullets, "1. " numbered items,
-//  blank line between blocks, **bold** inline, [text](/path)
-//  internal links, "| a | b |" tables (header row, then |---|).
+//  blank line between blocks, **bold** inline, [text](/path) internal
+//  and [text](https://…) external links, "| a | b |" tables (header row,
+//  then |---|), and the :::fenced blocks in ArticleBlocks.jsx.
+//  Links to scheduled posts, and "{if slug} …" paragraphs, switch on when
+//  that post is live (blog-build.js).
 //  No FAQ schema on purpose (ordinary commercial blog — see
 //  editorial notes).
-//  `kind` picks the closing call to action: 'events' | 'careers';
-//  an optional `cta` ({ heading, text, primary, secondary }) overrides it.
+//  The closing call to action and related articles are in articleEnds.js.
 // ============================================================
 
 export const ARTICLES = {
@@ -19,19 +24,20 @@ export const ARTICLES = {
     description: 'Planning a corporate event in India? Explore event formats, budgets, vendors, timelines and how to choose a corporate event management partner.',
     keywords: 'corporate event management in India, corporate event management company, corporate event planning, corporate events India',
     kind: 'events',
-    related: ['corporate-sports-events-india', 'event-planning-checklist'],
     body: `## What does corporate event management involve?
 
 A successful corporate event can look effortless to attendees. Behind the scenes, it involves a series of decisions about people, venue, budget, production, timing and risk. Corporate event management is the process of turning a business objective into an organised, well-executed experience.
 
 Companies organise events for different reasons: celebrating employees, engaging customers, launching products, developing leadership teams or bringing offices together. Each objective demands a different format. An employee sports day should not be planned like a formal conference, and a product launch should not be managed like an annual off-site.
 
+If you are still looking for a format, start with these [corporate event ideas for employees](/blogs/corporate-event-ideas-employees-india).
+
 ## Common types of corporate events
 
 - **Annual days and celebrations:** Awards, performances, entertainment and employee recognition.
 - **Conferences and town halls:** Speaker schedules, stage production, registration and audience experience.
 - **Product launches and brand activations:** Demonstrations, media moments and brand-led experiences.
-- **Corporate sports days and tournaments:** Fixtures, referees, equipment, participation and venue operations.
+- **Corporate sports days and tournaments:** Fixtures, referees, equipment, participation and venue operations. Our [corporate sports events guide](/blogs/corporate-sports-events-india) covers these separately.
 - **Team-building events and off-sites:** Collaborative activities built around particular organisational goals.
 - **Exhibitions and networking programmes:** Visitor journeys, exhibitor requirements and on-site coordination.
 
@@ -45,7 +51,7 @@ State the objective, expected attendance, location, preferred dates, audience pr
 
 ### 2. Separate the budget into workstreams
 
-Typical workstreams include venue, food and beverages, technical production, branding, entertainment, registration, transport, staffing, permissions and contingency. Ask whether quotations include taxes, setup, overtime, loading and unloading, and cancellation charges.
+Typical workstreams include venue, food and beverages, technical production, branding, entertainment, registration, transport, staffing, permissions and contingency. Ask whether quotations include taxes, setup, overtime, loading and unloading, and cancellation charges. Our breakdown of [where event budgets actually go](/blogs/event-budget-planning-where-the-money-goes) covers the lines that usually leak.
 
 ### 3. Select a venue based on operations
 
@@ -59,6 +65,8 @@ The programme agenda is not the operational schedule. The operational version mu
 
 Every major task needs a named owner, deadline and approval point. A single escalation contact matters when last-minute changes arise.
 
+You can copy the phases in our [event planning checklist](/blogs/event-planning-checklist) as a starting point.
+
 ### 6. Review the outcome
 
 Measure what connects to the original brief: attendance, participation, feedback, lead quality, employee engagement or production delivery. Photos and an attendance count alone are not always evidence of success.
@@ -69,6 +77,8 @@ An external partner is especially valuable when your event involves several vend
 
 Before selecting a partner, ask for a scope-by-scope proposal. Clarify what is included, what is excluded, who carries responsibility for statutory approvals and how changes will be priced.
 
+{if sports-event-management-company-india} If the event is built around sport, use the vendor scorecard in our guide to [choosing a sports event management company](/blogs/sports-event-management-company-india).
+
 ## Common mistakes that increase event cost
 
 Late venue selection, unclear guest numbers, multiple versions of the running order and additional branding requested after production can create avoidable costs. Another frequent issue is comparing two quotations without checking whether they cover the same quantity and service standard.
@@ -77,7 +87,7 @@ Late venue selection, unclear guest numbers, multiple versions of the running or
 
 KORE 360 works across the sports and events ecosystem. When discussing an event, the starting point should be the brief: audience, location, format, operational requirements and the result the organiser wants to achieve. A clear scope allows the right execution model and commercials to be developed.
 
-**Planning a corporate event?** Share your location, tentative dates, participant count and event brief with KORE 360 through our website.
+**Planning a corporate event?** See [how KORE 360 supports corporate events](/events#services), then [share your location, dates and participant count](/contact) with our team.
 
 ## Frequently asked questions
 
@@ -100,7 +110,6 @@ Yes, if it has access to appropriate technical teams, sports officials, vendors 
     description: 'Learn how to plan corporate sports events in India, from cricket tournaments to sports days, with inclusive formats, operations tips and budgets.',
     keywords: 'corporate sports events India, corporate sports day, corporate cricket tournament, employee engagement sports activities',
     kind: 'events',
-    related: ['corporate-event-management-india', 'how-to-organise-sports-tournament', 'corporate-event-ideas-employees-india'],
     body: `## Why corporate sports events deserve a place in the calendar
 
 A corporate sports event gives colleagues an opportunity to interact outside everyday reporting structures. People from different departments can compete, collaborate and support one another in a setting that feels different from a meeting room.
@@ -111,7 +120,7 @@ But a successful event is not simply about organising cricket matches. It should
 
 ### Corporate cricket tournament
 
-A cricket tournament works well when there are enough interested players and sufficient time for fixtures. Tennis-ball formats can reduce some infrastructure requirements, while leather-ball cricket needs a suitable ground and appropriate safety arrangements. Agree on eligibility, team size, rules, substitutes and match duration before registration opens.
+A cricket tournament works well when there are enough interested players and sufficient time for fixtures. Tennis-ball formats can reduce some infrastructure requirements, while leather-ball cricket needs a suitable ground and appropriate safety arrangements. Agree on eligibility, team size, rules, substitutes and match duration before registration opens. Our [tournament planning guide](/blogs/how-to-organise-sports-tournament) explains how to calculate the fixtures.
 
 ### Multi-sport corporate sports day
 
@@ -140,21 +149,25 @@ One of the most avoidable mistakes is designing a full-day event solely around c
 
 For larger corporate sports days, use staggered reporting times and clear communication about when each team must arrive. Registration, match operations and hospitality should not depend on the same small group of employees.
 
+{if corporate-sports-day-planning-checklist} For a week-by-week plan with task owners, use our [corporate sports day checklist for HR teams](/blogs/corporate-sports-day-planning-checklist).
+
 ## What should be in a corporate sports event budget?
 
-Consider venue hire, sports equipment, officials, coordinators, scoring, medical cover, water, refreshments, branding, trophies, jerseys if required, cleaning and contingencies. Multi-day events may also need storage, security and repeat transport.
+Consider venue hire, sports equipment, officials, coordinators, scoring, medical cover, water, refreshments, branding, trophies, jerseys if required, cleaning and contingencies. Multi-day events may also need storage, security and repeat transport. It helps to know [where event budgets usually leak](/blogs/event-budget-planning-where-the-money-goes) before you fix a number.
 
 Check whether costs are per match, per day, per ground or per participant. This single clarification can prevent incorrect comparisons.
 
+{if cricket-tournament-cost-india} For a line-by-line example, see the corporate scenario in our [cricket tournament cost guide](/blogs/cricket-tournament-cost-india).
+
 ## Measure engagement, not just attendance
 
-Track registration-to-participation rates, representation across departments, repeat participation, participant feedback and operational issues. For team-building objectives, a short feedback form can reveal whether people met or interacted with colleagues outside their usual circle.
+Track registration-to-participation rates, representation across departments, repeat participation, participant feedback and operational issues. For team-building objectives, a short feedback form can reveal whether people met or interacted with colleagues outside their usual circle. If the feedback asks for something other than sport next time, these [employee event ideas](/blogs/corporate-event-ideas-employees-india) are a good place to look.
 
 ## Corporate sports event planning with KORE 360
 
 A well-run tournament needs the discipline of event management and the specifics of sports operations. KORE 360 can be approached with a brief covering city, team numbers, sports, preferred format, dates and desired participant experience, so that the appropriate event scope can be evaluated.
 
-**Want to plan a sports day or corporate tournament?** Send your brief to KORE 360.
+**Want to plan a sports day or corporate tournament?** Look at our [corporate event services](/events#services) and [send us your brief](/contact).
 
 ## Frequently asked questions
 
@@ -177,7 +190,6 @@ That depends on playing area, match duration, number of grounds, breaks, dayligh
     description: 'Organising a cricket, football or multi-sport tournament? Follow this guide to venues, formats, scheduling, officials, staffing and event-day operations.',
     keywords: 'how to organise a sports tournament, sports event management, cricket tournament planning, tournament operations checklist',
     kind: 'events',
-    related: ['corporate-sports-events-india', 'event-planning-checklist', 'careers-in-cricket-beyond-playing'],
     body: `## A sports tournament is an operations project
 
 A tournament may be remembered for the final, but its success depends on decisions made weeks earlier. The right match format, usable playing time, team communication and clear responsibilities determine whether the schedule can actually work.
@@ -202,6 +214,8 @@ Before advertising a schedule, calculate:
 
 If your schedule has no buffer, it is not ready.
 
+{if how-to-organise-cricket-league-india} For a longer competition, our guide to [organising a cricket league in India](/blogs/how-to-organise-cricket-league-india) includes a complete eight-team fixture list and a 90-day plan.
+
 ## Step 3: Inspect the venue
 
 Check dimensions, surface condition, player areas, spectator circulation, entry and exit, washrooms, drinking water, electricity, storage, parking and ambulance access. Clarify venue restrictions, permitted branding and how long teams can occupy the ground.
@@ -214,13 +228,19 @@ Eligibility disputes can damage an event more than a technical delay. Publish th
 
 Tournament operations may need a tournament director, venue manager, match officials, scorers, registration desk, volunteers, medical support, production team, security, housekeeping and a point of contact for every participating team. One person should own the master schedule.
 
+{if sports-event-manager-responsibilities} If you are deciding who that person should be, see [what a sports event manager is responsible for](/blogs/sports-event-manager-responsibilities).
+
 ## Step 6: Prepare an event-day control system
 
 Use a central fixture sheet, contact directory, escalation flow, incident log and change-control process. Team managers should receive the same approved communication, not separate informal versions of fixture updates.
 
+To see how these systems hold up on the ground, read [what actually happens on match day](/blogs/what-happens-on-match-day).
+
 ## Step 7: Think through sponsors and spectators
 
 If you plan to sell sponsorship, map which assets you genuinely control: playing-area signage, backdrop, digital content, awards, sampling spaces or announcements. Do not sell rights that a venue, federation or broadcaster may control. Spectator seating and crowd management also need independent planning.
+
+{if how-to-get-cricket-tournament-sponsors} Our guide to [finding cricket tournament sponsors](/blogs/how-to-get-cricket-tournament-sponsors) has a sample package table and outreach email.
 
 ## Step 8: Plan for what can go wrong
 
@@ -230,11 +250,15 @@ Bad weather, no-shows, injury, equipment failures, scoring disputes and delayed 
 
 The work is not over at prize distribution. Collect venue handover confirmations, final vendor invoices, incident notes, participation metrics, media assets and sponsor delivery evidence. These records make the next edition more efficient.
 
+Compare the final invoices with your original plan too. Our article on [event budget planning](/blogs/event-budget-planning-where-the-money-goes) explains why the two rarely match.
+
+{if cricket-tournament-cost-india} For sample figures, see [what a cricket tournament costs in India](/blogs/cricket-tournament-cost-india).
+
 ## Work with an event management partner
 
 An event partner is most useful when responsibility has to be coordinated across fixtures, venues, staffing, vendors and event-day decisions. KORE 360 works at the intersection of sports and events and can discuss the required operating model based on a specific brief.
 
-**Planning a tournament or sporting IP?** Share your format, location, dates and expected scale with KORE 360.
+**Planning a tournament or sporting IP?** Explore our [sports and league management work](/events#league-management) or [share your format, location and dates](/contact) with KORE 360.
 
 ## Frequently asked questions
 
@@ -257,7 +281,6 @@ Yes, but the schedule should account for transport, separate venue teams, result
     description: 'Looking for event management in Pune or Mumbai? Learn how to compare agencies, check vendor scopes and plan corporate and sports events effectively.',
     keywords: 'event management in Pune and Mumbai, event management company Pune, event management company Mumbai, corporate event organisers',
     kind: 'events',
-    related: ['corporate-event-management-india', 'how-to-organise-sports-tournament', 'event-planning-checklist'],
     body: `## Choosing an event partner is about execution, not just ideas
 
 Pune and Mumbai offer many event formats, from corporate celebrations and sports days to business conferences, campus festivals and brand activations. Choosing an event management company means finding a team that understands your event's scope, audience and operational demands.
@@ -270,11 +293,15 @@ Before approaching an agency, define your city and preferred location, event dat
 
 Even a one-page brief will produce more comparable responses than a message that only asks for a quotation.
 
+Our [event planning checklist](/blogs/event-planning-checklist) lists what to settle before you send it.
+
 ## Questions to ask an event management company
 
 ### What event types do you handle?
 
 A company experienced with stage production may need additional sport-specific partners for competitive tournaments. A sports-focused team may need technical production support for a large conference. Ask who will actually deliver each workstream.
+
+{if sports-event-management-company-india} For tournaments and leagues, our guide to [hiring a sports event management company](/blogs/sports-event-management-company-india) has 15 more specific questions.
 
 ### Who is the on-ground lead?
 
@@ -282,7 +309,7 @@ Request a clear reporting structure. The person pitching the idea may not be the
 
 ### What is included in the price?
 
-Clarify venue, fabrication, manpower, hospitality, taxes, transport, overtime, permissions and agency fees. Separate confirmed costs from provisional estimates.
+Clarify venue, fabrication, manpower, hospitality, taxes, transport, overtime, permissions and agency fees. Separate confirmed costs from provisional estimates. If the quotes confuse you, read [where the money goes in an event budget](/blogs/event-budget-planning-where-the-money-goes) first.
 
 ### How are changes handled?
 
@@ -302,6 +329,8 @@ If an event requires local permissions, ask who will determine the applicable ap
 
 Create a common comparison sheet with five columns: deliverable, quantity, specification, price and exclusion. This reveals why the cheapest headline quote may not represent the lowest final cost. Ask vendors to mark optional items separately.
 
+For the wider planning process, see our [guide to corporate event management in India](/blogs/corporate-event-management-india).
+
 ## A useful warning about local SEO
 
 A page about Pune or Mumbai should contain real local expertise and service relevance. Avoid creating dozens of near-identical pages that only replace the city name. For each city you genuinely serve, add appropriate examples, venue considerations, original photographs and contact details.
@@ -310,7 +339,7 @@ A page about Pune or Mumbai should contain real local expertise and service rele
 
 KORE 360's positioning brings together sports, events and related services under one brand. If you're exploring an event in Pune or Mumbai, the most useful first step is to share a defined brief for a scope assessment.
 
-**Corporate programme, brand activation or sports event?** Start a conversation with KORE 360.
+**Corporate programme, brand activation or sports event?** See [our event services](/events#services) and [past work](/work), or [start a conversation with KORE 360](/contact).
 
 ## Frequently asked questions
 
@@ -333,7 +362,6 @@ Not all events need the same approvals. Requirements depend on venue, audience s
     description: 'Explore 15 practical corporate event ideas for employees in India, including sports days, wellness activities, award nights, team games and off-sites.',
     keywords: 'corporate event ideas for employees, team building event ideas, employee engagement activities, corporate annual day ideas',
     kind: 'events',
-    related: ['corporate-event-management-india', 'corporate-sports-events-india', 'event-planning-checklist'],
     body: `## The best corporate event idea starts with your people
 
 The most expensive event is not necessarily the most successful one. Teams remember experiences that felt relevant, well-organised and easy to participate in. Before selecting a format, consider employee interests, age range, accessibility needs, physical requirements, department mix and desired outcomes.
@@ -344,11 +372,13 @@ Here are 15 formats to consider when planning your next company event.
 
 ### 1. Corporate cricket league
 
-Set up department or mixed-office teams for a short league. Best for workforces with strong player interest and access to suitable grounds.
+Set up department or mixed-office teams for a short league. Best for workforces with strong player interest and access to suitable grounds. Our guide to [corporate sports events](/blogs/corporate-sports-events-india) compares the common formats.
 
 ### 2. Multi-sport festival
 
 Offer badminton, football, table tennis, relays and casual challenges in parallel. This allows employees to choose how they participate.
+
+{if corporate-sports-day-planning-checklist} If this is the one you choose, follow our [eight-week corporate sports day checklist](/blogs/corporate-sports-day-planning-checklist).
 
 ### 3. Fitness and wellness day
 
@@ -406,6 +436,8 @@ Partner with an appropriate community organisation on a defined activity. Confir
 
 Let teams interact with products, customer stories and company milestones through booths, demonstrations or guided challenges.
 
+{if sports-brand-activations-india} Some of the formats in our guide to [sports brand activations](/blogs/sports-brand-activations-india) also work well for employees.
+
 ## How to choose between these ideas
 
 Use three filters. **Purpose:** do you want connection, recognition, learning or wellness? **Participation:** will most employees have an accessible way to contribute? **Operations:** can your venue, budget and calendar support the idea without compromising safety or quality?
@@ -414,9 +446,9 @@ A mixed-format day is often more inclusive than one competitive activity, but it
 
 ## Turn an idea into a real event
 
-Document the selected concept, guest count, date, venue requirements, approximate cost ceiling and success criteria. Only then move into vendor selection and production. A clear sequence protects creativity from avoidable operational problems.
+Document the selected concept, guest count, date, venue requirements, approximate cost ceiling and success criteria. Only then move into vendor selection and production. Our [guide to corporate event management](/blogs/corporate-event-management-india) explains that stage, and the [event planning checklist](/blogs/event-planning-checklist) keeps it on track. A clear sequence protects creativity from avoidable operational problems.
 
-**Need help translating an idea into an event brief?** Contact KORE 360 with your location, audience and preferred format.
+**Need help translating an idea into an event brief?** Browse our [corporate event services](/events#services) or [contact KORE 360](/contact) with your location, audience and preferred format.
 
 ## Frequently asked questions
 
@@ -439,7 +471,6 @@ Start with the desired outcome and participation profile, then check space, staf
     description: 'Use this practical event planning checklist for corporate events, tournaments and live experiences. Cover budget, vendors, venue, staffing, safety and show day.',
     keywords: 'event planning checklist, event management checklist, event operations checklist, how to plan an event',
     kind: 'events',
-    related: ['corporate-event-management-india', 'how-to-organise-sports-tournament', 'event-management-pune-mumbai-guide'],
     body: `## Why every event needs one master checklist
 
 Events typically involve many people working on different deliverables at the same time. A good checklist turns a collection of messages, quotations and assumptions into one controlled operating plan.
@@ -456,6 +487,8 @@ The checklist below works as a starting point for business events, sports events
 
 **Output:** An approved event brief, not merely a WhatsApp conversation.
 
+Our [guide to corporate event management](/blogs/corporate-event-management-india) shows what a useful brief contains.
+
 ## Phase 2: Build the budget and procurement plan
 
 - Divide the budget by venue, technical production, branding, hospitality, staffing, transport and contingency.
@@ -465,6 +498,10 @@ The checklist below works as a starting point for business events, sports events
 - Assign a person to approve each major expense.
 
 **Output:** One budget sheet that shows assumptions, confirmed costs and pending decisions.
+
+For help with the numbers, read [how event budgets leak and how to stop it](/blogs/event-budget-planning-where-the-money-goes).
+
+{if cricket-tournament-cost-india} Planning a tournament? These three [sample cricket tournament budgets](/blogs/cricket-tournament-cost-india) can be adapted.
 
 ## Phase 3: Lock venue and compliance requirements
 
@@ -486,11 +523,17 @@ The checklist below works as a starting point for business events, sports events
 
 **Output:** An event staffing and supplier contact sheet.
 
+If you are still choosing a partner, our [Pune and Mumbai agency guide](/blogs/event-management-pune-mumbai-guide) explains how to compare proposals.
+
 ## Phase 5: Create the run of show
 
 A run of show should include what happens, when it happens, who calls the cue and who owns execution. Include setup, sound checks, staff briefings, registration, performance cues, refreshments, transitions, closing and dismantling.
 
 Keep a separate attendee-facing agenda. The two documents serve different purposes.
+
+For sport, the run of show sits on top of the fixture list. Our [tournament planning guide](/blogs/how-to-organise-sports-tournament) covers that part.
+
+{if corporate-sports-day-planning-checklist} HR teams can use the ready-made [corporate sports day timeline](/blogs/corporate-sports-day-planning-checklist).
 
 ## Phase 6: Event-day checklist
 
@@ -516,7 +559,7 @@ Every critical task needs an owner, a deadline and a status. “Someone is handl
 
 KORE 360's integrated focus across sports and events makes structured briefs and scope clarity central to meaningful event discussions.
 
-**Have an event brief ready?** Reach out to KORE 360 to discuss the operational requirements.
+**Have an event brief ready?** See [what our event team handles](/events#services) and [send us the brief](/contact) to discuss the operational requirements.
 
 ## Frequently asked questions
 
@@ -539,7 +582,6 @@ Use a common framework, but customise technical, safety, guest and sport-specifi
     description: 'Want a sports management job in India? Explore roles, skills, internships, networking, applications and a realistic route into the sports industry.',
     keywords: 'how to get a job in sports management in India, sports management jobs India, sports industry careers, sports internships India',
     kind: 'careers',
-    related: ['sports-management-career-india', 'sports-management-colleges-india', 'careers-in-cricket-beyond-playing', 'sports-management-courses-vs-experience'],
     body: `## You do not have to be a professional athlete to work in sports
 
 If you enjoy sport but do not play professionally, there are still many ways to build a career in the industry. Teams, leagues, athletes, venues, agencies and brands need people who can manage operations, partnerships, logistics, communications, content and events.
@@ -560,6 +602,10 @@ The challenge for beginners is understanding which function suits them and how t
 
 Read actual job descriptions for the functions that interest you. The required skills matter more than the glamour of the league name.
 
+Our [sports management career guide](/blogs/sports-management-career-india) explains each function in more detail.
+
+{if sports-management-salary-india} If pay is part of your decision, see what is known about [sports management salaries in India](/blogs/sports-management-salary-india).
+
 ## Build proof of work before waiting for an opportunity
 
 An operations aspirant can create a sample match-day checklist, event budget or tournament schedule. A marketing candidate can prepare a fan-engagement campaign. An aspiring sponsorship executive can create a sample partner research sheet and activation plan.
@@ -568,7 +614,7 @@ These examples do not replace real experience, but they make your interest more 
 
 ## Where to find sports internships and jobs
 
-Check official careers pages of sports brands, clubs, leagues and event businesses, professional networking platforms, university career services and verified opportunities shared by industry professionals. Search for functional titles such as “event coordinator,” “partnerships executive” and “operations intern,” not only “sports manager.”
+Check official careers pages of sports brands, clubs, leagues and event businesses, professional networking platforms, university career services and verified opportunities shared by industry professionals. Search for functional titles such as “event coordinator,” “partnerships executive” and “operations intern,” not only “sports manager.” Our guide to [sports management internships](/blogs/sports-management-internships-india) covers the routes that are rarely advertised, our list of [cricket jobs beyond playing](/blogs/careers-in-cricket-beyond-playing) gives you more titles to search for, and [KORE 360 Talent](/talent) shares internship and job openings.
 
 Verify the employer, work terms, location and application destination before sharing personal information. Be careful with anyone promising guaranteed sports-industry placement in exchange for a fee.
 
@@ -576,13 +622,17 @@ Verify the employer, work terms, location and application destination before sha
 
 Your resume should show coordination, communication, problem-solving and measurable work, not merely your passion for cricket or football. If you have organised a college festival, handled logistics, run social campaigns or managed volunteers, explain what you owned and delivered.
 
+{if sports-management-resume-for-freshers} Our [fresher resume guide](/blogs/sports-management-resume-for-freshers) has a full example and improved bullet points.
+
 In your outreach message, say which department you are applying for and why your experience is relevant. A concise, targeted application is usually more convincing than one identical message sent to every contact.
+
+{if sports-management-internship-interview} Once you get a reply, use these [15 internship interview questions](/blogs/sports-management-internship-interview) to prepare.
 
 ## Do you need a sports management degree?
 
 A relevant degree can provide academic grounding, peers and industry exposure. It is not the only possible route into every role. Depending on the job, organisations may value experience in marketing, finance, hospitality, production, design, data or general operations.
 
-Choose education based on the exact roles you want, the curriculum, cost and verifiable outcomes—not simply because a programme uses the word “sports.”
+Choose education based on the exact roles you want, the curriculum, cost and verifiable outcomes—not simply because a programme uses the word “sports.” Our guide to [choosing a sports management college](/blogs/sports-management-colleges-india) lists the questions to ask.
 
 ## Build a 30-day entry plan
 
@@ -590,7 +640,7 @@ In week one, shortlist two departments and study job descriptions. In week two, 
 
 ## Explore your route with KORE 360
 
-KORE 360 offers career-focused resources for people exploring sports management, including the Behind the Field e-book and individual clarity consultations.
+KORE 360 offers career-focused resources for people exploring sports management, including the [Behind the Field e-book](/education/ebook) and individual [clarity consultations](/education/clarity-call).
 
 ## Frequently asked questions
 
@@ -613,12 +663,13 @@ Often, transferable experience in sales, operations, marketing, finance or media
     description: 'Compare sports management colleges in India using course structure, internships, costs and career outcomes. See what to check before applying in 2026.',
     keywords: 'sports management colleges in India, sports management courses India, MBA sports management India, sports management degree',
     kind: 'careers',
-    related: ['how-to-get-job-sports-management-india', 'sports-management-courses-vs-experience', 'career-opportunities-after-sports-management'],
     body: `## Choosing a sports management college is a career decision
 
 A sports management qualification can introduce students to the business of sport, including marketing, sponsorship, event operations, finance, analytics and administration. However, programmes differ substantially in curriculum, eligibility, industry exposure and cost.
 
 Rather than treating any list of colleges as a universal ranking, build a shortlist around your background and the jobs you want after graduating.
+
+It helps to read about the [career opportunities after a sports management degree](/blogs/career-opportunities-after-sports-management) first, so that you know what you are choosing a course for.
 
 ## Institutions worth researching
 
@@ -644,6 +695,8 @@ Ask for recent, verifiable placement information specific to the programme, not 
 
 Consider tuition, accommodation, travel, equipment and living expenses. Compare the total cost with realistic early-career opportunities.
 
+{if sports-management-salary-india} Our article on [sports management salaries in India](/blogs/sports-management-salary-india) explains what the available pay data can and cannot tell you.
+
 ### 5. Who teaches the practical subjects?
 
 Faculty experience can matter particularly for contemporary event, league, media and partnership workflows. Look at industry projects and the content of guest sessions.
@@ -660,15 +713,19 @@ Transferable business skills in communications, data, commercial operations and 
 
 A full-time degree may suit someone seeking broader structured study. A focused diploma may work for an applicant with an existing qualification. Short courses can help professionals understand a narrower topic. None should be judged solely by the certificate title.
 
+For a closer look at how study and practical work support each other, read [sports management courses and real-world experience](/blogs/sports-management-courses-vs-experience).
+
 ## Don't overlook experience outside the classroom
 
-Volunteer at credible tournaments, build a portfolio, support college events and speak to people performing the roles you want. Document what you did, what was difficult and what you learned. Real examples make internship interviews more concrete.
+Volunteer at credible tournaments, build a portfolio, support college events and speak to people performing the roles you want. Document what you did, what was difficult and what you learned. Real examples make internship interviews more concrete. Our [internship guide](/blogs/sports-management-internships-india) explains where to find that first opportunity.
+
+{if sports-management-resume-for-freshers} You can then turn it into strong entries with our [resume guide for freshers](/blogs/sports-management-resume-for-freshers).
 
 ## Build a shortlist with a scorecard
 
 Compare each option on curriculum fit, industry exposure, total cost, verified outcomes, faculty relevance and location. Weight the criteria according to your priorities. The best course for a sponsorship aspirant may not be the best for someone interested in team logistics.
 
-KORE 360 works with people exploring the practical routes into sports careers. If you need help understanding your career direction before choosing a course, explore the Behind the Field e-book or a 1:1 clarity call.
+KORE 360 works with people exploring the practical routes into sports careers. If you need help understanding your career direction before choosing a course, explore the [Behind the Field e-book](/education/ebook) or a [1:1 clarity call](/education/clarity-call).
 
 ## Frequently asked questions
 
@@ -691,7 +748,6 @@ Do not assume so. Ask for written, programme-specific placement information and 
     description: "Love cricket but aren't a professional player? Explore 12 careers behind the game, including team operations, logistics, sponsorship, content and match management.",
     keywords: 'careers in cricket beyond playing, jobs in cricket industry, cricket team management jobs, cricket operations jobs India',
     kind: 'careers',
-    related: ['how-to-get-job-in-cricket-leagues', 'how-to-get-job-sports-management-india', 'how-to-organise-sports-tournament', 'sports-management-courses-vs-experience'],
     body: `## Cricket careers extend well beyond the playing eleven
 
 When people imagine working in cricket, they often think of becoming a player, coach or commentator. Professional cricket also depends on a large network of people who prepare events, support teams, coordinate travel, manage commercial partnerships and deliver media content.
@@ -712,13 +768,19 @@ Works on travel, accommodation, ground transfers, rooming information and changi
 
 Supports venue readiness, accreditation, functional coordination and the match-day operating schedule.
 
+Read [what actually happens on match day](/blogs/what-happens-on-match-day) for a ground-level view of the role.
+
 ### 4. Tournament coordinator
 
 Works on competition administration, fixtures, team communications, results and event delivery.
 
+{if how-to-organise-cricket-league-india} Our guide to [organising a cricket league](/blogs/how-to-organise-cricket-league-india) shows what this person helps to build.
+
 ### 5. Sponsorship executive
 
 Finds commercial prospects, prepares proposals and supports delivery of contracted brand rights.
+
+{if how-to-get-cricket-tournament-sponsors} You can see what that work looks like in our guide to [cricket tournament sponsorship](/blogs/how-to-get-cricket-tournament-sponsors).
 
 ### 6. Brand activation manager
 
@@ -754,11 +816,17 @@ If you are organised and comfortable with changing schedules, team logistics or 
 
 Avoid choosing a role only because it gives you proximity to players. The daily work matters far more than the occasional photograph.
 
+Our guide to [careers in the cricket industry](/blogs/careers-in-cricket-industry) goes deeper into specialist roles such as auctions, scouting and analytics.
+
+{if how-cricket-player-auctions-work} If auctions interest you, here is [how a cricket player auction works](/blogs/how-cricket-player-auctions-work) behind the scenes.
+
 ## How to get your first cricket industry experience
 
 Start with local tournaments, academies, grassroots events and sports businesses that have defined responsibilities and legitimate organisers. Offer a specific skill rather than a vague promise to “do anything.” For example, you could assist with registration, manage a fixture sheet, make a highlight edit or coordinate a vendor list.
 
 Keep a record of outcomes, dates, supervisors and your contribution. This becomes evidence for future applications.
+
+For league roles in particular, follow the steps in [how to get a job in professional cricket leagues](/blogs/how-to-get-job-in-cricket-leagues).
 
 ## What beginners often misunderstand
 
@@ -766,7 +834,7 @@ Professional sports schedules can change quickly. Work may involve early starts,
 
 ## A route into sports with KORE 360
 
-KORE 360's career resources are designed to help aspiring professionals understand roles and potential next steps in the sports industry.
+[KORE 360's career resources](/education) are designed to help aspiring professionals understand roles and potential next steps in the sports industry.
 
 ## Frequently asked questions
 
@@ -776,7 +844,7 @@ Many non-playing functions value business, creative or operational skills. Each 
 
 ### How do I find cricket event internships?
 
-Watch official employer channels, event agencies and credible job platforms. Use specific titles such as operations intern or content production intern.
+Watch official employer channels, event agencies and credible job platforms. Use specific titles such as operations intern or content production intern. You can also check [internship openings through KORE 360 Talent](/talent).
 
 ### Is working in cricket a full-time career?
 
@@ -789,7 +857,6 @@ Both permanent and seasonal or freelance opportunities exist. Contract type depe
     description: 'Should you study sports management or start with internships? Compare courses, experience and transferable skills to choose a sensible career path.',
     keywords: 'sports management courses vs experience, is sports management degree worth it, sports management internships, sports management career path',
     kind: 'careers',
-    related: ['career-opportunities-after-sports-management', 'how-to-get-job-sports-management-india', 'sports-management-colleges-india', 'careers-in-cricket-beyond-playing'],
     body: `## A qualification and practical experience solve different problems
 
 One of the biggest questions for people entering the sports industry is whether they should pursue a sports management degree or start looking for real-world opportunities. The answer depends on where you are today, the kind of work you want and what you can invest.
@@ -802,9 +869,13 @@ Depending on the programme, students may study sports marketing, finance, event 
 
 Before paying tuition, verify the syllabus, teaching approach, relevant practical experience and programme-specific outcomes. “Industry exposure” is a broad phrase; ask what it means in practice.
 
+Our guide to [sports management colleges in India](/blogs/sports-management-colleges-india) has seven questions you can take to an admissions team.
+
 ## What hands-on experience teaches
 
 Working on a real event introduces deadlines, last-minute changes, reporting structures, vendor dependencies and team communication. A match-day problem rarely arrives as a perfectly written case study.
+
+These [five lessons from working on the ground](/blogs/5-things-i-wish-i-knew-before-sports-industry) give a sense of what that feels like.
 
 Experience also helps you identify preferences. You may discover that you enjoy managing logistics more than selling partnerships—or that editing content is a better fit than stadium operations.
 
@@ -812,7 +883,7 @@ Experience also helps you identify preferences. You may discover that you enjoy 
 
 ### If you are finishing Class 12
 
-Research undergraduate choices carefully. Compare business-related degrees as well as sports-specific programmes, and look for opportunities to organise events alongside study.
+Research undergraduate choices carefully. Compare business-related degrees as well as sports-specific programmes, and look for opportunities to organise events alongside study. Many students begin with a [sports management internship](/blogs/sports-management-internships-india) during a break.
 
 ### If you already have a degree
 
@@ -830,15 +901,17 @@ Do not commit to an expensive course before exploring actual job descriptions, s
 
 Possible portfolio pieces include a corporate cricket tournament budget, an event run-of-show, a sponsorship prospecting spreadsheet, an athlete content calendar or a venue operations checklist. Clearly label sample work as a self-initiated project rather than claiming to have delivered it for a real organisation.
 
+{if sports-management-resume-for-freshers} Our guide to [building a sports management resume with no experience](/blogs/sports-management-resume-for-freshers) shows how to present these projects.
+
 ## Questions to ask before your next step
 
 What job titles appeal to you? What abilities can you demonstrate today? What experience is missing? What is the financial cost of each training route? How will you evaluate progress in the next three to six months?
 
-Write down the answers. A career plan becomes much more useful when it focuses on evidence and next actions, not just motivation.
+Write down the answers. A career plan becomes much more useful when it focuses on evidence and next actions, not just motivation. If you already have a specialised degree, start with the [career paths it can lead to](/blogs/career-opportunities-after-sports-management).
 
 ## Find your direction with KORE 360
 
-The Behind the Field e-book is an accessible starting resource for understanding possible entry routes. If you need a more personalised conversation about your current background and goals, KORE 360 also offers individual clarity calls.
+The [Behind the Field e-book](/education/ebook) is an accessible starting resource for understanding possible entry routes. If you need a more personalised conversation about your current background and goals, KORE 360 also offers individual [clarity calls](/education/clarity-call).
 
 ## Frequently asked questions
 
@@ -855,8 +928,7 @@ Some roles accept general business or functional backgrounds. Requirements vary 
 Consider the learning value, supervision, hours, contract terms, expenses and your own financial circumstances. Do not accept unsafe or exploitative arrangements simply for exposure.`,
   },
   // ---- Sports careers cluster (December 2026). Article 01 is the pillar;
-  //      02–04 each link back to it and to one another. `cta` overrides the
-  //      default careers call to action for these four.
+  //      02–04 each link back to it and to one another.
 
   'sports-management-career-india': {
     seoTitle: 'Sports Management Career in India: 2027 Guide | KORE 360',
@@ -864,12 +936,6 @@ Consider the learning value, supervision, hours, contract terms, expenses and yo
     description: 'Explore sports management careers in India in 2027, including job roles, qualifications, essential skills and practical steps to enter the sports industry.',
     keywords: 'sports management career in India, sports management jobs in India, sports industry careers, scope of sports management in India, sports management after graduation, sports management career opportunities, how to start a career in sports management',
     kind: 'careers',
-    related: ['how-to-get-job-in-cricket-leagues', 'careers-in-cricket-industry', 'career-opportunities-after-sports-management'],
-    cta: {
-      heading: 'Your career in sports starts with the right direction.',
-      text: 'Understand the career pathways that align with your qualifications, interests and professional goals.',
-      primary: { label: 'Book a Clarity Call', to: '/education/clarity-call', type: 'clarity_call' },
-    },
     body: `When thousands of spectators enter a stadium to watch a cricket match, they see the players, the scoreboard and the competition. What they rarely see is the extensive network of professionals responsible for bringing that experience to life.
 
 Someone coordinates the teams. Someone manages the sponsors. Someone ensures the venue is ready. Someone oversees the production, hospitality, logistics and match-day operations.
@@ -936,6 +1002,8 @@ Their responsibilities can include venue coordination, vendor management, compet
 
 This pathway is particularly suitable for individuals who enjoy practical problem-solving and working in dynamic environments.
 
+{if sports-event-manager-responsibilities} For a closer look at the job, read [what a sports event manager actually does](/blogs/sports-event-manager-responsibilities).
+
 ### 3. Sports marketing
 
 Sports marketing professionals help organisations build their audience, communicate with fans and develop campaigns.
@@ -988,6 +1056,8 @@ Before investing in a [specialised programme](/blogs/sports-management-colleges-
 
 Certain specialist professions may require specific qualifications, licences or certifications.
 
+{if sports-management-salary-india} Pay also varies by function. Our guide to [sports management salaries in India](/blogs/sports-management-salary-india) compares the available figures and their limits.
+
 ## Five skills that sports management employers value
 
 ### Communication
@@ -1035,6 +1105,8 @@ Look for volunteering opportunities, [internships](/blogs/sports-management-inte
 Connect with relevant professionals and tailor your applications to specific organisations.
 
 Document your projects and responsibilities in a portfolio that demonstrates what you can contribute.
+
+{if sports-management-resume-for-freshers} Our [sports management resume guide](/blogs/sports-management-resume-for-freshers) can help you present them on one page.
 
 This roadmap does not guarantee employment within 90 days, but it gives you a structured starting point.
 
@@ -1091,12 +1163,6 @@ No. Sports management covers multiple sports, professional competitions, corpora
     description: 'Learn how to get a job in professional cricket leagues without being a cricketer. Explore employers, entry-level roles, essential skills and application strategies.',
     keywords: 'how to get a job in cricket, cricket league jobs, cricket jobs for freshers, jobs in cricket without playing, cricket management jobs, cricket industry internships, IPL career opportunities',
     kind: 'careers',
-    related: ['sports-management-career-india', 'careers-in-cricket-industry', 'career-opportunities-after-sports-management'],
-    cta: {
-      heading: 'Want to build a career behind the game?',
-      text: 'Explore the different opportunities within professional cricket and identify practical next steps based on your background.',
-      primary: { label: 'Book a Clarity Call', to: '/education/clarity-call', type: 'clarity_call' },
-    },
     body: `What if your career in cricket did not depend on how well you could bat, bowl or field?
 
 Every professional cricket league requires an extensive network of people working behind the scenes. While the players compete on the field, operational, commercial, technical and creative teams ensure the competition functions as a professional sporting property.
@@ -1134,6 +1200,8 @@ Match-day professionals help manage venue readiness, operational requirements, s
 These roles often require adaptability and the ability to work effectively under time pressure.
 
 Our account of [what actually happens on match day](/blogs/what-happens-on-match-day) shows how these responsibilities fit together.
+
+{if how-to-organise-cricket-league-india} To see the work from the organiser's side, read [how a cricket league is planned](/blogs/how-to-organise-cricket-league-india).
 
 ### Team and franchise operations
 
@@ -1311,13 +1379,6 @@ This article is provided for educational and informational purposes. References 
     description: 'Explore 12 careers in the cricket industry beyond playing, including league management, player auctions, sponsorships, analytics, broadcasting and event production.',
     keywords: 'careers in cricket industry, cricket industry jobs, non-playing cricket careers, cricket management careers, career options in cricket, cricket business careers, jobs in cricket apart from playing',
     kind: 'careers',
-    related: ['sports-management-career-india', 'how-to-get-job-in-cricket-leagues', 'career-opportunities-after-sports-management'],
-    cta: {
-      heading: 'Discover where you fit in the cricket industry.',
-      text: 'Explore practical sports career resources to better understand the opportunities beyond the playing field.',
-      primary: { label: 'Explore Career Resources', to: '/education/ebook', type: 'ebook' },
-      secondary: { label: 'Book a Clarity Call', to: '/education/clarity-call', type: 'clarity_call' },
-    },
     body: `A cricket match is a sporting competition. A professional cricket league is a business ecosystem.
 
 Behind every fixture, player announcement, live broadcast and sponsorship campaign are professionals with very different responsibilities and educational backgrounds.
@@ -1366,6 +1427,8 @@ The requirements vary according to the competition's format and rules.
 
 **Portfolio idea:** Build a mock player auction tracker with player categories, team budgets and selection records.
 
+{if how-cricket-player-auctions-work} Our behind-the-scenes guide explains [how cricket player auctions work](/blogs/how-cricket-player-auctions-work), with a worked four-team example.
+
 ## 4. Sports sponsorship and partnerships
 
 Sponsorship professionals connect sporting properties with businesses that want to reach relevant audiences.
@@ -1377,6 +1440,8 @@ Their responsibilities may include researching potential partners, developing pr
 **Useful skills:** Presentation development, negotiation, audience research and relationship management.
 
 **Portfolio idea:** Create a sponsorship proposal for a regional cricket tournament with clearly defined commercial assets.
+
+{if how-to-get-cricket-tournament-sponsors} To understand what this team sells and delivers, see [how cricket tournaments win sponsors](/blogs/how-to-get-cricket-tournament-sponsors).
 
 ## 5. Cricket analytics
 
@@ -1548,13 +1613,6 @@ Educational requirements vary by role and employer, and specialist roles may req
     description: 'Discover career opportunities after a sports management degree in India, including league operations, sports marketing, sponsorships, event management and essential industry skills.',
     keywords: 'career opportunities after sports management, jobs after sports management, sports management degree career options, scope of sports management in India, sports management graduate jobs, career after MBA in sports management, career after BBA in sports management, sports management internship opportunities, sports management skills, sports business careers in India, what to do after sports management',
     kind: 'careers',
-    related: ['sports-management-career-india', 'how-to-get-job-in-cricket-leagues', 'careers-in-cricket-industry'],
-    cta: {
-      heading: 'Turn your sports management education into a meaningful career.',
-      text: 'Discover the industry opportunities that align with your qualifications, strengths and professional ambitions. Understand what your next step in sports management could look like.',
-      primary: { label: 'Book a Clarity Call', to: '/education/clarity-call', type: 'clarity_call' },
-      secondary: { label: 'Explore Sports Career Resources', to: '/education/ebook', type: 'ebook' },
-    },
     body: `Choosing to study sports management is an exciting first step towards building a career in an industry that brings together business, entertainment, technology and competition.
 
 But one of the most important questions students face is what happens after completing their degree.
@@ -1625,6 +1683,8 @@ The role requires an understanding of how different operational decisions affect
 
 For students who enjoy practical execution and on-ground responsibilities, sports event management can offer a relevant career direction.
 
+{if sports-event-manager-responsibilities} Our article on [sports event manager responsibilities](/blogs/sports-event-manager-responsibilities) follows the role from first site visit to final report.
+
 ### 3. Sports marketing and fan engagement
 
 Sporting organisations need to build meaningful relationships with their audiences.
@@ -1658,6 +1718,8 @@ For example, a brand sponsoring a cricket tournament may expect visibility, audi
 The role of a sponsorship professional is to understand these expectations and help develop partnerships that create value for both parties.
 
 This pathway is particularly relevant for graduates interested in business development, marketing and relationship management.
+
+{if sports-brand-activations-india} For examples of the ideas they deliver, see our guide to [sports brand activations in India](/blogs/sports-brand-activations-india).
 
 ### 5. Sports franchise management
 
@@ -1765,6 +1827,8 @@ If possible, gain exposure to more than one function during your educational jou
 
 For example, working on event operations during one assignment and sponsorship coordination during another may help you discover which environment suits you best.
 
+Our guide to [finding a sports management internship](/blogs/sports-management-internships-india) explains how these openings are usually filled.
+
 ### Develop relationships with industry professionals
 
 Sports management programmes can create opportunities to interact with faculty members, industry speakers, alumni and sporting professionals.
@@ -1859,11 +1923,15 @@ Highlight relevant academic projects, internships, practical assignments and pro
 
 Instead of simply listing your qualification, demonstrate how you have applied what you learned.
 
+{if sports-management-resume-for-freshers} Our [fresher resume guide](/blogs/sports-management-resume-for-freshers) has a worked example for sports roles.
+
 ### Step 4: Apply strategically
 
 Tailor your applications to the specific responsibilities of each position.
 
 Explain how your educational background and practical experience align with the organisation's requirements.
+
+{if sports-management-salary-india} Before you compare offers, read about [sports management salaries and career growth](/blogs/sports-management-salary-india).
 
 ### Step 5: Continue developing your industry knowledge
 

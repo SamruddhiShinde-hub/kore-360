@@ -1,14 +1,13 @@
 // Regenerates public/sitemap.xml from the static route list below plus the
-// live blog post index in src/blogData.js. Runs as a `prebuild` step so the
-// sitemap Vite copies into dist/ is always current — no manual edits needed
-// when a page or blog post is added.
-//
-// blogData.js is parsed as text (not imported) because it also imports image
-// assets that a plain Node process can't resolve.
+// blog posts that are live right now (blog-build.js). Runs as a `prebuild`
+// step so the sitemap Vite copies into dist/ is always current — no manual
+// edits needed when a page or blog post is added. Scheduled posts are left
+// out until their publishAt time.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { buildBlog } from './blog-build.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // Canonical host is www (the apex 308-redirects to it). Hardcoded rather
@@ -35,21 +34,14 @@ const STATIC_PAGES = [
   { path: '/grievance-redressal', priority: '0.3' },
 ];
 
-export function readBlogPosts() {
-  const src = fs.readFileSync(path.join(__dirname, 'src/blogData.js'), 'utf8');
-  const arrayMatch = src.match(/BLOG_POSTS\s*=\s*\[([\s\S]*)\];/);
-  if (!arrayMatch) throw new Error('generate-sitemap: could not find BLOG_POSTS array in src/blogData.js');
-
-  const entries = arrayMatch[1].match(/\{[^{}]*\}/g) || [];
-  return entries.map((entry) => {
-    const slug = entry.match(/slug:\s*'([^']*)'/)?.[1];
-    const date = entry.match(/\bdate:\s*'([^']*)'/)?.[1];
-    // `published` is the real go-live date when it differs from the editorial
-    // `date`; lastmod must never predate the page actually existing.
-    const published = entry.match(/\bpublished:\s*'([^']*)'/)?.[1];
-    if (!slug) throw new Error(`generate-sitemap: blog entry missing slug: ${entry}`);
-    return { slug, date: published && published > (date || '') ? published : date };
-  });
+// lastmod: the later of go-live and last significant edit, as a plain date.
+// It must never predate the page actually existing.
+export async function readBlogPosts(now) {
+  const { cards } = await buildBlog(now);
+  return cards.map(({ slug, date, published, modified }) => ({
+    slug,
+    date: [date, published, modified].filter(Boolean).map((d) => d.slice(0, 10)).sort().at(-1),
+  }));
 }
 
 function urlEntry({ loc, lastmod, priority }) {
@@ -62,8 +54,8 @@ function urlEntry({ loc, lastmod, priority }) {
   ].filter(Boolean).join('\n');
 }
 
-export function generateSitemap() {
-  const posts = readBlogPosts();
+export async function generateSitemap() {
+  const posts = await readBlogPosts();
   const latestPostDate = posts.reduce((latest, p) => (p.date > latest ? p.date : latest), '');
 
   const urls = [
@@ -89,4 +81,4 @@ export function generateSitemap() {
   console.log(`generate-sitemap: wrote public/sitemap.xml with ${STATIC_PAGES.length + posts.length} URLs.`);
 }
 
-generateSitemap();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await generateSitemap();

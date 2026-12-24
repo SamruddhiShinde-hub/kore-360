@@ -3,12 +3,15 @@ import { LINKS } from '../../data.js';
 import Reveal from '../../components/Reveal.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
 import PageMeta from '../../components/PageMeta.jsx';
+import ArticleEnd from '../../components/blog/ArticleEnd.jsx';
+import { BlogLink, TrackedBody } from '../../components/blog/blogTracking.jsx';
 import coverImage from '../../assets/budget-cover-image.png';
 
 const SITE_URL = 'https://www.kore360.in';
 const POST_PATH = '/blogs/event-budget-planning-where-the-money-goes';
 const POST_URL = `${SITE_URL}${POST_PATH}`;
 const PUBLISH_DATE = '2026-08-24';
+const MODIFIED_DATE = '2026-12-24';
 const META_DESCRIPTION = 'A ground-level event budget breakdown: the real line items, the hidden costs, and the five places money leaks on live sports and events.';
 
 // Stable object references — passed straight to PageMeta, so keep these
@@ -20,7 +23,7 @@ const ARTICLE_JSON_LD = {
   description: META_DESCRIPTION,
   image: `${SITE_URL}/og/kore360-hero-2026.jpg`,
   datePublished: PUBLISH_DATE,
-  dateModified: PUBLISH_DATE,
+  dateModified: MODIFIED_DATE,
   inLanguage: 'en',
   author: { '@type': 'Person', name: 'Krish Lalwani', url: `${SITE_URL}/about` },
   publisher: {
@@ -81,6 +84,7 @@ export default function EventBudgetPlanning() {
         </div>
 
         <Reveal>
+          <TrackedBody slug="event-budget-planning-where-the-money-goes">
           <p style={pStyle}>Every event starts with a number. Someone says we've got this much for it, and the whole room nods like that number is the budget. It isn't. It's just the starting point. The real budget is what that number turns into once the ground has its say. The rain. The reschedule. The truck that shows up two hours late. The forty extra chairs nobody counted.</p>
           <p style={pStyle}>I've handled event budgets from small local leagues all the way up to league cricket running into crores. IPL, Legends League Cricket, ISPL, Khelo India. Venues from Pune to Doha. On one of those leagues I ran central logistics myself, the entire travel, accommodation and ground transport operation across six venues, charter flights included. That single line ran close to five crore. So I've signed off big numbers, and I've watched them try to leak in real time. And the most expensive mistake I keep seeing is almost never overspending. It's not knowing where the money was always going to go in the first place.</p>
           <p style={pStyle}>So here's the honest breakdown. Where the money actually lands, and where it quietly slips out before anyone notices it's gone.</p>
@@ -88,13 +92,13 @@ export default function EventBudgetPlanning() {
           <h2 style={h2Style}>The budget is never the number you were quoted</h2>
           <p style={pStyle}>A quote is just a snapshot of a plan that hasn't met reality yet. The plan assumes the sun is out, the crew is on time, the gear works, and nobody changes their mind. Live events break all four of those on a normal day.</p>
           <p style={pStyle}>The gap between the quote and the final cost isn't waste. It's the part of the event nobody bothered to put on paper.</p>
-          <p style={pStyle}>A real budget makes that gap small and visible before the event, instead of big and ugly after it. And that starts with actually knowing your line items.</p>
+          <p style={pStyle}>A real budget makes that gap small and visible before the event, instead of big and ugly after it. And that starts with actually knowing your line items. An <BlogLink to="/blogs/event-planning-checklist">event planning checklist</BlogLink> helps you find them early.</p>
 
           <h2 style={h2Style}>Where the money actually goes</h2>
-          <p style={pStyle}>On the events I've run, the spend usually falls into six buckets. The split changes with the format. A broadcast league is heavy on production. A corporate day is heavy on hospitality. But the buckets themselves stay the same.</p>
+          <p style={pStyle}>On the events I've run, the spend usually falls into six buckets. The split changes with the format. A broadcast league is heavy on production. A <BlogLink to="/blogs/corporate-sports-events-india">corporate sports day</BlogLink> is heavy on hospitality. But the buckets themselves stay the same. You can see that in the <BlogLink to="/blogs/cricket-tournament-cost-india">sample cricket tournament budgets</BlogLink> we have worked through.</p>
           <p style={pStyle}><strong>Venue and ground.</strong> Rental, ground prep, pitch and outfield work, power, water, waste, teardown. This is the bill everyone remembers, and usually the one they underestimate on prep.</p>
           <p style={pStyle}><strong>Production and technical.</strong> AV, staging, sets, lighting, broadcast feeds, screens, tech support. On anything televised or ticketed, this is where the biggest single numbers sit.</p>
-          <p style={pStyle}><strong>People.</strong> Crew, ground staff, security, marshals, medical, volunteers. Not glamorous, and the first line clients try to cut. It's also the line that decides whether the day runs or falls apart.</p>
+          <p style={pStyle}><strong>People.</strong> Crew, ground staff, security, marshals, medical, volunteers. Not glamorous, and the first line clients try to cut. It's also the line that decides whether the day runs or falls apart. Read <BlogLink to="/blogs/what-happens-on-match-day">what actually happens on match day</BlogLink> and you'll see why.</p>
           <p style={pStyle}><strong>Hospitality and logistics.</strong> Travel, stay, transport, catering, VIP and guest management. The audience feels all of this before they see anything on the field.</p>
           <p style={pStyle}><strong>Permits, compliance and insurance.</strong> Licences, clearances, safety sign offs, cover. Boring until it's the reason the gates don't open.</p>
           <p style={pStyle}><strong>Contingency.</strong> The one line with no glory attached to it, and the one that saves the event more often than any other.</p>
@@ -117,31 +121,15 @@ export default function EventBudgetPlanning() {
           <p style={pStyle}><strong>Reconcile daily on site, not after.</strong> On multi-day events, the daily reconcile is where you catch leaks while you can still stop them. A budget you only check after teardown is a post-mortem, not control.</p>
 
           <h2 style={h2Style}>The rule I run every budget by</h2>
-          <p style={pStyle}>There's one line I hold above all the others, and it's the same rule I run the whole company on. Collect before you commit. Never spend against money that isn't already in hand or contractually locked. Sounds obvious. It gets quietly broken on more events than you'd believe. Costs committed on the back of a sponsorship that hadn't signed. A payment that was "coming."</p>
+          <p style={pStyle}>There's one line I hold above all the others, and it's the same rule I run the whole company on. Collect before you commit. Never spend against money that isn't already in hand or contractually locked. Sounds obvious. It gets quietly broken on more events than you'd believe. Costs committed on the back of a <BlogLink to="/blogs/how-to-get-cricket-tournament-sponsors">tournament sponsorship</BlogLink> that hadn't signed. A payment that was "coming."</p>
           <p style={pStyle}>Every rupee should have a name and an owner before the event opens. The ones that don't are the ones that leak.</p>
           <p style={{ ...pStyle, marginBottom: 0 }}>A budget isn't a wish for what the event should cost. It's a plan for what it actually will. Rain included. Reschedules included. The small asks included. Get that right and the number stops being something you dread and starts being something you trust. That's the whole difference between an event that survives contact with the ground and one that doesn't.</p>
+
+          <p style={{ ...pStyle, margin: '22px 0 0' }}>If you would like a second pair of eyes on your numbers, see <BlogLink to="/events">our event management services</BlogLink>, <BlogLink to="/contact">send us your event brief</BlogLink> or <a href={LINKS.whatsapp} target="_blank" rel="noreferrer" className="blog-link">message us on WhatsApp</a>.</p>
+          </TrackedBody>
         </Reveal>
 
-        <Reveal style={{ marginTop: '52px', background: 'rgba(var(--border-rgb),0.035)', border: '1px solid rgba(var(--border-rgb),0.14)', borderRadius: '16px', padding: '40px 34px', textAlign: 'center' }}>
-          <p style={{ fontWeight: 900, letterSpacing: '-0.01em', lineHeight: 1.25, fontSize: 'clamp(22px,3vw,30px)', margin: '0 0 18px' }}>
-            You don't hand us one line item.
-            <br />
-            <span style={{ backgroundImage: 'var(--kore-gradient)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
-              You hand us the whole budget, and get it back accounted for.
-            </span>
-          </p>
-          <p style={{ fontSize: '15.5px', lineHeight: 1.65, color: 'var(--text-muted)', maxWidth: '560px', margin: '0 auto 28px' }}>
-            That's what KORE360 was built for. Leagues, brands and institutions sit on brilliant ideas without the muscle to run them, on budget, at scale. The gap between a great idea and a great event, without a single rupee unaccounted for, is exactly where we live.
-          </p>
-          <a href={LINKS.whatsapp} target="_blank" rel="noreferrer" className="btn-accent" style={{ display: 'inline-flex', alignItems: 'center', fontSize: '16px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', padding: '15px 26px', borderRadius: '8px' }}>
-            Let's talk →
-          </a>
-        </Reveal>
-
-        <Reveal style={{ marginTop: '32px', display: 'flex', alignItems: 'center', gap: '16px', fontSize: '14px', color: 'var(--text-muted)' }}>
-          <span>Planning your next event's budget?</span>
-          <Link to="/management" style={{ fontWeight: 700, color: 'var(--kore-orange-text)', whiteSpace: 'nowrap' }}>See KORE360's event management services →</Link>
-        </Reveal>
+        <ArticleEnd slug="event-budget-planning-where-the-money-goes" />
       </article>
     </>
   );

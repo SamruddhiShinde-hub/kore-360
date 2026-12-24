@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import mockApi from './dev/mock-api.js';
+import { blogPlugin } from './blog-build.js';
 
 // Loads the built stylesheet non-blocking, the same "print media, then
 // swap on load" trick index.html already uses for the Google Font link —
@@ -22,7 +23,7 @@ function deferStylesheetPlugin() {
 
 export default defineConfig({
   // mockApi only runs in `vite` dev with MOCK_API=1 (apply: 'serve').
-  plugins: [react(), deferStylesheetPlugin(), mockApi()],
+  plugins: [react(), blogPlugin(), deferStylesheetPlugin(), mockApi()],
   build: {
     rollupOptions: {
       output: {

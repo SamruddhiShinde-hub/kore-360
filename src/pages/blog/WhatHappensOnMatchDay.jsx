@@ -3,12 +3,15 @@ import { LINKS } from '../../data.js';
 import Reveal from '../../components/Reveal.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
 import PageMeta from '../../components/PageMeta.jsx';
+import ArticleEnd from '../../components/blog/ArticleEnd.jsx';
+import { BlogLink, TrackedBody } from '../../components/blog/blogTracking.jsx';
 import coverImage from '../../assets/what-actually-happens-on-match-day-cover.jpg';
 
 const SITE_URL = 'https://www.kore360.in';
 const POST_PATH = '/blogs/what-happens-on-match-day';
 const POST_URL = `${SITE_URL}${POST_PATH}`;
 const PUBLISH_DATE = '2026-08-18';
+const MODIFIED_DATE = '2026-12-24';
 const META_DESCRIPTION = 'A ground-level walk through everything that happens on match day, from before sunrise to teardown, written by someone who has actually run it across the IPL, LLC and ISPL.';
 
 // Stable object references — passed straight to PageMeta, so keep these
@@ -20,7 +23,7 @@ const ARTICLE_JSON_LD = {
   description: META_DESCRIPTION,
   image: `${SITE_URL}/og/kore360-hero-2026.jpg`,
   datePublished: PUBLISH_DATE,
-  dateModified: PUBLISH_DATE,
+  dateModified: MODIFIED_DATE,
   inLanguage: 'en',
   author: { '@type': 'Person', name: 'Krish Lalwani', url: `${SITE_URL}/about` },
   publisher: {
@@ -81,16 +84,17 @@ export default function WhatHappensOnMatchDay() {
         </div>
 
         <Reveal>
+          <TrackedBody slug="what-happens-on-match-day">
           <p style={pStyle}>You watch three hours of cricket. I've watched the fifteen hours wrapped around it.</p>
           <p style={pStyle}>The stadium erupts and a team made that happen. It's the best seat in the house, and you can't buy a ticket to it.</p>
-          <p style={pStyle}>I've spent five-plus years on that side of the rope. I started as a venue team assistant at the TATA IPL, then moved into a central logistics role across leagues. And I'll tell you straight: the game on the field is the smallest part of the day.</p>
+          <p style={pStyle}>I've spent five-plus years on that side of the rope. I started as a venue team assistant at the TATA IPL, then moved into a central logistics role across leagues. If you want that story, I've written down the <BlogLink to="/blogs/5-things-i-wish-i-knew-before-sports-industry">five lessons those early grounds taught me</BlogLink>. And I'll tell you straight: the game on the field is the smallest part of the day.</p>
           <p style={pStyle}>Here's how a cricket match is actually organised — the behind-the-scenes of a live match, hours before anyone finds their seat.</p>
 
           <h2 style={h2Style}>It starts before the sun does</h2>
           <p style={pStyle}>The ops team is on ground four to six hours before the first ball. Sometimes earlier.</p>
           <p style={pStyle}>Because overnight, things move. A generator that was fine yesterday won't hold load. A delivery is stuck at a gate. A block of seating got damaged and nobody logged it.</p>
           <p style={pStyle}>So the first job isn't setting up. It's walking the whole venue to catch what changed while everyone slept. You're not building from zero. You're checking a plan you made days ago against a reality that never fully cooperates.</p>
-          <p style={pStyle}>By the time the first staff briefing happens, every zone has an owner: field of play, broadcast, hospitality, gates. And every owner knows exactly what 'ready' means for their patch.</p>
+          <p style={pStyle}>By the time the first staff briefing happens, every zone has an owner: field of play, broadcast, hospitality, gates. And every owner knows exactly what 'ready' means for their patch. If you're wondering which patch would suit you, start with these <BlogLink to="/blogs/careers-in-cricket-industry">careers in the cricket industry</BlogLink>.</p>
 
           <h2 style={h2Style}>Gates, security, and the first crowd</h2>
           <p style={pStyle}>This is where an event quietly wins or quietly falls apart.</p>
@@ -100,43 +104,27 @@ export default function WhatHappensOnMatchDay() {
           <h2 style={h2Style}>The field is run to the minute</h2>
           <p style={pStyle}>The pitch and the outfield sit at the centre of a clock.</p>
           <p style={pStyle}>Ground staff. Curators. Practice slots. The toss. The anthems. The sponsor moment on the boundary rope. All of it lined up against a broadcast schedule that does not move.</p>
-          <p style={pStyle}>A lot of my job was protecting that clock. The thing meant to happen at 3:12 has to happen at 3:12, because everything after it is stacked right on top of it.</p>
+          <p style={pStyle}>A lot of my job was protecting that clock. The thing meant to happen at 3:12 has to happen at 3:12, because everything after it is stacked right on top of it. That clock begins with the <BlogLink to="/blogs/how-to-organise-cricket-league-india">league format and fixtures</BlogLink>, long before match day.</p>
 
           <h2 style={h2Style}>Broadcast is a second event</h2>
           <p style={pStyle}>A televised match is two events happening at once. The live one in the stadium, and the one being built for millions of screens.</p>
-          <p style={pStyle}>Cameras. Cable runs. Commentary positions. The production truck. All of it needs power, access and protection. And when broadcast and the live crowd both want the same square metre of ground at the same second, someone had to have solved that on paper long before. That someone is ops.</p>
+          <p style={pStyle}>Cameras. Cable runs. Commentary positions. The production truck. All of it needs power, access and protection. And when broadcast and the live crowd both want the same square metre of ground at the same second, someone had to have solved that on paper long before. That someone is ops. It's one of the main ways into <BlogLink to="/blogs/how-to-get-job-in-cricket-leagues">a job in a cricket league</BlogLink>.</p>
 
           <h2 style={h2Style}>Something will break</h2>
           <p style={pStyle}>No match day runs clean. Not one.</p>
           <p style={pStyle}>A VIP lands off-schedule. Rain sits over the outfield. A supplier doesn't show up.</p>
-          <p style={pStyle}>A good ops team and a great one don't differ on whether problems happen. They differ on how fast the fix lands, and on how few people ever notice it happened at all.</p>
+          <p style={pStyle}>A good ops team and a great one don't differ on whether problems happen. They differ on how fast the fix lands, and on how few people ever notice it happened at all. Making that call is a big part of <BlogLink to="/blogs/sports-event-manager-responsibilities">what a sports event manager does</BlogLink>.</p>
 
           <h2 style={h2Style}>Teardown: the part nobody films</h2>
           <p style={pStyle}>The last spectator leaves and the day still isn't done.</p>
           <p style={pStyle}>Every piece of equipment has to be accounted for. The venue goes back to its owner in the exact condition it was handed over. And you sit down while it's all still fresh and write down what worked and what didn't.</p>
           <p style={{ ...pStyle, marginBottom: 0 }}>Skip that step and you carry the same mistakes straight into the next event. Do it well and you get a little sharper every single match.</p>
+
+          <p style={{ ...pStyle, margin: '22px 0 0' }}>If you have an event that needs this kind of team behind it, here is <BlogLink to="/events">what KORE 360 handles on the ground</BlogLink>. You can also <a href={LINKS.whatsapp} target="_blank" rel="noreferrer" className="blog-link">message us on WhatsApp</a> with your dates and venue.</p>
+          </TrackedBody>
         </Reveal>
 
-        <Reveal style={{ marginTop: '52px', background: 'rgba(var(--border-rgb),0.035)', border: '1px solid rgba(var(--border-rgb),0.14)', borderRadius: '16px', padding: '40px 34px', textAlign: 'center' }}>
-          <p style={{ fontWeight: 900, letterSpacing: '-0.01em', lineHeight: 1.25, fontSize: 'clamp(22px,3vw,30px)', margin: '0 0 18px' }}>
-            You don't come to us for one service.
-            <br />
-            <span style={{ backgroundImage: 'var(--kore-gradient)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
-              You come because we handle the whole ground.
-            </span>
-          </p>
-          <p style={{ fontSize: '15.5px', lineHeight: 1.65, color: 'var(--text-muted)', maxWidth: '560px', margin: '0 auto 28px' }}>
-            That's what KORE360 was built for. Leagues, brands and institutions sit on brilliant ideas without the muscle to run them at scale. The gap between a great idea and a great event is exactly where we live. Every angle covered. No blind spot.
-          </p>
-          <a href={LINKS.whatsapp} target="_blank" rel="noreferrer" className="btn-accent" style={{ display: 'inline-flex', alignItems: 'center', fontSize: '16px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', padding: '15px 26px', borderRadius: '8px' }}>
-            Let's talk →
-          </a>
-        </Reveal>
-
-        <Reveal style={{ marginTop: '32px', display: 'flex', alignItems: 'center', gap: '16px', fontSize: '14px', color: 'var(--text-muted)' }}>
-          <span>Want to work the game, not just watch it?</span>
-          <Link to="/education" style={{ fontWeight: 700, color: 'var(--kore-orange-text)', whiteSpace: 'nowrap' }}>See KORE360's courses →</Link>
-        </Reveal>
+        <ArticleEnd slug="what-happens-on-match-day" />
       </article>
     </>
   );

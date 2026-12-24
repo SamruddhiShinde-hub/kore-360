@@ -1,14 +1,16 @@
 import { Link } from 'react-router-dom';
-import { LINKS } from '../../data.js';
 import Reveal from '../../components/Reveal.jsx';
 import PageHeader from '../../components/PageHeader.jsx';
 import PageMeta from '../../components/PageMeta.jsx';
+import ArticleEnd from '../../components/blog/ArticleEnd.jsx';
+import { BlogLink, TrackedBody } from '../../components/blog/blogTracking.jsx';
 import coverImage from '../../assets/sports-internships-cover.jpg';
 
 const SITE_URL = 'https://www.kore360.in';
 const POST_PATH = '/blogs/sports-management-internships-india';
 const POST_URL = `${SITE_URL}${POST_PATH}`;
 const PUBLISH_DATE = '2026-08-31';
+const MODIFIED_DATE = '2026-12-24';
 const META_DESCRIPTION = 'Every real way to land a sports management internship in India — match day operations, IPL and ISL franchises, BCCI and state associations, broadcast houses and sponsorship agencies — from someone who has worked 500+ matches across 20+ leagues.';
 
 // Stable object references — passed straight to PageMeta, so keep these
@@ -20,7 +22,7 @@ const ARTICLE_JSON_LD = {
   description: META_DESCRIPTION,
   image: `${SITE_URL}/og/kore360-hero-2026.jpg`,
   datePublished: PUBLISH_DATE,
-  dateModified: PUBLISH_DATE,
+  dateModified: MODIFIED_DATE,
   inLanguage: 'en',
   author: { '@type': 'Person', name: 'Krish Lalwani', url: `${SITE_URL}/about` },
   publisher: {
@@ -119,6 +121,7 @@ export default function SportsManagementInternshipsIndia() {
         </div>
 
         <Reveal>
+          <TrackedBody slug="sports-management-internships-india">
           <p style={pStyle}>If you have typed "sports management internship India" into Google, you already know what happens next. You land on a portal listing forty internships that say "assist with social media" and pay a stipend of two thousand rupees, or you land on a college website telling you to apply through their placement cell, which only works if you are already enrolled there.</p>
           <p style={pStyle}>Nobody tells you how the internships that actually matter get filled. So I am going to.</p>
           <p style={pStyle}>I have worked 500 plus matches across 20 plus leagues in this country, including the IPL, BCCI, Rajasthan Royals, ISPL, Legends League Cricket and the T20 Mumbai League. I did not get into a single one of those through a portal listing. I got in through the exact routes I am about to walk you through. This is not theory. This is how it actually works.</p>
@@ -131,7 +134,7 @@ export default function SportsManagementInternshipsIndia() {
           <h2 style={h2Style}>The real categories of sports internships in India</h2>
 
           <h3 style={h3Style}>1. Match day operations</h3>
-          <p style={pStyle}>This is the widest door into the industry and the one almost nobody targets on purpose. Every league, every franchise, every state association runs matches, and every match needs bodies on the ground. Ticketing, accreditation, team logistics, ground movement, vendor coordination, crowd flow.</p>
+          <p style={pStyle}>This is the widest door into the industry and the one almost nobody targets on purpose. Every league, every franchise, every state association runs matches, and every match needs bodies on the ground. Ticketing, accreditation, team logistics, ground movement, vendor coordination, crowd flow. I've described <BlogLink to="/blogs/what-happens-on-match-day">what a full match day looks like</BlogLink> separately.</p>
           <p style={pStyle}>These roles rarely get posted publicly. They get filled through event management companies who are subcontracted by the league or franchise for the tournament window. Search for the event management or hospitality vendors working a specific league (this information is often findable through LinkedIn, since staff list the client on their profile) and reach out directly, offering to work the match days for free or for a small stipend in exchange for accreditation and experience.</p>
           <p style={pStyle}>This is exactly how I started. Counting seats, checking wristbands, standing in the sun for ten hours. Nobody glamorous. But it is the fastest, most reliable way into the room.</p>
 
@@ -149,25 +152,25 @@ export default function SportsManagementInternshipsIndia() {
           <p style={{ ...pStyle, marginBottom: 0 }}>State associations are far less formal about hiring. A phone call or an in person visit to the association office, asking to volunteer for an upcoming domestic match, works more often than people expect. This is unglamorous, low visibility work, and exactly for that reason it has less competition than anything with "IPL" in the title.</p>
 
           <h3 style={h3Style}>4. ISL, Pro Kabaddi and other league ecosystems</h3>
-          <p style={{ ...pStyle, marginBottom: 0 }}>The same principle applies outside cricket. Football (ISL), kabaddi (PKL), and other growing leagues in India follow the identical structure: franchise led, seasonal, filled through direct outreach and existing networks rather than public postings. If cricket is saturated for you or simply not your primary interest, these leagues currently have less applicant competition per opening than cricket does, which can make them an easier first entry point into the industry broadly.</p>
+          <p style={{ ...pStyle, marginBottom: 0 }}>The same principle applies outside cricket. Football (ISL), kabaddi (PKL), and other growing leagues in India follow the identical structure: franchise led, seasonal, filled through direct outreach and existing networks rather than public postings. If <BlogLink to="/blogs/how-to-get-job-in-cricket-leagues">cricket league work</BlogLink> is saturated for you or simply not your primary interest, these leagues currently have less applicant competition per opening than cricket does, which can make them an easier first entry point into the industry broadly.</p>
 
           <h3 style={h3Style}>5. Broadcast and production houses</h3>
           <p style={{ ...pStyle, marginBottom: 0 }}>Every match you watch on television is produced by a broadcast partner, not the league itself. These production houses (and the agencies that service them) hire interns and freelancers constantly for logistics, runner roles, and production assistant work, and this hiring almost never touches a job portal. It moves through referrals inside the production community. Getting even one production assistant credit on your resume opens the door to the next one, since this world runs heavily on "who has worked with us before."</p>
 
           <h3 style={h3Style}>6. Sponsorship and marketing agencies</h3>
-          <p style={{ ...pStyle, marginBottom: 0 }}>Brands that sponsor teams and leagues usually route that work through sports marketing agencies, not their own internal teams. These agencies run smaller, leaner internship intakes, frequently unadvertised, and are genuinely easier to get a foot into than a franchise directly, since the barrier to entry is lower and the appetite for extra hands during activation season is high.</p>
+          <p style={{ ...pStyle, marginBottom: 0 }}>Brands that sponsor teams and leagues usually route that work through sports marketing agencies, not their own internal teams. These agencies run smaller, leaner internship intakes, frequently unadvertised, and are genuinely easier to get a foot into than a franchise directly, since the barrier to entry is lower and the appetite for extra hands during <BlogLink to="/blogs/sports-brand-activations-india">brand activation</BlogLink> season is high.</p>
 
           <h2 style={h2Style}>What to actually put in your outreach</h2>
-          <p style={pStyle}>Since most of these roles are not applied for through a form, your outreach message matters more than your resume. A few things that consistently work:</p>
+          <p style={pStyle}>Since most of these roles are not applied for through a form, your outreach message often matters more than your <BlogLink to="/blogs/sports-management-resume-for-freshers">resume</BlogLink>. A few things that consistently work:</p>
           <ul style={ulStyle}>
             <li style={liStyle}>Be specific about the tournament or window you are asking about, not generic. "Is there any opportunity to volunteer during the upcoming Ranji season" beats "I am looking for a sports internship."</li>
             <li style={liStyle}>Lead with what you can do on day one, not your ambitions. Nobody hiring for match day operations cares that you dream of managing a franchise someday. They care whether you will show up on time and follow instructions under pressure.</li>
             <li style={liStyle}>Offer to start unpaid or low paid for a short, defined window. This removes the biggest reason people hesitate to bring on someone unproven.</li>
-            <li style={liStyle}>Follow up once, politely, after a week of silence. Most people are not ignoring you, they are just buried. A single follow up moves you back to the top of an inbox more often than it annoys anyone.</li>
+            <li style={liStyle}>Follow up once, politely, after a week of silence. Most people are not ignoring you, they are just buried. A single follow up moves you back to the top of an inbox more often than it annoys anyone. When someone does call you in, <BlogLink to="/blogs/sports-management-internship-interview">prepare for the internship interview</BlogLink> properly.</li>
           </ul>
 
           <h2 style={h2Style}>The part nobody tells you: what happens after the internship</h2>
-          <p style={pStyle}>Getting the internship is not the finish line, it is the first data point in a pattern. The people who turn one match, one tournament, one internship into an actual career are the ones who get asked back. That happens because of two things: doing the unglamorous part of the job without needing to be told twice, and staying in touch with the two or three people you worked alongside, not disappearing the moment the tournament ends.</p>
+          <p style={pStyle}>Getting the internship is not the finish line, it is the first data point in a pattern. The people who turn one match, one tournament, one internship into <BlogLink to="/blogs/sports-management-career-india">an actual career</BlogLink> are the ones who get asked back. That happens because of two things: doing the unglamorous part of the job without needing to be told twice, and staying in touch with the two or three people you worked alongside, not disappearing the moment the tournament ends.</p>
           <p style={{ ...pStyle, marginBottom: 0 }}>I have watched people work a single IPL season as an intern and never work another sports event again, and I have watched people work that same season and turn it into a full career, purely because of what they did with the relationships afterward, not just the work itself.</p>
 
           <h2 style={h2Style}>Where to start this week</h2>
@@ -178,6 +181,7 @@ export default function SportsManagementInternshipsIndia() {
             <li style={liStyle}>Build a simple one page profile (not a full resume) listing any relevant coursework, skills, or prior volunteering, even outside sports</li>
             <li style={liStyle}>Say yes to the first unglamorous role offered, and do it well enough to be remembered</li>
             <li style={liStyle}>Ask, before the tournament ends, whether there is anything upcoming you could help with next</li>
+            <li style={liStyle}>Keep an eye on <BlogLink to="/talent">internship openings through KORE 360 Talent</BlogLink> while you build that record</li>
           </ol>
 
           <h2 style={h2Style}>Frequently asked questions</h2>
@@ -195,33 +199,10 @@ export default function SportsManagementInternshipsIndia() {
 
           <p style={faqQStyle}>What if I do not live in a city with an IPL team or major league presence?</p>
           <p style={{ ...faqAStyle, marginBottom: 0 }}>Start with your state cricket association or the nearest domestic tournament, regardless of format. Every state runs a domestic season, and this is genuinely one of the least competitive entry points into the industry, since most aspirants only think about the glamorous leagues.</p>
+          </TrackedBody>
         </Reveal>
 
-        <Reveal style={{ marginTop: '52px', background: 'rgba(var(--border-rgb),0.035)', border: '1px solid rgba(var(--border-rgb),0.14)', borderRadius: '16px', padding: '40px 34px', textAlign: 'center' }}>
-          <p style={{ fontWeight: 900, letterSpacing: '-0.01em', lineHeight: 1.25, fontSize: 'clamp(22px,3vw,30px)', margin: '0 0 18px' }}>
-            If you want a shorter path through all of this,
-            <br />
-            <span style={{ backgroundImage: 'var(--kore-gradient)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
-              this is exactly what KORE 360 was built for.
-            </span>
-          </p>
-          <p style={{ fontSize: '15.5px', lineHeight: 1.65, color: 'var(--text-muted)', maxWidth: '560px', margin: '0 auto 28px' }}>
-            Whether it is a structured course on breaking into the Indian sports industry, or a one on one clarity call to map out your specific next step, this is the gap it exists to close.
-          </p>
-          <div style={{ display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link to="/education" className="btn-accent" style={{ display: 'inline-flex', alignItems: 'center', fontSize: '16px', fontWeight: 700, color: '#FFFFFF', background: 'var(--kore-gradient)', padding: '15px 26px', borderRadius: '8px' }}>
-              See the course →
-            </Link>
-            <a href={LINKS.bookCall} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', fontSize: '16px', fontWeight: 700, color: 'var(--text)', border: '1px solid rgba(var(--border-rgb),0.25)', padding: '15px 26px', borderRadius: '8px' }}>
-              Book a clarity call →
-            </a>
-          </div>
-        </Reveal>
-
-        <Reveal style={{ marginTop: '32px', display: 'flex', alignItems: 'center', gap: '16px', fontSize: '14px', color: 'var(--text-muted)' }}>
-          <span>Want to work the game, not just watch it?</span>
-          <Link to="/education" style={{ fontWeight: 700, color: 'var(--kore-orange-text)', whiteSpace: 'nowrap' }}>See KORE360's courses →</Link>
-        </Reveal>
+        <ArticleEnd slug="sports-management-internships-india" />
       </article>
     </>
   );

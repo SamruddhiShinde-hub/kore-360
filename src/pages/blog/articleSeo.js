@@ -13,6 +13,12 @@ export function publishedDate(post) {
   return post.published && post.published > post.date ? post.published : post.date;
 }
 
+// `modified` is the last significant edit after publication, if any.
+export function modifiedDate(post) {
+  const published = publishedDate(post);
+  return post.modified && post.modified > published.slice(0, 10) ? post.modified : published;
+}
+
 export function coverUrl(post) {
   return post.cover && post.cover.startsWith('/') ? `${ASSET_ORIGIN}${post.cover}` : `${ASSET_ORIGIN}/og/kore360-hero-2026.jpg`;
 }
@@ -28,7 +34,7 @@ export function articleJsonLd(slug, post, article) {
       description: article.description,
       image: coverUrl(post),
       datePublished: published,
-      dateModified: published,
+      dateModified: modifiedDate(post),
       inLanguage: 'en',
       author: { '@type': 'Organization', name: AUTHOR, url: `${SITE_URL}/about` },
       publisher: { '@type': 'Organization', name: 'KORE 360', logo: { '@type': 'ImageObject', url: `${SITE_URL}/favicon.png` } },

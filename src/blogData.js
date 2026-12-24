@@ -1,17 +1,22 @@
 // ============================================================
 //  KORE 360 — blog post index
 //  Each entry here is a card on /blog. `topic` is 'events' (planning and
-//  running events — linked to the event services) or 'careers'. Add the actual article as its own
-//  page under src/pages/blog/, then register its route in App.jsx (same
-//  pattern as the dedicated Education session pages).
+//  running events — linked to the event services) or 'careers'.
+//
+//  New articles don't need an entry here: add src/pages/blog/posts/<slug>.js
+//  with a publishAt time and it appears by itself once live (see
+//  blog-build.js). The entries below are the earlier posts, whose text is
+//  in src/pages/blog/articles.js or their own page component.
 // ============================================================
 
+import { SCHEDULED_CARDS } from 'virtual:blog-cards';
 import matchDayCoverImg from './assets/what-actually-happens-on-match-day-cover.jpg';
 import budgetCoverImg from './assets/budget-cover-image.png';
 import fiveThingsCoverImg from './assets/5-things-I-wish-someone-taugh-me-cover-image.jpg';
 import internshipsCoverImg from './assets/sports-internships-cover.jpg';
 
 export const BLOG_POSTS = [
+  ...SCHEDULED_CARDS,
   // `date` is the editorial date shown on the card and article. `published`
   // (optional) is when the post actually went live, used for structured
   // data and the sitemap when it differs from the editorial date.
@@ -23,6 +28,7 @@ export const BLOG_POSTS = [
     excerpt: "Discover career opportunities after a sports management degree in India, including league operations, sports marketing, sponsorships, event management and essential industry skills.",
     date: '2026-12-14',
     published: '2026-12-14',
+    modified: '2026-12-24',
     author: 'KORE 360 Editorial Team',
     cover: '/blog-covers/career-opportunities-after-sports-management.webp',
     coverAlt: "A group of Indian college students sitting together outdoors on a campus, smiling and talking",
@@ -35,6 +41,7 @@ export const BLOG_POSTS = [
     excerpt: "Explore 12 careers in the cricket industry beyond playing, including league management, player auctions, sponsorships, analytics, broadcasting and event production.",
     date: '2026-12-13',
     published: '2026-12-14',
+    modified: '2026-12-24',
     author: 'KORE 360 Editorial Team',
     cover: '/blog-covers/careers-in-cricket-industry.webp',
     coverAlt: "A camera operator adjusting a professional cinema camera rig during a production shoot",
@@ -47,6 +54,7 @@ export const BLOG_POSTS = [
     excerpt: "Learn how to get a job in professional cricket leagues without being a cricketer. Explore employers, entry-level roles, essential skills and application strategies.",
     date: '2026-12-12',
     published: '2026-12-14',
+    modified: '2026-12-24',
     author: 'KORE 360 Editorial Team',
     cover: '/blog-covers/cricket-league-career-opportunities.webp',
     coverAlt: "Two teams rolling the pitch at a floodlit cricket ground in Delhi as preparations get under way",
@@ -59,6 +67,7 @@ export const BLOG_POSTS = [
     excerpt: "Explore sports management careers in India in 2027, including job roles, qualifications, essential skills and practical steps to enter the sports industry.",
     date: '2026-12-11',
     published: '2026-12-14',
+    modified: '2026-12-24',
     author: 'KORE 360 Editorial Team',
     cover: '/blog-covers/sports-management-career-india.webp',
     coverAlt: "Two young Indian professionals planning together with a laptop and a notebook",
@@ -70,6 +79,7 @@ export const BLOG_POSTS = [
     subtitle: "Seven questions to ask before you enrol, and why no list is a universal ranking.",
     excerpt: "How to compare sports management colleges and courses in India on curriculum, practical exposure, total cost and verified outcomes before applying.",
     date: '2026-10-14',
+    modified: '2026-12-24',
     author: 'KORE 360 Editorial Team',
     cover: '/blog-covers/sports-management-colleges-in.webp',
     coverAlt: "Students sitting together outside a college campus building in India",
@@ -81,6 +91,7 @@ export const BLOG_POSTS = [
     subtitle: "A qualification and practical experience solve different problems.",
     excerpt: "Should you study sports management or start with internships? How to weigh courses, hands-on experience and transferable skills for your background.",
     date: '2026-10-13',
+    modified: '2026-12-24',
     author: 'KORE 360 Editorial Team',
     cover: '/blog-covers/courses-vs-experience-in.webp',
     coverAlt: "A student working on his laptop at a study desk",
@@ -92,6 +103,7 @@ export const BLOG_POSTS = [
     subtitle: "The questions that separate a good pitch from good execution.",
     excerpt: "How to brief, compare and choose an event management company in Pune or Mumbai, from on-ground leads to like-for-like proposal comparisons.",
     date: '2026-10-12',
+    modified: '2026-12-24',
     author: 'KORE 360 Editorial Team',
     cover: '/blog-covers/event-management-pune-mumbai.webp',
     coverAlt: "The Bandra-Worli Sea Link stretching toward the Mumbai skyline",
@@ -103,6 +115,7 @@ export const BLOG_POSTS = [
     subtitle: "Twelve roles that keep professional cricket running.",
     excerpt: "Twelve careers behind the game, from team logistics and match-day operations to sponsorship, content and grassroots programmes, and how to get started.",
     date: '2026-10-10',
+    modified: '2026-12-24',
     author: 'KORE 360 Editorial Team',
     cover: '/about/league-ops.webp',
     coverAlt: "Event staff alongside players on the field at a professional cricket league match",
@@ -114,6 +127,7 @@ export const BLOG_POSTS = [
     subtitle: "Sports, culture and learning formats, and how to choose between them.",
     excerpt: "Fifteen practical corporate event ideas for employees in India, from sports days and wellness activities to award nights, hackathons and off-sites.",
     date: '2026-10-09',
+    modified: '2026-12-24',
     author: 'KORE 360 Editorial Team',
     cover: '/blog-covers/corporate-event-ideas-in.webp',
     coverAlt: "Colleagues clapping during a team session in an office meeting room",
@@ -125,6 +139,7 @@ export const BLOG_POSTS = [
     subtitle: "Formats, inclusion and budgets for sports days and corporate tournaments.",
     excerpt: "How to plan corporate sports events in India, from cricket tournaments to multi-sport days, with inclusive formats, budgets and engagement measures.",
     date: '2026-10-07',
+    modified: '2026-12-24',
     author: 'KORE 360 Editorial Team',
     cover: '/blog-covers/corporate-sports-events.webp',
     coverAlt: "A group of teammates posing together with footballs before a match",
@@ -136,6 +151,7 @@ export const BLOG_POSTS = [
     subtitle: "Pick a department, build proof of work and apply with focus.",
     excerpt: "A realistic route into sports management jobs in India: choosing a function, building proof of work, finding internships and a 30-day entry plan.",
     date: '2026-10-05',
+    modified: '2026-12-24',
     author: 'KORE 360 Editorial Team',
     cover: '/blog-covers/sports-management-job-in.webp',
     coverAlt: "A candidate in a job interview at a modern office",
@@ -147,6 +163,7 @@ export const BLOG_POSTS = [
     subtitle: "Nine steps from the brief to the final handover.",
     excerpt: "A step-by-step guide to organising a cricket, football or multi-sport tournament: formats, fixtures, venues, officials, staffing and event-day control.",
     date: '2026-10-04',
+    modified: '2026-12-24',
     author: 'KORE 360 Editorial Team',
     cover: '/blog-covers/organise-sports-tournament.webp',
     coverAlt: "A batter and wicketkeeper during a local cricket tournament match",
@@ -158,6 +175,7 @@ export const BLOG_POSTS = [
     subtitle: "From the brief to the review: how corporate events actually get delivered.",
     excerpt: "What corporate event management involves, how to plan a corporate event step by step, and how to choose an event management partner in India.",
     date: '2026-10-02',
+    modified: '2026-12-24',
     author: 'KORE 360 Editorial Team',
     cover: '/blog-covers/corporate-event-management-in.webp',
     coverAlt: "A speaker with a microphone addressing an audience at a corporate event",
@@ -169,6 +187,7 @@ export const BLOG_POSTS = [
     subtitle: "Seven phases, one master checklist, and the rule that holds it together.",
     excerpt: "A practical event planning checklist for corporate events, tournaments and live experiences, covering budget, vendors, venue, staffing, safety and show day.",
     date: '2026-10-01',
+    modified: '2026-12-24',
     author: 'KORE 360 Editorial Team',
     cover: '/blog-covers/event-planning-checklist.webp',
     coverAlt: "A hand ticking items off a handwritten checklist",
@@ -180,6 +199,7 @@ export const BLOG_POSTS = [
     subtitle: 'IPL, BCCI, ISL and beyond — how the internships that actually matter get filled.',
     excerpt: 'Every real way to land a sports management internship in India — match day operations, franchises, BCCI and state associations, broadcast houses and sponsorship agencies — from someone who has worked 500+ matches across 20+ leagues.',
     date: '2026-08-31',
+    modified: '2026-12-24',
     author: 'Krish Lalwani',
     cover: internshipsCoverImg,
   },
@@ -190,6 +210,7 @@ export const BLOG_POSTS = [
     subtitle: 'The lessons that shaped how I work. Learned in the one place they actually stick, on the ground.',
     excerpt: 'The lessons that shaped a career in live sports and events — what the ground teaches you about being useful, staying ready and earning the next call.',
     date: '2026-08-26',
+    modified: '2026-12-24',
     author: 'Krish Lalwani',
     cover: fiveThingsCoverImg,
   },
@@ -200,6 +221,7 @@ export const BLOG_POSTS = [
     subtitle: 'The line items nobody shows you, and the five places money quietly leaks.',
     excerpt: 'A ground-level event budget breakdown: the real line items, the hidden costs, and the five places money quietly leaks on live sports and events.',
     date: '2026-08-24',
+    modified: '2026-12-24',
     author: 'Krish Lalwani',
     cover: budgetCoverImg,
   },
@@ -210,6 +232,7 @@ export const BLOG_POSTS = [
     subtitle: 'The fifteen-hour day nobody sees behind three hours of cricket.',
     excerpt: 'A ground-level walk through everything that happens on match day, from before sunrise to teardown, written by someone who has actually run it across the IPL, LLC and ISPL.',
     date: '2026-08-18',
+    modified: '2026-12-24',
     author: 'Krish Lalwani',
     cover: matchDayCoverImg,
   },
