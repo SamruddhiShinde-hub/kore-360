@@ -87,7 +87,7 @@ Team owners should not sit on the body that decides protests involving their own
 
 This step can stop a league, so do it early.
 
-**Cricket sanctioning.** Speak to your state or district cricket association before you announce players. The BCCI has previously [warned registered players against taking part in unapproved leagues](https://www.business-standard.com/article/pti-stories/stay-away-from-unapproved-events-like-ijpl-t20-bcci-117100900256_1.html), and the ICC has explained [the consequences of disapproved cricket](https://www.icc-cricket.com/news/the-cost-of-disapproved-unsanctioned-cricket). Ask for the current rule in writing, because eligibility depends on the player, format and association.
+**Cricket sanctioning.** Speak to your state or district cricket association before you announce players. The BCCI has previously [warned registered players against taking part in unapproved leagues](https://www.business-standard.com/article/pti-stories/stay-away-from-unapproved-events-like-ijpl-t20-bcci-117100900256_1.html), and playing in unsanctioned cricket can affect a player's eligibility elsewhere. Ask for the current rule in writing, because eligibility depends on the player, format and association.
 
 **Local permissions.** Depending on the city, venue and crowd, you may need approvals from the ground owner, police, traffic police, fire department and municipal body. Loudspeakers, food stalls, temporary structures and recorded music can need separate permissions or licences.
 
